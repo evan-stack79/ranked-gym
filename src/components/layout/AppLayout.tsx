@@ -45,6 +45,8 @@ export function AppLayout({
 
   const streakCelebrationActive = Boolean(streakCelebration)
   const showHeader = shouldShowBrandHeader(activeTab, chromeHidden)
+  /** Train hub (TrainScreenUI) is edge-to-edge — no padded content shell. */
+  const edgeToEdge = chromeHidden || activeTab === 'training'
   const { mode: bottomNavMode, keyboardOpen, expand } = useAdaptiveBottomNav({ mainRef, resetKey: activeTab })
   const showBottomNav = !chromeHidden && !hideBottomNav && !keyboardOpen
   const bottomNavObscured = streakCelebrationActive
@@ -136,10 +138,10 @@ export function AppLayout({
       >
         <div
           className={
-            chromeHidden ? undefined : 'mx-auto w-full max-w-lg px-5 py-8'
+            edgeToEdge ? undefined : 'mx-auto w-full max-w-lg px-5 py-8'
           }
           style={
-            chromeHidden || showHeader
+            edgeToEdge || showHeader
               ? undefined
               : {
                   /* Pas de barre marque : le contenu gère l’encoche iOS (safe-area). */

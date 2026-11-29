@@ -169,12 +169,21 @@ function SessionCard({ session }: { session: TrainSession }) {
   )
 }
 
-export function TrainScreenUI() {
+type TrainScreenUIProps = {
+  /** When true, hide the fixture bottom nav — AppLayout BottomNav is used instead. */
+  embedded?: boolean
+}
+
+export function TrainScreenUI({ embedded = false }: TrainScreenUIProps) {
   return (
-    <div className="min-h-[100dvh] bg-rg-black text-rg-white">
+    <div className={`${embedded ? 'min-h-full' : 'min-h-[100dvh]'} bg-rg-black text-rg-white`}>
       <main
         className="flex flex-col gap-rg-stack px-rg-screen"
-        style={{ paddingBottom: 'calc(6.5rem + env(safe-area-inset-bottom, 0px))' }}
+        style={{
+          paddingBottom: embedded
+            ? 'calc(var(--app-bottom-nav, 5.5rem) + env(safe-area-inset-bottom, 0px) + 1rem)'
+            : 'calc(6.5rem + env(safe-area-inset-bottom, 0px))',
+        }}
       >
         {/* Hero photo — full color, no grayscale */}
         <section
@@ -303,54 +312,56 @@ export function TrainScreenUI() {
         </div>
       </main>
 
-      {/* Bottom bar — 4 tabs + red center */}
-      <nav
-        className="fixed inset-x-0 bottom-0 bg-rg-black px-rg-screen pt-rg-stack"
-        aria-label="Navigation principale"
-        style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
-      >
-        <div className="flex items-center justify-between">
-          {navTabs.slice(0, 2).map((item) => {
-            const Icon = item.icon
-            const active = 'active' in item && item.active
-            return (
-              <button
-                key={item.id}
-                type="button"
-                aria-label={item.label}
-                aria-current={active ? 'page' : undefined}
-                className={`flex size-12 items-center justify-center rounded-rg-nav ${
-                  active ? 'bg-rg-white/15 text-rg-white' : 'text-rg-muted'
-                }`}
-              >
-                <Icon className="size-5" aria-hidden="true" />
-              </button>
-            )
-          })}
+      {/* Bottom bar — fixture only (embedded uses AppLayout BottomNav) */}
+      {!embedded ? (
+        <nav
+          className="fixed inset-x-0 bottom-0 bg-rg-black px-rg-screen pt-rg-stack"
+          aria-label="Navigation principale"
+          style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+        >
+          <div className="flex items-center justify-between">
+            {navTabs.slice(0, 2).map((item) => {
+              const Icon = item.icon
+              const active = 'active' in item && item.active
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-label={item.label}
+                  aria-current={active ? 'page' : undefined}
+                  className={`flex size-12 items-center justify-center rounded-rg-nav ${
+                    active ? 'bg-rg-white/15 text-rg-white' : 'text-rg-muted'
+                  }`}
+                >
+                  <Icon className="size-5" aria-hidden="true" />
+                </button>
+              )
+            })}
 
-          <button
-            type="button"
-            aria-label="Lancer la séance"
-            className="flex size-14 items-center justify-center rounded-full bg-rg-red text-rg-white shadow-[0_0_24px_rgba(255,7,2,0.5)]"
-          >
-            <Play className="size-6 fill-current" aria-hidden="true" />
-          </button>
+            <button
+              type="button"
+              aria-label="Lancer la séance"
+              className="flex size-14 items-center justify-center rounded-full bg-rg-red text-rg-white shadow-[0_0_24px_rgba(255,7,2,0.5)]"
+            >
+              <Play className="size-6 fill-current" aria-hidden="true" />
+            </button>
 
-          {navTabs.slice(2).map((item) => {
-            const Icon = item.icon
-            return (
-              <button
-                key={item.id}
-                type="button"
-                aria-label={item.label}
-                className="flex size-12 items-center justify-center rounded-rg-nav text-rg-muted"
-              >
-                <Icon className="size-5" aria-hidden="true" />
-              </button>
-            )
-          })}
-        </div>
-      </nav>
+            {navTabs.slice(2).map((item) => {
+              const Icon = item.icon
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-label={item.label}
+                  className="flex size-12 items-center justify-center rounded-rg-nav text-rg-muted"
+                >
+                  <Icon className="size-5" aria-hidden="true" />
+                </button>
+              )
+            })}
+          </div>
+        </nav>
+      ) : null}
     </div>
   )
 }

@@ -66,9 +66,9 @@ function renderLayout(activeTab: TabId): { root: Root; host: HTMLDivElement } {
 }
 
 describe('shouldShowBrandHeader', () => {
-  it('affiche Nutrition et Train, masque Accueil / Profil', () => {
+  it('affiche Nutrition, masque Train / Accueil / Profil', () => {
     expect(shouldShowBrandHeader('nutrition')).toBe(true)
-    expect(shouldShowBrandHeader('training')).toBe(true)
+    expect(shouldShowBrandHeader('training')).toBe(false)
     expect(shouldShowBrandHeader('home')).toBe(false)
     expect(shouldShowBrandHeader('profile')).toBe(false)
   })
@@ -148,8 +148,10 @@ describe('AppLayout — barre marque sticky Nutrition / Train', () => {
     assertPinnedBrandHeader('nutrition')
   })
 
-  it('monte une barre pinée (hors scroll) sur Train', () => {
-    assertPinnedBrandHeader('training')
+  it('n’affiche pas la barre sur Train (TrainScreenUI full-bleed)', () => {
+    ;({ root, host } = renderLayout('training'))
+    expect(host.querySelector('[data-app-brand-header]')).toBeNull()
+    expect(host.querySelector('nav[aria-label="Navigation principale"]')).not.toBeNull()
   })
 
   it('n’affiche pas la barre sur Accueil (home)', () => {
