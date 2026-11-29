@@ -1,0 +1,15 @@
+# Ranked Gym — règles Cursor
+
+## Écran de référence visuelle (absolu)
+
+`src/components/training/TrainScreenUI.tsx` (route QA `/train-ui-fixture`) est **l’écran de référence visuelle absolu** de Ranked Gym.
+
+Toute nouvelle UI, redesign ou composant doit s’aligner sur cet écran avant d’inventer un autre langage :
+
+- **Tokens** : palette et échelle `rg-*` (Tailwind v4 `@theme` dans `src/index.css`) — `rg-black` `#1d1f20`, `rg-card` `#2a2c2e`, `rg-red` `#ff0702`, `rg-white`, `rg-muted`.
+- **Photo héros** : pleine couleur vive (`opacity-100`, `saturate-110`), **sans** grayscale ni voile gris en haut ; fondu uniquement en bas dans `bg-rg-black` (`bg-gradient-to-t from-rg-black via-rg-black/50 to-transparent`).
+- **Typo** : Barlow Condensed 700–900 (`font-['Barlow_Condensed']`) sur titres et gros chiffres (`text-rg-hero`, `text-rg-title`, `text-rg-stat`, `text-rg-num` et équivalents).
+- **Cartes** : `bg-rg-card`, rayons `rounded-rg-card` / 24px (`--radius-rg-card`).
+- **Accents** : rouge marque `#ff0702` (`rg-red`) pour les éléments actifs / CTA (jour sélectionné, points validés, jauges, carte du jour, Play) — aligné avec la DA Noir & Rouge (voir aussi le rouge marque `#FF0702` consolidé côté brand / splash).
+
+Fiche Train : `design/train.md`. Guide DA : `da_ranked_gym/GUIDE_DA.md`.

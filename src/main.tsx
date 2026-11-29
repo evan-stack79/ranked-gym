@@ -10,6 +10,8 @@ import { AuthWelcomeLoggedInFixture } from './fixtures/AuthWelcomeLoggedInFixtur
 import { AuthWelcomeSheetFixture } from './fixtures/AuthWelcomeSheetFixture.tsx'
 import { NutritionAiErrorFixture } from './fixtures/NutritionAiErrorFixture.tsx'
 import { TrainUxFixture } from './fixtures/TrainUxFixture.tsx'
+import { TrainScreenUI } from './components/training/TrainScreenUI.tsx'
+import { GymCrowdFixture } from './fixtures/GymCrowdFixture.tsx'
 import { WaterGoalFixture } from './fixtures/WaterGoalFixture.tsx'
 import { WaterSettingsBv2Fixture } from './fixtures/WaterSettingsBv2Fixture.tsx'
 import HydrationV2Fixture from './fixtures/HydrationV2Fixture.tsx'
@@ -53,6 +55,9 @@ const rootEl = requireRoot()
 const QA_FIXTURES_ENABLED =
   import.meta.env.DEV || import.meta.env.VITE_ENABLE_QA_FIXTURES === 'true'
 
+/** TEMP: expose Train UI maquette on workers.dev / prod for phone QA. Remove after review. */
+const TRAIN_UI_FIXTURE_ENABLED = true
+
 function resolveBootTree() {
   if (typeof window === 'undefined') return <App />
   const path = window.location.pathname
@@ -74,6 +79,9 @@ function resolveBootTree() {
   if (QA_FIXTURES_ENABLED && path === '/height-weight-fixture') return <HeightWeightFixture />
   if (QA_FIXTURES_ENABLED && path === '/inscription-fixture') return <InscriptionFixture />
   if (QA_FIXTURES_ENABLED && path === '/train-fixture') return <TrainUxFixture />
+  if ((QA_FIXTURES_ENABLED || TRAIN_UI_FIXTURE_ENABLED) && path === '/train-ui-fixture')
+    return <TrainScreenUI />
+  if (QA_FIXTURES_ENABLED && path === '/gym-crowd-fixture') return <GymCrowdFixture />
   if (QA_FIXTURES_ENABLED && path === '/nutrition-ai-error-fixture') return <NutritionAiErrorFixture />
   if (QA_FIXTURES_ENABLED && path === '/auth-welcome-logged-in-fixture')
     return <AuthWelcomeLoggedInFixture />
@@ -100,6 +108,8 @@ function isColdLaunchPath() {
   if (QA_FIXTURES_ENABLED && path === '/height-weight-fixture') return false
   if (QA_FIXTURES_ENABLED && path === '/inscription-fixture') return false
   if (QA_FIXTURES_ENABLED && path === '/train-fixture') return false
+  if ((QA_FIXTURES_ENABLED || TRAIN_UI_FIXTURE_ENABLED) && path === '/train-ui-fixture') return false
+  if (QA_FIXTURES_ENABLED && path === '/gym-crowd-fixture') return false
   return true
 }
 
