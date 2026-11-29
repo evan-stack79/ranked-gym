@@ -10,6 +10,7 @@ import { AuthWelcomeLoggedInFixture } from './fixtures/AuthWelcomeLoggedInFixtur
 import { AuthWelcomeSheetFixture } from './fixtures/AuthWelcomeSheetFixture.tsx'
 import { NutritionAiErrorFixture } from './fixtures/NutritionAiErrorFixture.tsx'
 import { TrainUxFixture } from './fixtures/TrainUxFixture.tsx'
+import { TrainScreenUI } from './components/training/TrainScreenUI.tsx'
 import { WaterGoalFixture } from './fixtures/WaterGoalFixture.tsx'
 import { WaterSettingsBv2Fixture } from './fixtures/WaterSettingsBv2Fixture.tsx'
 import HydrationV2Fixture from './fixtures/HydrationV2Fixture.tsx'
@@ -74,6 +75,7 @@ function resolveBootTree() {
   if (QA_FIXTURES_ENABLED && path === '/height-weight-fixture') return <HeightWeightFixture />
   if (QA_FIXTURES_ENABLED && path === '/inscription-fixture') return <InscriptionFixture />
   if (QA_FIXTURES_ENABLED && path === '/train-fixture') return <TrainUxFixture />
+  if (QA_FIXTURES_ENABLED && path === '/train-ui-fixture') return <TrainScreenUI />
   if (QA_FIXTURES_ENABLED && path === '/nutrition-ai-error-fixture') return <NutritionAiErrorFixture />
   if (QA_FIXTURES_ENABLED && path === '/auth-welcome-logged-in-fixture')
     return <AuthWelcomeLoggedInFixture />
@@ -100,6 +102,7 @@ function isColdLaunchPath() {
   if (QA_FIXTURES_ENABLED && path === '/height-weight-fixture') return false
   if (QA_FIXTURES_ENABLED && path === '/inscription-fixture') return false
   if (QA_FIXTURES_ENABLED && path === '/train-fixture') return false
+  if (QA_FIXTURES_ENABLED && path === '/train-ui-fixture') return false
   return true
 }
 
