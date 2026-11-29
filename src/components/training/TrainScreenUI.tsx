@@ -1,16 +1,4 @@
-import {
-  Check,
-  Clock,
-  Dumbbell,
-  History,
-  Home,
-  Play,
-  Salad,
-  Settings2,
-  Trophy,
-  User,
-  X,
-} from 'lucide-react'
+import { Check, Dumbbell, Home, Play, Salad, Settings2, User, X } from 'lucide-react'
 import {
   trainScreenDays,
   trainScreenHero,
@@ -19,17 +7,63 @@ import {
   type TrainSession,
 } from './trainScreen.mock'
 
-const navItemsLeft = [
+const condensed = "font-['Barlow_Condensed']"
+
+const visibleDays = trainScreenDays.filter((day) => day.dayNumber >= 24 && day.dayNumber <= 28)
+
+const navTabs = [
   { id: 'home', label: 'Accueil', icon: Home },
   { id: 'train', label: 'Train', icon: Dumbbell, active: true },
-  { id: 'trophy', label: 'Classement', icon: Trophy },
-] as const
-
-const navItemsRight = [
   { id: 'nutrition', label: 'Nutrition', icon: Salad },
-  { id: 'history', label: 'Historique', icon: History },
   { id: 'profile', label: 'Profil', icon: User },
 ] as const
+
+const gaugeTiles = [
+  { id: 'volume', label: 'Volume hebdo', valueLabel: '85%', progress: 0.85 },
+  { id: 'regularite', label: 'Régularité', valueLabel: '100%', progress: 1 },
+] as const
+
+function ArcGauge({ progress, label }: { progress: number; label: string }) {
+  const size = 112
+  const stroke = 8
+  const radius = (size - stroke) / 2
+  const circumference = Math.PI * radius
+  const clamped = Math.min(1, Math.max(0, progress))
+  const dash = circumference * clamped
+
+  return (
+    <div className="relative mx-auto flex size-28 items-center justify-center">
+      <svg
+        width={size}
+        height={size / 2 + stroke}
+        viewBox={`0 0 ${size} ${size / 2 + stroke}`}
+        className="overflow-visible"
+        aria-hidden="true"
+      >
+        <path
+          d={`M ${stroke / 2} ${size / 2} A ${radius} ${radius} 0 0 1 ${size - stroke / 2} ${size / 2}`}
+          fill="none"
+          stroke="rgba(255,255,255,0.12)"
+          strokeWidth={stroke}
+          strokeLinecap="round"
+        />
+        <path
+          d={`M ${stroke / 2} ${size / 2} A ${radius} ${radius} 0 0 1 ${size - stroke / 2} ${size / 2}`}
+          fill="none"
+          stroke="#ffffff"
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          strokeDasharray={`${dash} ${circumference}`}
+        />
+      </svg>
+      <div className="absolute inset-x-0 bottom-0 flex flex-col items-center pb-1">
+        <span className={`${condensed} text-rg-num font-black tabular-nums text-rg-white`}>
+          {label}
+        </span>
+      </div>
+    </div>
+  )
+}
 
 function SessionStatusIcon({ status }: { status: TrainSession['status'] }) {
   if (status === 'validee') {
@@ -67,7 +101,7 @@ function SessionCard({ session }: { session: TrainSession }) {
         ) : (
           <div className="flex gap-rg-card">
             <div>
-              <p className="text-rg-num font-black tabular-nums text-rg-white">
+              <p className={`${condensed} text-rg-num font-black tabular-nums text-rg-white`}>
                 {session.exercisesDone}
               </p>
               <p className="text-rg-micro text-rg-muted">
@@ -77,7 +111,7 @@ function SessionCard({ session }: { session: TrainSession }) {
               </p>
             </div>
             <div>
-              <p className="text-rg-num font-black tabular-nums text-rg-white">
+              <p className={`${condensed} text-rg-num font-black tabular-nums text-rg-white`}>
                 {session.seriesDone}
               </p>
               <p className="text-rg-micro text-rg-muted">
@@ -95,54 +129,58 @@ function SessionCard({ session }: { session: TrainSession }) {
 
 export function TrainScreenUI() {
   return (
-    <div className="min-h-[100dvh] bg-rg-black px-rg-screen text-rg-white">
+    <div className="min-h-[100dvh] bg-rg-black text-rg-white">
       <main
-        className="flex flex-col gap-rg-stack"
-        style={{ paddingBottom: 'calc(5.5rem + env(safe-area-inset-bottom, 0px))' }}
+        className="flex flex-col gap-rg-stack px-rg-screen"
+        style={{ paddingBottom: 'calc(6.5rem + env(safe-area-inset-bottom, 0px))' }}
       >
-        {/* Hero */}
-        <section className="relative overflow-hidden bg-rg-black pt-rg-screen" aria-labelledby="train-screen-title">
+        {/* Hero poster */}
+        <section
+          className="relative -mx-rg-screen flex min-h-[340px] flex-col items-center justify-end overflow-hidden pb-6 text-center"
+          aria-labelledby="train-screen-title"
+          style={{
+            backgroundImage:
+              'radial-gradient(ellipse 120% 80% at 50% 0%, #2a2c2e 0%, #1d1f20 55%, #1d1f20 100%), linear-gradient(180deg, #2a2c2e 0%, #1d1f20 70%, #1d1f20 100%)',
+          }}
+        >
           <p
-            className="pointer-events-none absolute inset-x-0 top-0 text-center text-rg-hero font-black uppercase text-rg-white/10"
+            className={`pointer-events-none absolute inset-x-0 top-8 text-center text-[120px] font-black leading-none text-rg-white/[0.06] ${condensed} uppercase`}
             aria-hidden="true"
           >
-            {trainScreenHero.watermark}
+            UPPER
           </p>
 
-          <header className="relative flex items-center justify-center">
+          <header className="relative z-10 flex w-full items-center justify-center px-rg-screen pt-rg-screen">
             <h1 id="train-screen-title" className="text-rg-label uppercase text-rg-white">
               TRAIN
             </h1>
             <button
               type="button"
-              className="absolute right-0 flex size-10 items-center justify-center rounded-full bg-rg-card text-rg-white"
+              className="absolute right-rg-screen flex size-10 items-center justify-center rounded-full bg-rg-card text-rg-white"
               aria-label="Réglages"
             >
               <Settings2 className="size-5" aria-hidden="true" />
             </button>
           </header>
 
-          <div className="relative mt-rg-stack">
-            <h2 className="text-rg-title font-black uppercase text-rg-white">
+          <div className="relative z-10 mt-auto flex flex-col items-center px-rg-screen">
+            <h2
+              className={`${condensed} text-rg-title font-black uppercase leading-none text-rg-white`}
+            >
               <span className="block">{trainScreenHero.titleDay}</span>
               <span className="block">{trainScreenHero.titleFocus}</span>
             </h2>
-            <div className="mt-rg-stack flex items-center gap-rg-card text-rg-muted">
-              <span className="flex items-center gap-rg-day">
-                <Clock className="size-4" aria-hidden="true" />
-                <span>{trainScreenHero.duration}</span>
-              </span>
-              <span className="flex items-center gap-rg-day">
-                <Dumbbell className="size-4" aria-hidden="true" />
-                <span>{trainScreenHero.exerciseCount}</span>
-              </span>
-            </div>
+            <p
+              className={`${condensed} mt-rg-stack text-rg-label font-bold uppercase tracking-widest text-rg-muted`}
+            >
+              45 MIN · 6 EXOS
+            </p>
           </div>
         </section>
 
-        {/* Day selector */}
+        {/* Day selector — 5 cards MAR→SAM */}
         <div className="flex gap-rg-day" aria-label="Jours de la semaine">
-          {trainScreenDays.map((day) => {
+          {visibleDays.map((day) => {
             const active = day.active
             return (
               <button
@@ -150,14 +188,16 @@ export function TrainScreenUI() {
                 type="button"
                 aria-current={active ? 'date' : undefined}
                 aria-label={`${day.label} ${day.dayNumber}${day.done ? ', séance faite' : ''}`}
-                className={`flex min-w-0 flex-1 flex-col items-center gap-rg-day rounded-rg-day py-rg-card ${
-                  active
-                    ? 'bg-rg-white text-rg-black'
-                    : 'bg-rg-card/80 text-rg-muted'
+                className={`flex min-h-[84px] min-w-0 flex-1 flex-col items-center justify-center gap-rg-day rounded-rg-day ${
+                  active ? 'bg-rg-white text-rg-black' : 'bg-rg-card text-rg-muted'
                 }`}
               >
                 <span className="text-rg-micro uppercase">{day.label}</span>
-                <span className="text-rg-num font-black tabular-nums">{day.dayNumber}</span>
+                <span
+                  className={`${condensed} text-3xl font-black tabular-nums leading-none`}
+                >
+                  {day.dayNumber}
+                </span>
                 <span
                   className={`size-1 rounded-full ${day.done ? 'bg-rg-muted' : 'bg-transparent'}`}
                   aria-hidden="true"
@@ -167,28 +207,37 @@ export function TrainScreenUI() {
           })}
         </div>
 
-        {/* Stats */}
-        <div className="grid grid-cols-3 gap-rg-stack">
-          {trainScreenStats.map((stat) => (
-            <div
-              key={stat.id}
-              className="min-w-0 rounded-rg-card bg-rg-card p-rg-card"
-              style={{ containerType: 'inline-size' }}
-            >
-              <p className="text-rg-label uppercase tracking-widest text-rg-muted">{stat.label}</p>
-              <p
-                className="font-black tabular-nums text-rg-white"
-                style={{
-                  fontSize: 'min(var(--text-rg-stat), calc(100cqi / 1.85))',
-                  lineHeight: 'var(--text-rg-stat--line-height)',
-                  letterSpacing: 'var(--text-rg-stat--letter-spacing)',
-                }}
+        {/* Stats + arc gauges */}
+        <section className="flex flex-col gap-rg-stack" aria-label="Statistiques">
+          <div className="grid grid-cols-3 gap-rg-stack">
+            {trainScreenStats.map((stat) => (
+              <div key={stat.id} className="min-w-0 text-center">
+                <p
+                  className={`${condensed} text-rg-stat font-black tabular-nums leading-none text-rg-white`}
+                >
+                  {stat.value}
+                </p>
+                <p className="mt-rg-day text-rg-micro uppercase tracking-widest text-rg-muted">
+                  {stat.id === 'minutes' ? 'MIN' : stat.label}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-2 gap-rg-stack">
+            {gaugeTiles.map((tile) => (
+              <div
+                key={tile.id}
+                className="flex flex-col items-center rounded-rg-card bg-rg-card p-4"
               >
-                {stat.value}
-              </p>
-            </div>
-          ))}
-        </div>
+                <ArcGauge progress={tile.progress} label={tile.valueLabel} />
+                <p className="mt-rg-stack text-rg-micro uppercase tracking-widest text-rg-muted">
+                  {tile.label}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
 
         {/* Sessions */}
         <div className="flex flex-col gap-rg-stack">
@@ -198,14 +247,14 @@ export function TrainScreenUI() {
         </div>
       </main>
 
-      {/* Bottom bar */}
+      {/* Bottom bar — 4 tabs + red center */}
       <nav
         className="fixed inset-x-0 bottom-0 bg-rg-black px-rg-screen pt-rg-stack"
         aria-label="Navigation principale"
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
         <div className="flex items-center justify-between">
-          {navItemsLeft.map((item) => {
+          {navTabs.slice(0, 2).map((item) => {
             const Icon = item.icon
             const active = 'active' in item && item.active
             return (
@@ -215,7 +264,7 @@ export function TrainScreenUI() {
                 aria-label={item.label}
                 aria-current={active ? 'page' : undefined}
                 className={`flex size-12 items-center justify-center rounded-rg-nav ${
-                  active ? 'bg-rg-white/20 text-rg-white' : 'bg-rg-black text-rg-muted'
+                  active ? 'bg-rg-white/15 text-rg-white' : 'text-rg-muted'
                 }`}
               >
                 <Icon className="size-5" aria-hidden="true" />
@@ -226,19 +275,19 @@ export function TrainScreenUI() {
           <button
             type="button"
             aria-label="Lancer la séance"
-            className="flex size-12 items-center justify-center rounded-full bg-rg-red text-rg-white ring-8 ring-rg-red/25"
+            className="flex size-14 items-center justify-center rounded-full bg-rg-red text-rg-white shadow-[0_0_24px_rgba(255,7,2,0.5)]"
           >
-            <Play className="size-5 fill-current" aria-hidden="true" />
+            <Play className="size-6 fill-current" aria-hidden="true" />
           </button>
 
-          {navItemsRight.map((item) => {
+          {navTabs.slice(2).map((item) => {
             const Icon = item.icon
             return (
               <button
                 key={item.id}
                 type="button"
                 aria-label={item.label}
-                className="flex size-12 items-center justify-center rounded-rg-nav bg-rg-black text-rg-muted"
+                className="flex size-12 items-center justify-center rounded-rg-nav text-rg-muted"
               >
                 <Icon className="size-5" aria-hidden="true" />
               </button>
