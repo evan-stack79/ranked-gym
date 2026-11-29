@@ -22,7 +22,7 @@ export const CSP_META_DIRECTIVES = [
   "script-src 'self' https://maps.googleapis.com https://maps.gstatic.com",
   // React inline styles + boot splash <style> in index.html + Google Fonts CSS.
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "img-src 'self' blob: data: https://*.supabase.co https://*.convex.cloud https://*.convex.site",
+  "img-src 'self' blob: data: https://*.supabase.co https://*.convex.cloud https://*.convex.site https://images.unsplash.com",
   "font-src 'self' https://fonts.gstatic.com",
   [
     "connect-src 'self'",

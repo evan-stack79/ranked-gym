@@ -9,6 +9,9 @@ import {
 
 const condensed = "font-['Barlow_Condensed']"
 
+const HERO_PHOTO =
+  'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=900&q=80'
+
 const visibleDays = trainScreenDays.filter((day) => day.dayNumber >= 24 && day.dayNumber <= 28)
 
 const navTabs = [
@@ -50,14 +53,16 @@ function ArcGauge({ progress, label }: { progress: number; label: string }) {
         <path
           d={`M ${stroke / 2} ${size / 2} A ${radius} ${radius} 0 0 1 ${size - stroke / 2} ${size / 2}`}
           fill="none"
-          stroke="#ffffff"
+          stroke="#ff0702"
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={`${dash} ${circumference}`}
         />
       </svg>
       <div className="absolute inset-x-0 bottom-0 flex flex-col items-center pb-1">
-        <span className={`${condensed} text-rg-num font-black tabular-nums text-rg-white`}>
+        <span
+          className={`${condensed} text-5xl font-black tabular-nums leading-none text-rg-white`}
+        >
           {label}
         </span>
       </div>
@@ -91,8 +96,15 @@ function SessionStatusIcon({ status }: { status: TrainSession['status'] }) {
 }
 
 function SessionCard({ session }: { session: TrainSession }) {
+  const isToday = session.status === 'a-venir'
   return (
-    <article className="rounded-rg-card bg-rg-card p-rg-card">
+    <article
+      className={`rounded-rg-card p-rg-card ${
+        isToday
+          ? 'border border-rg-red/60 bg-rg-red/12'
+          : 'bg-rg-card'
+      }`}
+    >
       <p className="text-rg-micro uppercase text-rg-muted">{session.headerLabel}</p>
       <div className="mt-rg-stack flex items-center gap-rg-stack">
         <SessionStatusIcon status={session.status} />
@@ -134,47 +146,48 @@ export function TrainScreenUI() {
         className="flex flex-col gap-rg-stack px-rg-screen"
         style={{ paddingBottom: 'calc(6.5rem + env(safe-area-inset-bottom, 0px))' }}
       >
-        {/* Hero poster */}
+        {/* Hero photo — full color, no grayscale */}
         <section
-          className="relative -mx-rg-screen flex min-h-[340px] flex-col items-center justify-end overflow-hidden pb-6 text-center"
+          className="relative -mx-rg-screen min-h-[380px] overflow-hidden"
           aria-labelledby="train-screen-title"
-          style={{
-            backgroundImage:
-              'radial-gradient(ellipse 120% 80% at 50% 0%, #2a2c2e 0%, #1d1f20 55%, #1d1f20 100%), linear-gradient(180deg, #2a2c2e 0%, #1d1f20 70%, #1d1f20 100%)',
-          }}
         >
-          <p
-            className={`pointer-events-none absolute inset-x-0 top-8 text-center text-[120px] font-black leading-none text-rg-white/[0.06] ${condensed} uppercase`}
+          <img
+            src={HERO_PHOTO}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover opacity-100 saturate-110"
+          />
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-rg-black via-rg-black/50 to-transparent"
             aria-hidden="true"
-          >
-            UPPER
-          </p>
+          />
 
-          <header className="relative z-10 flex w-full items-center justify-center px-rg-screen pt-rg-screen">
-            <h1 id="train-screen-title" className="text-rg-label uppercase text-rg-white">
-              TRAIN
-            </h1>
-            <button
-              type="button"
-              className="absolute right-rg-screen flex size-10 items-center justify-center rounded-full bg-rg-card text-rg-white"
-              aria-label="Réglages"
-            >
-              <Settings2 className="size-5" aria-hidden="true" />
-            </button>
-          </header>
+          <div className="relative z-10 flex min-h-[380px] flex-col">
+            <header className="relative flex w-full items-center justify-center px-rg-screen pt-rg-screen">
+              <h1 id="train-screen-title" className="text-rg-label uppercase text-rg-white">
+                TRAIN
+              </h1>
+              <button
+                type="button"
+                className="absolute right-rg-screen flex size-10 items-center justify-center rounded-full bg-rg-card/80 text-rg-white"
+                aria-label="Réglages"
+              >
+                <Settings2 className="size-5" aria-hidden="true" />
+              </button>
+            </header>
 
-          <div className="relative z-10 mt-auto flex flex-col items-center px-rg-screen">
-            <h2
-              className={`${condensed} text-rg-title font-black uppercase leading-none text-rg-white`}
-            >
-              <span className="block">{trainScreenHero.titleDay}</span>
-              <span className="block">{trainScreenHero.titleFocus}</span>
-            </h2>
-            <p
-              className={`${condensed} mt-rg-stack text-rg-label font-bold uppercase tracking-widest text-rg-muted`}
-            >
-              45 MIN · 6 EXOS
-            </p>
+            <div className="mt-auto flex flex-col items-center px-rg-screen pb-6 text-center">
+              <h2
+                className={`${condensed} text-rg-title font-black uppercase leading-none text-rg-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]`}
+              >
+                <span className="block">{trainScreenHero.titleDay}</span>
+                <span className="block">{trainScreenHero.titleFocus}</span>
+              </h2>
+              <p
+                className={`${condensed} mt-rg-stack text-rg-label font-bold uppercase tracking-widest text-rg-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]`}
+              >
+                45 MIN · 6 EXOS
+              </p>
+            </div>
           </div>
         </section>
 
@@ -189,7 +202,9 @@ export function TrainScreenUI() {
                 aria-current={active ? 'date' : undefined}
                 aria-label={`${day.label} ${day.dayNumber}${day.done ? ', séance faite' : ''}`}
                 className={`flex min-h-[84px] min-w-0 flex-1 flex-col items-center justify-center gap-rg-day rounded-rg-day ${
-                  active ? 'bg-rg-white text-rg-black' : 'bg-rg-card text-rg-muted'
+                  active
+                    ? 'bg-rg-red text-rg-white shadow-[0_0_20px_rgba(255,7,2,0.35)]'
+                    : 'bg-rg-card text-rg-muted'
                 }`}
               >
                 <span className="text-rg-micro uppercase">{day.label}</span>
@@ -199,7 +214,9 @@ export function TrainScreenUI() {
                   {day.dayNumber}
                 </span>
                 <span
-                  className={`size-1 rounded-full ${day.done ? 'bg-rg-muted' : 'bg-transparent'}`}
+                  className={`size-1 rounded-full ${
+                    day.done ? 'bg-rg-red' : 'bg-transparent'
+                  }`}
                   aria-hidden="true"
                 />
               </button>
