@@ -37,6 +37,40 @@
   --color-ios-surface: var(--gray-3);
   --color-ios-inset: var(--gray-4);
   --font-family-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+
+  /* Ranked Gym — tokens écran Train (fiche design/train.md + GUIDE_DA) */
+  --color-rg-red: #ff0702;
+  --color-rg-black: #1d1f20;
+  --color-rg-card: #2a2c2e;
+  --color-rg-white: #ffffff;
+  --color-rg-muted: rgba(255, 255, 255, 0.55);
+
+  --spacing-rg-screen: 16px;
+  --spacing-rg-stack: 10px;
+  --spacing-rg-day: 6px;
+  --spacing-rg-card: 14px;
+
+  --text-rg-hero: 80px;
+  --text-rg-hero--line-height: 0.85;
+  --text-rg-hero--letter-spacing: 0.02em;
+  --text-rg-title: 48px;
+  --text-rg-title--line-height: 1;
+  --text-rg-title--letter-spacing: 0.04em;
+  --text-rg-stat: 60px;
+  --text-rg-stat--line-height: 0.85;
+  --text-rg-stat--letter-spacing: 0.01em;
+  --text-rg-num: 28px;
+  --text-rg-num--line-height: 1;
+  --text-rg-label: 13px;
+  --text-rg-label--line-height: 1;
+  --text-rg-label--letter-spacing: 0.08em;
+  --text-rg-micro: 10px;
+  --text-rg-micro--line-height: 1.2;
+
+  --radius-rg-card: 24px;
+  --radius-rg-day: 24px;
+  --radius-rg-nav: 16px;
+  --radius-rg-btn: 9999px;
 }
 
 * {
