@@ -2,6 +2,7 @@ import {
   Check,
   ChevronRight,
   Dumbbell,
+  Flame,
   Home,
   Play,
   Salad,
@@ -99,9 +100,11 @@ function SessionStatusIcon({ status }: { status: TrainSession['status'] }) {
 
   return (
     <span
-      className="flex size-11 shrink-0 items-center justify-center rounded-full border border-rg-muted"
+      className="flex size-11 shrink-0 items-center justify-center rounded-full bg-rg-red text-rg-white shadow-[0_0_16px_rgba(255,7,2,0.5)]"
       aria-hidden="true"
-    />
+    >
+      <Flame className="size-5" strokeWidth={2.5} fill="currentColor" />
+    </span>
   )
 }
 
@@ -112,7 +115,9 @@ function SessionCard({ session }: { session: TrainSession }) {
   return (
     <article
       className={`rounded-rg-card p-rg-card ${
-        isToday ? 'border border-rg-red/60 bg-rg-red/12' : 'bg-rg-card'
+        isToday
+          ? 'border border-rg-red/50 bg-gradient-to-r from-rg-red/20 via-rg-red/10 to-rg-card'
+          : 'bg-rg-card'
       }`}
     >
       <div className="flex items-center justify-between gap-3">
@@ -129,14 +134,17 @@ function SessionCard({ session }: { session: TrainSession }) {
         </div>
 
         {isToday ? (
-          <div className="flex shrink-0 items-center gap-3 text-right">
-            <div className="flex flex-col items-end gap-1.5">
-              <p className="text-sm text-rg-white/80">Ce soir · 45 min</p>
-              <span className="rounded-full bg-rg-red/20 px-2.5 py-1 text-[11px] font-bold text-rg-red">
-                À FAIRE
-              </span>
-            </div>
-            <ChevronRight className="size-5 shrink-0 text-rg-muted" aria-hidden="true" />
+          <div className="flex shrink-0 flex-col items-end gap-1.5 text-right">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-rg-white/75">
+              45 MIN · 6 EXOS
+            </p>
+            <button
+              type="button"
+              className={`${condensed} flex items-center gap-1 rounded-full bg-rg-red px-4 py-1.5 text-sm font-black uppercase tracking-wider text-rg-white shadow-[0_4px_12px_rgba(255,7,2,0.35)]`}
+            >
+              LANCER
+              <ChevronRight className="size-4" aria-hidden="true" />
+            </button>
           </div>
         ) : (
           <div className="flex shrink-0 items-center gap-4 border-l border-rg-white/10 pl-4 text-right">
