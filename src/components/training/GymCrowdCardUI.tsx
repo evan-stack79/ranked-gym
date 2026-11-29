@@ -17,16 +17,13 @@ export type GymCrowdCardUIProps =
       onEditGym: () => void
     }
 
-const levelCopy: Record<
-  GymCrowdLevel,
-  { label: string; className: string }
-> = {
+const levelCopy: Record<GymCrowdLevel, { label: string; className: string }> = {
   calme: { label: 'CRÉNEAU CALME', className: 'text-rg-white' },
   moyenne: { label: 'AFFLUENCE MOYENNE', className: 'text-rg-white' },
   pointe: { label: 'HEURE DE POINTE', className: 'text-rg-red' },
 }
 
-const whitePillClass = `${condensed} flex items-center gap-1 rounded-full bg-rg-white px-4 py-1.5 text-sm font-black uppercase tracking-wider text-rg-black`
+const redPillClass = `${condensed} flex shrink-0 items-center gap-1 rounded-full bg-rg-red px-4 py-1.5 text-sm font-black uppercase tracking-wider text-rg-white shadow-[0_4px_12px_rgba(255,7,2,0.35)]`
 
 function formatActiveCount(count: number | null): string {
   if (count == null) return '—'
@@ -39,16 +36,19 @@ export function GymCrowdCardUI(props: GymCrowdCardUIProps) {
       <section
         aria-label="Affluence salle"
         aria-busy="true"
-        className="flex items-center justify-between gap-3 rounded-rg-card bg-rg-card p-rg-card"
+        className="flex flex-col gap-3 rounded-rg-card bg-rg-card p-rg-card"
       >
-        <div className="flex min-w-0 flex-1 flex-col gap-rg-stack">
-          <div className="h-3 w-2/3 animate-pulse rounded-rg-btn bg-rg-white/10 motion-reduce:animate-none" />
+        <div className="flex flex-col gap-rg-stack">
           <div className="h-3 w-1/3 animate-pulse rounded-rg-btn bg-rg-white/10 motion-reduce:animate-none" />
+          <div className="h-5 w-4/5 animate-pulse rounded-rg-btn bg-rg-white/10 motion-reduce:animate-none" />
         </div>
-        <div
-          className="h-8 w-28 shrink-0 rounded-full bg-rg-white/10"
-          aria-hidden="true"
-        />
+        <div className="mt-3 flex items-center justify-between gap-3">
+          <div className="h-3 w-1/2 animate-pulse rounded-rg-btn bg-rg-white/10 motion-reduce:animate-none" />
+          <div
+            className="h-8 w-28 shrink-0 rounded-full bg-rg-white/10"
+            aria-hidden="true"
+          />
+        </div>
       </section>
     )
   }
@@ -80,29 +80,25 @@ export function GymCrowdCardUI(props: GymCrowdCardUIProps) {
     return (
       <section
         aria-label="Affluence salle"
-        className="flex items-center justify-between gap-3 rounded-rg-card bg-rg-card p-rg-card"
+        className="flex flex-col rounded-rg-card bg-rg-card p-rg-card"
       >
-        <div className="min-w-0">
-          <p className="text-rg-micro uppercase tracking-widest text-rg-muted">
-            AFFLUENCE SALLE
-          </p>
-          <p
-            className={`${condensed} mt-rg-day truncate text-2xl font-black uppercase leading-none text-rg-white`}
-          >
-            AUCUNE SALLE
-          </p>
-          <p className="mt-rg-day text-rg-muted">
-            Choisis ta salle pour voir l&apos;affluence.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={props.onChooseGym}
-          className={whitePillClass}
+        <p className="text-rg-micro uppercase tracking-widest text-rg-muted">
+          AFFLUENCE SALLE
+        </p>
+        <p
+          className={`${condensed} mt-rg-day text-2xl font-black uppercase leading-none text-rg-white`}
         >
-          CHOISIR MA SALLE
-          <ChevronRight className="size-4" aria-hidden="true" />
-        </button>
+          AUCUNE SALLE
+        </p>
+        <p className="mt-rg-day text-rg-muted">
+          Choisis ta salle pour voir l&apos;affluence.
+        </p>
+        <div className="mt-3 flex items-center justify-end gap-3">
+          <button type="button" onClick={props.onChooseGym} className={redPillClass}>
+            CHOISIR MA SALLE
+            <ChevronRight className="size-4" aria-hidden="true" />
+          </button>
+        </div>
       </section>
     )
   }
@@ -112,46 +108,46 @@ export function GymCrowdCardUI(props: GymCrowdCardUIProps) {
   return (
     <section
       aria-label="Affluence salle"
-      className="flex items-center justify-between gap-3 rounded-rg-card bg-rg-card p-rg-card"
+      className="flex flex-col rounded-rg-card bg-rg-card p-rg-card"
     >
-      <div className="min-w-0">
-        <p className="text-rg-micro uppercase tracking-widest text-rg-muted">
-          AFFLUENCE SALLE
-        </p>
-        <button
-          type="button"
-          onClick={props.onEditGym}
-          aria-label="Changer de salle"
-          className={`${condensed} mt-rg-day block max-w-full truncate text-left text-2xl font-black uppercase leading-none text-rg-white`}
-        >
-          {props.gymName}
-        </button>
-        <p
-          className={`${condensed} mt-rg-day text-rg-label font-black uppercase tracking-widest ${slot.className}`}
-        >
-          {slot.label}
-        </p>
-        <p className="mt-rg-day text-rg-micro uppercase text-rg-muted">
-          ESTIMATION SELON L&apos;HEURE
-        </p>
-        <div className="mt-rg-stack flex items-baseline gap-rg-day">
-          <p
-            className={`${condensed} text-rg-num font-black tabular-nums text-rg-white`}
-          >
-            {formatActiveCount(props.activeCount)}
-          </p>
-          <p className="text-rg-micro uppercase text-rg-muted">EN SÉANCE ICI</p>
-        </div>
-      </div>
+      <p className="text-rg-micro uppercase tracking-widest text-rg-muted">
+        AFFLUENCE SALLE
+      </p>
       <button
         type="button"
-        onClick={props.onOpenMaps}
-        aria-label="Ouvrir l'affluence en direct sur Google Maps"
-        className={`${whitePillClass} shrink-0`}
+        onClick={props.onEditGym}
+        aria-label="Changer de salle"
+        className={`${condensed} mt-rg-day w-full text-left text-2xl font-black uppercase leading-none text-rg-white`}
       >
-        MAPS LIVE
-        <ChevronRight className="size-4" aria-hidden="true" />
+        {props.gymName}
       </button>
+
+      <div className="mt-3 flex items-center justify-between gap-3">
+        <div className="min-w-0 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <p
+            className={`${condensed} text-rg-label font-black uppercase tracking-widest ${slot.className}`}
+          >
+            {slot.label}
+          </p>
+          <p className="flex items-baseline gap-rg-day">
+            <span
+              className={`${condensed} text-rg-num font-black tabular-nums text-rg-white`}
+            >
+              {formatActiveCount(props.activeCount)}
+            </span>
+            <span className="text-rg-micro uppercase text-rg-muted">EN SÉANCE</span>
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={props.onOpenMaps}
+          aria-label="Ouvrir l'affluence en direct sur Google Maps"
+          className={redPillClass}
+        >
+          MAPS LIVE
+          <ChevronRight className="size-4" aria-hidden="true" />
+        </button>
+      </div>
     </section>
   )
 }

@@ -45,7 +45,7 @@ export function GymPickerSheetUI({
           type="button"
           disabled={!canSubmit}
           onClick={() => onSubmit(trimmedName, placeInput.trim())}
-          className={`${condensed} min-h-12 w-full rounded-rg-btn bg-rg-white font-black uppercase text-rg-black disabled:opacity-40`}
+          className={`${condensed} min-h-12 w-full rounded-rg-btn bg-rg-red font-black uppercase text-rg-white shadow-[0_4px_12px_rgba(255,7,2,0.35)] disabled:opacity-40`}
         >
           {saving ? 'ENREGISTREMENT…' : 'ENREGISTRER'}
         </button>

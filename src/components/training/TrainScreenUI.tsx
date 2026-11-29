@@ -10,6 +10,8 @@ import {
   User,
   X,
 } from 'lucide-react'
+import { GymCrowdCardUI } from './GymCrowdCardUI'
+import { gymCrowdReadyCalme } from './gymCrowd.mock'
 import {
   trainScreenDays,
   trainScreenHero,
@@ -288,11 +290,16 @@ export function TrainScreenUI() {
           </div>
         </section>
 
-        {/* Sessions */}
+        {/* Sessions + affluence — gap régulier, pas de marge négative / clip */}
         <div className="flex flex-col gap-rg-stack">
           {trainScreenSessions.map((session) => (
             <SessionCard key={session.id} session={session} />
           ))}
+          <GymCrowdCardUI
+            {...gymCrowdReadyCalme}
+            onOpenMaps={() => undefined}
+            onEditGym={() => undefined}
+          />
         </div>
       </main>
 
