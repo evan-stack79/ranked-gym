@@ -20,10 +20,10 @@ export const CSP_META_DIRECTIVES = [
   "form-action 'self'",
   // Boot script is external (`/boot-t0.js`); Maps JS is the only third-party script host.
   "script-src 'self' https://maps.googleapis.com https://maps.gstatic.com",
-  // React inline styles + boot splash <style> in index.html.
-  "style-src 'self' 'unsafe-inline'",
+  // React inline styles + boot splash <style> in index.html + Google Fonts CSS.
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "img-src 'self' blob: data: https://*.supabase.co https://*.convex.cloud https://*.convex.site",
-  "font-src 'self'",
+  "font-src 'self' https://fonts.gstatic.com",
   [
     "connect-src 'self'",
     'https://*.supabase.co',
