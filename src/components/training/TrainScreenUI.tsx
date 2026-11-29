@@ -1,4 +1,14 @@
-import { Check, Dumbbell, Home, Play, Salad, Settings2, User, X } from 'lucide-react'
+import {
+  Check,
+  ChevronRight,
+  Dumbbell,
+  Home,
+  Play,
+  Salad,
+  Settings2,
+  User,
+  X,
+} from 'lucide-react'
 import {
   trainScreenDays,
   trainScreenHero,
@@ -73,7 +83,7 @@ function ArcGauge({ progress, label }: { progress: number; label: string }) {
 function SessionStatusIcon({ status }: { status: TrainSession['status'] }) {
   if (status === 'validee') {
     return (
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-rg-black text-rg-white">
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-rg-black text-rg-white">
         <Check className="size-5" strokeWidth={2.5} aria-hidden="true" />
       </span>
     )
@@ -81,7 +91,7 @@ function SessionStatusIcon({ status }: { status: TrainSession['status'] }) {
 
   if (status === 'ratee') {
     return (
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-rg-black text-rg-muted">
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-rg-black text-rg-muted">
         <X className="size-5" strokeWidth={2.5} aria-hidden="true" />
       </span>
     )
@@ -89,7 +99,7 @@ function SessionStatusIcon({ status }: { status: TrainSession['status'] }) {
 
   return (
     <span
-      className="flex size-10 shrink-0 items-center justify-center rounded-full border border-rg-muted"
+      className="flex size-11 shrink-0 items-center justify-center rounded-full border border-rg-muted"
       aria-hidden="true"
     />
   )
@@ -97,40 +107,50 @@ function SessionStatusIcon({ status }: { status: TrainSession['status'] }) {
 
 function SessionCard({ session }: { session: TrainSession }) {
   const isToday = session.status === 'a-venir'
+  const [dateLabel, sessionName = ''] = session.headerLabel.split(' · ')
+
   return (
     <article
       className={`rounded-rg-card p-rg-card ${
-        isToday
-          ? 'border border-rg-red/60 bg-rg-red/12'
-          : 'bg-rg-card'
+        isToday ? 'border border-rg-red/60 bg-rg-red/12' : 'bg-rg-card'
       }`}
     >
-      <p className="text-rg-micro uppercase text-rg-muted">{session.headerLabel}</p>
-      <div className="mt-rg-stack flex items-center gap-rg-stack">
-        <SessionStatusIcon status={session.status} />
-        {session.status === 'a-venir' ? (
-          <p className="text-rg-muted">{session.upcomingCopy}</p>
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <SessionStatusIcon status={session.status} />
+          <div className="min-w-0">
+            <p className="text-rg-micro uppercase text-rg-muted">{dateLabel}</p>
+            <p
+              className={`${condensed} text-2xl font-black uppercase leading-none text-rg-white`}
+            >
+              {sessionName}
+            </p>
+          </div>
+        </div>
+
+        {isToday ? (
+          <div className="flex shrink-0 items-center gap-3 text-right">
+            <div className="flex flex-col items-end gap-1.5">
+              <p className="text-sm text-rg-white/80">Ce soir · 45 min</p>
+              <span className="rounded-full bg-rg-red/20 px-2.5 py-1 text-[11px] font-bold text-rg-red">
+                À FAIRE
+              </span>
+            </div>
+            <ChevronRight className="size-5 shrink-0 text-rg-muted" aria-hidden="true" />
+          </div>
         ) : (
-          <div className="flex gap-rg-card">
+          <div className="flex shrink-0 items-center gap-4 border-l border-rg-white/10 pl-4 text-right">
             <div>
               <p className={`${condensed} text-rg-num font-black tabular-nums text-rg-white`}>
                 {session.exercisesDone}
               </p>
-              <p className="text-rg-micro text-rg-muted">
-                exos
-                <br />
-                faits
-              </p>
+              <p className="text-rg-micro uppercase text-rg-muted">EXOS</p>
             </div>
             <div>
               <p className={`${condensed} text-rg-num font-black tabular-nums text-rg-white`}>
                 {session.seriesDone}
               </p>
-              <p className="text-rg-micro text-rg-muted">
-                séries
-                <br />
-                faites
-              </p>
+              <p className="text-rg-micro uppercase text-rg-muted">SÉRIES</p>
             </div>
           </div>
         )}
@@ -155,6 +175,10 @@ export function TrainScreenUI() {
             src={HERO_PHOTO}
             alt=""
             className="absolute inset-0 h-full w-full object-cover opacity-100 saturate-110"
+          />
+          <div
+            className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-rg-black/65 via-transparent to-transparent"
+            aria-hidden="true"
           />
           <div
             className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-rg-black via-rg-black/50 to-transparent"
