@@ -11,6 +11,7 @@ import { AuthWelcomeSheetFixture } from './fixtures/AuthWelcomeSheetFixture.tsx'
 import { NutritionAiErrorFixture } from './fixtures/NutritionAiErrorFixture.tsx'
 import { TrainUxFixture } from './fixtures/TrainUxFixture.tsx'
 import { TrainScreenUI } from './components/training/TrainScreenUI.tsx'
+import { GymCrowdFixture } from './fixtures/GymCrowdFixture.tsx'
 import { WaterGoalFixture } from './fixtures/WaterGoalFixture.tsx'
 import { WaterSettingsBv2Fixture } from './fixtures/WaterSettingsBv2Fixture.tsx'
 import HydrationV2Fixture from './fixtures/HydrationV2Fixture.tsx'
@@ -18,6 +19,9 @@ import HydrationV3Fixture from './fixtures/HydrationV3Fixture.tsx'
 import { HeightWeightFixture } from './fixtures/HeightWeightFixture.tsx'
 import { InscriptionFixture } from './fixtures/InscriptionFixture.tsx'
 import { AddFoodScreenFixture } from './fixtures/AddFoodScreenFixture.tsx'
+import { CreneauV9Fixture } from './fixtures/CreneauV9Fixture.tsx'
+import { CreneauLayoutFixture } from './fixtures/CreneauLayoutFixture.tsx'
+import { TrainV2Fixture } from './fixtures/TrainV2Fixture.tsx'
 import { YourDataMealsEraseFixture } from './fixtures/YourDataMealsEraseFixture.tsx'
 import { LegalDocumentScreen } from './components/legal/LegalDocumentScreen.tsx'
 import { legalKindFromPath } from './components/legal/legalRoutes.ts'
@@ -54,6 +58,9 @@ const rootEl = requireRoot()
 const QA_FIXTURES_ENABLED =
   import.meta.env.DEV || import.meta.env.VITE_ENABLE_QA_FIXTURES === 'true'
 
+/** TEMP: expose Train UI maquette on workers.dev / prod for phone QA. Remove after review. */
+const TRAIN_UI_FIXTURE_ENABLED = true
+
 function resolveBootTree() {
   if (typeof window === 'undefined') return <App />
   const path = window.location.pathname
@@ -75,11 +82,16 @@ function resolveBootTree() {
   if (QA_FIXTURES_ENABLED && path === '/height-weight-fixture') return <HeightWeightFixture />
   if (QA_FIXTURES_ENABLED && path === '/inscription-fixture') return <InscriptionFixture />
   if (QA_FIXTURES_ENABLED && path === '/train-fixture') return <TrainUxFixture />
-  if (QA_FIXTURES_ENABLED && path === '/train-ui-fixture') return <TrainScreenUI />
+  if ((QA_FIXTURES_ENABLED || TRAIN_UI_FIXTURE_ENABLED) && path === '/train-ui-fixture')
+    return <TrainScreenUI />
+  if (QA_FIXTURES_ENABLED && path === '/gym-crowd-fixture') return <GymCrowdFixture />
   if (QA_FIXTURES_ENABLED && path === '/nutrition-ai-error-fixture') return <NutritionAiErrorFixture />
   if (QA_FIXTURES_ENABLED && path === '/auth-welcome-logged-in-fixture')
     return <AuthWelcomeLoggedInFixture />
   if (QA_FIXTURES_ENABLED && path === '/auth-welcome-sheet-fixture') return <AuthWelcomeSheetFixture />
+  if (QA_FIXTURES_ENABLED && path === '/creneau-v9-fixture') return <CreneauV9Fixture />
+  if (QA_FIXTURES_ENABLED && path === '/creneau-layout-fixture') return <CreneauLayoutFixture />
+  if (QA_FIXTURES_ENABLED && path === '/train-v2-fixture') return <TrainV2Fixture />
   return <App />
 }
 
@@ -102,7 +114,11 @@ function isColdLaunchPath() {
   if (QA_FIXTURES_ENABLED && path === '/height-weight-fixture') return false
   if (QA_FIXTURES_ENABLED && path === '/inscription-fixture') return false
   if (QA_FIXTURES_ENABLED && path === '/train-fixture') return false
-  if (QA_FIXTURES_ENABLED && path === '/train-ui-fixture') return false
+  if ((QA_FIXTURES_ENABLED || TRAIN_UI_FIXTURE_ENABLED) && path === '/train-ui-fixture') return false
+  if (QA_FIXTURES_ENABLED && path === '/gym-crowd-fixture') return false
+  if (QA_FIXTURES_ENABLED && path === '/creneau-v9-fixture') return false
+  if (QA_FIXTURES_ENABLED && path === '/creneau-layout-fixture') return false
+  if (QA_FIXTURES_ENABLED && path === '/train-v2-fixture') return false
   return true
 }
 

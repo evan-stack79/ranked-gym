@@ -13,7 +13,8 @@ import { usePwaLifecycle } from './hooks/usePwaUpdate'
 import { GlobalOnboardingScreen } from './components/onboarding/GlobalOnboardingScreen'
 import { SportsOnboardingScreen } from './components/onboarding/SportsOnboardingScreen'
 import { HomeView } from './components/home/HomeView'
-import { TrainingView } from './components/training/TrainingView'
+import { SleepView } from './components/home/SleepView'
+import { TrainScreenContainer } from './components/training/TrainScreenContainer'
 import { NutritionView } from './components/nutrition/NutritionView'
 import { ProfileView } from './components/profile/ProfileView'
 import { hasCompletedNutritionOnboarding } from './services/nutritionStorage'
@@ -60,7 +61,7 @@ function renderActiveView(
       )
     case 'training':
       return (
-        <TrainingView
+        <TrainScreenContainer
           launchRoutineId={launchRoutineId}
           resumeActiveWorkout={resumeActiveWorkout}
           onLaunchConsumed={onLaunchConsumed}
@@ -71,6 +72,8 @@ function renderActiveView(
       )
     case 'nutrition':
       return <NutritionView />
+    case 'sleep':
+      return <SleepView />
     case 'profile':
       return <ProfileView />
   }
