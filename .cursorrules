@@ -13,3 +13,33 @@ Toute nouvelle UI, redesign ou composant doit s’aligner sur cet écran avant d
 - **Accents** : rouge marque `#ff0702` (`rg-red`) pour les éléments actifs / CTA (jour sélectionné, points validés, jauges, carte du jour, Play) — aligné avec la DA Noir & Rouge (voir aussi le rouge marque `#FF0702` consolidé côté brand / splash).
 
 Fiche Train : `design/train.md`. Guide DA : `da_ranked_gym/GUIDE_DA.md`.
+
+## Merge obligatoire vers `main` avant build IPA (strict)
+
+**Toute branche de fonctionnalité `cursor/*` doit être mergée dans `main` avant** de lancer :
+
+- `npm run build`
+- `npx cap sync ios`
+- un workflow GitHub Actions de build `.ipa` (push/`workflow_dispatch` sur le pipeline IPA)
+
+Ne jamais builder ni synchroniser iOS, ni déclencher un run IPA, depuis une branche secondaire seule : on perdrait des assets ou des fonctionnalités déjà présentes sur `main` (ex. sons AlarmKit `ios/App/App/Sounds`, `public/sleep`, Lottie Sommeil/Hydratation, écran Train).
+
+Procédure obligatoire :
+
+1. S’assurer que le travail `cursor/*` est mergé (ou fast-forward) dans `main`.
+2. Vérifier `git status` sur `main` : working tree clean et synchronisé avec `origin/main`.
+3. Seulement ensuite : `npm run build` → `npx cap sync ios` → push/`workflow_dispatch` IPA sur `main`.
+
+Exception unique : debug local purement exploratoire **sans** intention de produire un artifact `.ipa` ni de remplacer la référence device.
+
+## Livraison IPA automatique en fin de tâche validée (strict)
+
+À la **fin de chaque tâche de développement fonctionnelle** (UI, feature, fix produit), une fois `npm run build` **et** TypeScript (`tsc` / `npm run build`) validés **sans erreur** :
+
+1. **Merger** les changements de la branche `cursor/*` dans `main` (merge `--no-ff` ou fast-forward propre) pour conserver l’intégralité de l’app (~28 Mo : Sommeil/AlarmKit + Train + assets).
+2. Sur `main` : exécuter `npm run build` puis `npx cap sync ios`.
+3. **Commit** si le sync a modifié des fichiers trackés (ex. `Package.swift`), puis **`git push origin main`** pour déclencher immédiatement le workflow GitHub Actions **Build IPA**.
+4. Dans la **réponse finale** à l’utilisateur : donner le **lien direct** vers le run Actions IPA  
+   (`https://github.com/<owner>/<repo>/actions/runs/<run_id>`) et confirmer le SHA compilé + taille artifact (~27–28 Mo) dès qu’elle est connue.
+
+Ne pas omettre cette livraison pour une tâche « seulement docs / rules / CI » si l’utilisateur demande explicitement un IPA ; pour une tâche purement documentaire sans demande IPA, le push `main` reste optionnel mais le merge des règles utiles sur `main` est recommandé.

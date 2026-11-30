@@ -366,8 +366,10 @@ jobs:
             zip -qry "$IPA_PATH" Payload
           )
 
+          IPA_BYTES="$(wc -c < "$IPA_PATH" | tr -d '[:space:]')"
           echo "ipa_name=$IPA_NAME" >> "$GITHUB_OUTPUT"
           echo "ipa_path=$IPA_PATH" >> "$GITHUB_OUTPUT"
+          echo "ipa_bytes=$IPA_BYTES" >> "$GITHUB_OUTPUT"
           ls -lh "$IPA_PATH"
 
       - name: Upload IPA artifact
@@ -377,3 +379,52 @@ jobs:
           path: ${{ steps.package.outputs.ipa_path }}
           if-no-files-found: error
           retention-days: 14
+
+      # Optional: Discord and/or Telegram. Skips cleanly when secrets are unset.
+      - name: Notify IPA ready (Discord / Telegram)
+        if: success()
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          IPA_NAME: ${{ steps.package.outputs.ipa_name }}
+          IPA_BYTES: ${{ steps.package.outputs.ipa_bytes }}
+        run: |
+          set -euo pipefail
+          RUN_URL="https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          COMMIT_MSG="$(git log -1 --pretty=%s "${GITHUB_SHA}")"
+          COMMIT_SHORT="${GITHUB_SHA::7}"
+          BYTES="${IPA_BYTES:-0}"
+          IPA_MB="$(python3 -c "b=int('''${BYTES}''' or '0'); print(f'{b/1024/1024:.1f}' if b>0 else '?')")"
+          TEXT="$(printf 'IPA prêt — %s\nCommit: %s (%s)\nTaille: %s Mo\nTélécharger: %s' \
+            "${IPA_NAME:-ranked-gym-ios-ipa}" \
+            "${COMMIT_MSG}" \
+            "${COMMIT_SHORT}" \
+            "${IPA_MB}" \
+            "${RUN_URL}")"
+          export TEXT
+
+          SENT=0
+          if [ -n "${DISCORD_WEBHOOK_URL:-}" ]; then
+            PAYLOAD="$(python3 -c 'import json,os; print(json.dumps({"content": os.environ["TEXT"]}))')"
+            curl -fsS -H 'Content-Type: application/json' -d "$PAYLOAD" "$DISCORD_WEBHOOK_URL" >/dev/null
+            echo "Discord notification sent"
+            SENT=1
+          else
+            echo "DISCORD_WEBHOOK_URL not set — skip Discord"
+          fi
+
+          if [ -n "${TELEGRAM_BOT_TOKEN:-}" ] && [ -n "${TELEGRAM_CHAT_ID:-}" ]; then
+            curl -fsS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+              --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+              --data-urlencode "text=${TEXT}" \
+              --data-urlencode "disable_web_page_preview=true" >/dev/null
+            echo "Telegram notification sent"
+            SENT=1
+          else
+            echo "TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID not set — skip Telegram"
+          fi
+
+          if [ "$SENT" -eq 0 ]; then
+            echo "No notify secrets configured — IPA is still available at ${RUN_URL}"
+          fi
