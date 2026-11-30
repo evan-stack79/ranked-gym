@@ -13,3 +13,21 @@ Toute nouvelle UI, redesign ou composant doit s’aligner sur cet écran avant d
 - **Accents** : rouge marque `#ff0702` (`rg-red`) pour les éléments actifs / CTA (jour sélectionné, points validés, jauges, carte du jour, Play) — aligné avec la DA Noir & Rouge (voir aussi le rouge marque `#FF0702` consolidé côté brand / splash).
 
 Fiche Train : `design/train.md`. Guide DA : `da_ranked_gym/GUIDE_DA.md`.
+
+## Merge obligatoire vers `main` avant build IPA (strict)
+
+**Toute branche de fonctionnalité `cursor/*` doit être mergée dans `main` avant** de lancer :
+
+- `npm run build`
+- `npx cap sync ios`
+- un workflow GitHub Actions de build `.ipa` (push/`workflow_dispatch` sur le pipeline IPA)
+
+Ne jamais builder ni synchroniser iOS, ni déclencher un run IPA, depuis une branche secondaire seule : on perdrait des assets ou des fonctionnalités déjà présentes sur `main` (ex. sons AlarmKit `ios/App/App/Sounds`, `public/sleep`, Lottie Sommeil/Hydratation, écran Train).
+
+Procédure obligatoire :
+
+1. S’assurer que le travail `cursor/*` est mergé (ou fast-forward) dans `main`.
+2. Vérifier `git status` sur `main` : working tree clean et synchronisé avec `origin/main`.
+3. Seulement ensuite : `npm run build` → `npx cap sync ios` → push/`workflow_dispatch` IPA sur `main`.
+
+Exception unique : debug local purement exploratoire **sans** intention de produire un artifact `.ipa` ni de remplacer la référence device.
