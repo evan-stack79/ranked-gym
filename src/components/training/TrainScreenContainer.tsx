@@ -1,3 +1,4 @@
+import { GymCrowdCardContainer } from './GymCrowdCardContainer'
 import { TrainingView } from './TrainingView'
 
 type TrainScreenContainerProps = {
@@ -12,6 +13,7 @@ type TrainScreenContainerProps = {
 /**
  * Onglet Train principal — look TrainScreenUI (DA) alimenté par les données
  * métier via TrainingView (trainHub + lancement / reprise inchangés).
+ * Affluence : GymCrowdCardContainer (Convex), slot sous la carte du jour.
  */
 export function TrainScreenContainer({
   launchRoutineId = null,
@@ -29,6 +31,7 @@ export function TrainScreenContainer({
       onGoToLobby={onGoToLobby}
       openActivitySheet={openActivitySheet}
       openHistory={openHistory}
+      affluence={<GymCrowdCardContainer />}
     />
   )
 }

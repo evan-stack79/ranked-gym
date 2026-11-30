@@ -34,6 +34,7 @@ type TableName =
   | 'checkins'
   | 'custom_spots'
   | 'active_checkins'
+  | 'gym_presence'
   | 'aliments'
   | 'activities'
   | 'ai_usage_limits'
@@ -70,6 +71,7 @@ class FakeDb {
     checkins: [],
     custom_spots: [],
     active_checkins: [],
+    gym_presence: [],
     aliments: [],
     activities: [],
     ai_usage_limits: [],
@@ -663,6 +665,18 @@ describe('Convex deleteOwnAccount full cascade and isolation', () => {
       checkinJson: {},
       updatedAt: now,
     })
+    await db.insert('gym_presence', {
+      userId: userA,
+      gymKey: 'name:salle-a',
+      startedAt: now,
+      expiresAt: now + 3 * 60 * 60 * 1000,
+    })
+    await db.insert('gym_presence', {
+      userId: userB,
+      gymKey: 'name:salle-b',
+      startedAt: now,
+      expiresAt: now + 3 * 60 * 60 * 1000,
+    })
     await db.insert('aliments', {
       userId: userA,
       legacySupabaseId: 'aliment-a',
@@ -800,6 +814,7 @@ describe('Convex deleteOwnAccount full cascade and isolation', () => {
       'checkins',
       'custom_spots',
       'active_checkins',
+      'gym_presence',
       'aliments',
       'activities',
       'ai_usage_limits',
