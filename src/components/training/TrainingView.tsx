@@ -63,22 +63,21 @@ import {
 } from '../../utils/sessionMeta'
 import type { TeamSessionType } from '../../types/training'
 import {
-  deriveRecentSessions,
   deriveTodayHubCard,
-  deriveWeekStrip,
-  deriveWeeklySummary,
   launchableRoutineId,
   trainSessionKindForSport,
   resolveSessionKind,
-  type SportSummaryFilter,
 } from '../../utils/trainHub'
 import { TrainActivitySheet, type QuickActivityId } from './TrainActivitySheet'
-import { TrainV2Hub } from './TrainV2Hub'
+import { TrainScreenUI } from './TrainScreenUI'
+import { buildTrainScreenModel } from './trainScreenModel'
 import {
   formatSessionClock,
   liveElapsedMs,
   resolvedDurationMin,
 } from '../../utils/sessionClock'
+import { nowInParis } from '../../utils/parisTime'
+import { todayKey } from '../../utils/calories'
 import {
   popSessionHistoryIfNeeded,
   pushSessionHistory,
@@ -144,10 +143,11 @@ export function TrainingView({
   const [notebookEditNote, setNotebookEditNote] = useState<WorkoutNote | null>(null)
   /** Séance libre : carnet vide → sélecteur premier exo. */
   const [notebookStartEmpty, setNotebookStartEmpty] = useState(false)
-  const summaryFilter: SportSummaryFilter = 'all'
   const [focusNoteId, setFocusNoteId] = useState<string | null>(null)
   const [nowTick, setNowTick] = useState(() => Date.now())
   const [clockTick, setClockTick] = useState(() => Date.now())
+  /** Jour affiché dans le sélecteur TrainScreenUI (null = aujourd’hui Paris). */
+  const [selectedDateKey, setSelectedDateKey] = useState<string | null>(null)
   /** Ignore le popstate déclenché par notre propre history.back() après soft-leave flèche. */
   const ignoringPopRef = useRef(false)
   const draftFlushRef = useRef<(() => void) | null>(null)
@@ -211,18 +211,18 @@ export function TrainingView({
   const showEnduranceTools = activeSessionKind === 'endurance'
   const isTeamSheet = activeSessionKind === 'team'
 
-  const now = useMemo(() => new Date(nowTick), [nowTick])
-  const weekStrip = useMemo(() => deriveWeekStrip(state.workoutNotes, now), [state.workoutNotes, now])
-  const weeklySummary = useMemo(
-    () => deriveWeeklySummary(state.workoutNotes, summaryFilter, now),
-    [state.workoutNotes, summaryFilter, now],
-  )
-  const recentSessions = useMemo(
-    () => deriveRecentSessions(state.workoutNotes, now, 1),
-    [state.workoutNotes, now],
-  )
+  const now = useMemo(() => nowInParis(new Date(nowTick)), [nowTick])
+  const parisDayKey = todayKey(now)
   const todayCard = useMemo(() => deriveTodayHubCard(state, now), [state, now])
-  const lastSession = recentSessions[0] ?? null
+  const trainScreenModel = useMemo(
+    () => buildTrainScreenModel(state, { now, selectedDateKey }),
+    [state, now, selectedDateKey],
+  )
+
+  useEffect(() => {
+    // Changement de jour civil Paris → revenir sur « aujourd’hui ».
+    setSelectedDateKey(null)
+  }, [parisDayKey])
 
   const resetCardioSheet = useCallback(() => {
     setDurationMin(40)
@@ -709,18 +709,17 @@ export function TrainingView({
       {panel === 'creneau' ? <CreneauFlow onBack={goHub} /> : null}
 
       {panel === 'hub' ? (
-        <TrainV2Hub
-          today={todayCard}
-          weekStrip={weekStrip}
-          weeklySummary={weeklySummary}
-          lastSession={lastSession}
+        <TrainScreenUI
+          embedded
+          days={trainScreenModel.days}
+          hero={trainScreenModel.hero}
+          stats={trainScreenModel.stats}
+          gauges={trainScreenModel.gauges}
+          sessions={trainScreenModel.sessions}
+          onSelectDay={setSelectedDateKey}
+          onLaunch={handleTodayPrimary}
           onSettings={() => setPanel('agenda')}
-          onStart={handleTodayPrimary}
-          onOpenCreneau={() => setPanel('creneau')}
-          onOpenLastSession={(id) => {
-            setFocusNoteId(id)
-            setPanel('history')
-          }}
+          onPlayNav={handleTodayPrimary}
         />
       ) : null}
 

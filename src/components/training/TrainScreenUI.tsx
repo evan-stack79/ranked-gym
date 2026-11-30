@@ -14,10 +14,15 @@ import { GymCrowdCardUI } from './GymCrowdCardUI'
 import { gymCrowdReadyCalme } from './gymCrowd.mock'
 import {
   trainScreenDays,
+  trainScreenGauges,
   trainScreenHero,
   trainScreenSessions,
   trainScreenStats,
+  type TrainDay,
+  type TrainGauge,
+  type TrainHero,
   type TrainSession,
+  type TrainStat,
 } from './trainScreen.mock'
 
 const condensed = "font-['Barlow_Condensed']"
@@ -25,18 +30,11 @@ const condensed = "font-['Barlow_Condensed']"
 const HERO_PHOTO =
   'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=900&q=80'
 
-const visibleDays = trainScreenDays.filter((day) => day.dayNumber >= 24 && day.dayNumber <= 28)
-
 const navTabs = [
   { id: 'home', label: 'Accueil', icon: Home },
   { id: 'train', label: 'Train', icon: Dumbbell, active: true },
   { id: 'nutrition', label: 'Nutrition', icon: Salad },
   { id: 'profile', label: 'Profil', icon: User },
-] as const
-
-const gaugeTiles = [
-  { id: 'volume', label: 'Volume hebdo', valueLabel: '85%', progress: 0.85 },
-  { id: 'regularite', label: 'Régularité', valueLabel: '100%', progress: 1 },
 ] as const
 
 function ArcGauge({ progress, label }: { progress: number; label: string }) {
@@ -110,9 +108,16 @@ function SessionStatusIcon({ status }: { status: TrainSession['status'] }) {
   )
 }
 
-function SessionCard({ session }: { session: TrainSession }) {
+function SessionCard({
+  session,
+  onLaunch,
+}: {
+  session: TrainSession
+  onLaunch?: () => void
+}) {
   const isToday = session.status === 'a-venir'
   const [dateLabel, sessionName = ''] = session.headerLabel.split(' · ')
+  const cta = session.ctaLabel ?? 'LANCER'
 
   return (
     <article
@@ -137,14 +142,17 @@ function SessionCard({ session }: { session: TrainSession }) {
 
         {isToday ? (
           <div className="flex shrink-0 flex-col items-end gap-1.5 text-right">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-rg-white/75">
-              45 MIN · 6 EXOS
-            </p>
+            {session.metaLine ? (
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-rg-white/75">
+                {session.metaLine}
+              </p>
+            ) : null}
             <button
               type="button"
+              onClick={onLaunch}
               className={`${condensed} flex items-center gap-1 rounded-full bg-rg-red px-4 py-1.5 text-sm font-black uppercase tracking-wider text-rg-white shadow-[0_4px_12px_rgba(255,7,2,0.35)]`}
             >
-              LANCER
+              {cta}
               <ChevronRight className="size-4" aria-hidden="true" />
             </button>
           </div>
@@ -169,12 +177,34 @@ function SessionCard({ session }: { session: TrainSession }) {
   )
 }
 
-type TrainScreenUIProps = {
+export type TrainScreenUIProps = {
   /** When true, hide the fixture bottom nav — AppLayout BottomNav is used instead. */
   embedded?: boolean
+  days?: TrainDay[]
+  hero?: TrainHero
+  stats?: TrainStat[]
+  gauges?: TrainGauge[]
+  sessions?: TrainSession[]
+  onSelectDay?: (dayId: string) => void
+  onLaunch?: () => void
+  onSettings?: () => void
+  onPlayNav?: () => void
 }
 
-export function TrainScreenUI({ embedded = false }: TrainScreenUIProps) {
+export function TrainScreenUI({
+  embedded = false,
+  days = trainScreenDays,
+  hero = trainScreenHero,
+  stats = trainScreenStats,
+  gauges = trainScreenGauges,
+  sessions = trainScreenSessions,
+  onSelectDay,
+  onLaunch,
+  onSettings,
+  onPlayNav,
+}: TrainScreenUIProps) {
+  const heroMeta = hero.metaLine ?? null
+
   return (
     <div className={`${embedded ? 'min-h-full' : 'min-h-[100dvh]'} bg-rg-black text-rg-white`}>
       <main
@@ -211,6 +241,7 @@ export function TrainScreenUI({ embedded = false }: TrainScreenUIProps) {
               </h1>
               <button
                 type="button"
+                onClick={onSettings}
                 className="absolute right-rg-screen flex size-10 items-center justify-center rounded-full bg-rg-card/80 text-rg-white"
                 aria-label="Réglages"
               >
@@ -222,26 +253,29 @@ export function TrainScreenUI({ embedded = false }: TrainScreenUIProps) {
               <h2
                 className={`${condensed} text-rg-title font-black uppercase leading-none text-rg-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]`}
               >
-                <span className="block">{trainScreenHero.titleDay}</span>
-                <span className="block">{trainScreenHero.titleFocus}</span>
+                <span className="block">{hero.titleDay}</span>
+                <span className="block">{hero.titleFocus}</span>
               </h2>
-              <p
-                className={`${condensed} mt-rg-stack text-rg-label font-bold uppercase tracking-widest text-rg-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]`}
-              >
-                45 MIN · 6 EXOS
-              </p>
+              {heroMeta ? (
+                <p
+                  className={`${condensed} mt-rg-stack text-rg-label font-bold uppercase tracking-widest text-rg-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]`}
+                >
+                  {heroMeta}
+                </p>
+              ) : null}
             </div>
           </div>
         </section>
 
-        {/* Day selector — 5 cards MAR→SAM */}
+        {/* Day selector — semaine réelle (7 jours) */}
         <div className="flex gap-rg-day" aria-label="Jours de la semaine">
-          {visibleDays.map((day) => {
+          {days.map((day) => {
             const active = day.active
             return (
               <button
                 key={day.id}
                 type="button"
+                onClick={() => onSelectDay?.(day.id)}
                 aria-current={active ? 'date' : undefined}
                 aria-label={`${day.label} ${day.dayNumber}${day.done ? ', séance faite' : ''}`}
                 className={`flex min-h-[84px] min-w-0 flex-1 flex-col items-center justify-center gap-rg-day rounded-rg-day ${
@@ -270,7 +304,7 @@ export function TrainScreenUI({ embedded = false }: TrainScreenUIProps) {
         {/* Stats + arc gauges */}
         <section className="flex flex-col gap-rg-stack" aria-label="Statistiques">
           <div className="grid grid-cols-3 gap-rg-stack">
-            {trainScreenStats.map((stat) => (
+            {stats.map((stat) => (
               <div key={stat.id} className="min-w-0 text-center">
                 <p
                   className={`${condensed} text-rg-stat font-black tabular-nums leading-none text-rg-white`}
@@ -285,7 +319,7 @@ export function TrainScreenUI({ embedded = false }: TrainScreenUIProps) {
           </div>
 
           <div className="grid grid-cols-2 gap-rg-stack">
-            {gaugeTiles.map((tile) => (
+            {gauges.map((tile) => (
               <div
                 key={tile.id}
                 className="flex flex-col items-center rounded-rg-card bg-rg-card p-4"
@@ -301,8 +335,12 @@ export function TrainScreenUI({ embedded = false }: TrainScreenUIProps) {
 
         {/* Sessions + affluence — gap régulier, pas de marge négative / clip */}
         <div className="flex flex-col gap-rg-stack">
-          {trainScreenSessions.map((session) => (
-            <SessionCard key={session.id} session={session} />
+          {sessions.map((session) => (
+            <SessionCard
+              key={session.id}
+              session={session}
+              onLaunch={session.status === 'a-venir' ? onLaunch : undefined}
+            />
           ))}
           <GymCrowdCardUI
             {...gymCrowdReadyCalme}
@@ -341,6 +379,7 @@ export function TrainScreenUI({ embedded = false }: TrainScreenUIProps) {
             <button
               type="button"
               aria-label="Lancer la séance"
+              onClick={onPlayNav ?? onLaunch}
               className="flex size-14 items-center justify-center rounded-full bg-rg-red text-rg-white shadow-[0_0_24px_rgba(255,7,2,0.5)]"
             >
               <Play className="size-6 fill-current" aria-hidden="true" />
