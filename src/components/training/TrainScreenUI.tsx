@@ -215,57 +215,75 @@ export function TrainScreenUI({
             : 'calc(6.5rem + env(safe-area-inset-bottom, 0px))',
         }}
       >
-        {/* Hero photo — full color, no grayscale */}
-        <section
-          className="relative -mx-rg-screen min-h-[380px] overflow-hidden"
-          aria-labelledby="train-screen-title"
-        >
-          <img
-            src={HERO_PHOTO}
-            alt=""
-            className="absolute inset-0 h-full w-full object-cover opacity-100 saturate-110"
-          />
+        {/* Hero photo — full-bleed under status bar; overscroll bleed above */}
+        <div className="relative -mx-rg-screen">
           <div
-            className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-rg-black/65 via-transparent to-transparent"
             aria-hidden="true"
-          />
-          <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-rg-black via-rg-black/50 to-transparent"
-            aria-hidden="true"
-          />
-
-          <div className="relative z-10 flex min-h-[380px] flex-col">
-            <header className="relative flex w-full items-center justify-center px-rg-screen pt-rg-screen">
-              <h1 id="train-screen-title" className="text-rg-label uppercase text-rg-white">
-                TRAIN
-              </h1>
-              <button
-                type="button"
-                onClick={onSettings}
-                className="absolute right-rg-screen flex size-10 items-center justify-center rounded-full bg-rg-card/80 text-rg-white"
-                aria-label="Réglages"
-              >
-                <Settings2 className="size-5" aria-hidden="true" />
-              </button>
-            </header>
-
-            <div className="mt-auto flex flex-col items-center px-rg-screen pb-6 text-center">
-              <h2
-                className={`${condensed} text-rg-title font-black uppercase leading-none text-rg-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]`}
-              >
-                <span className="block">{hero.titleDay}</span>
-                <span className="block">{hero.titleFocus}</span>
-              </h2>
-              {heroMeta ? (
-                <p
-                  className={`${condensed} mt-rg-stack text-rg-label font-bold uppercase tracking-widest text-rg-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]`}
-                >
-                  {heroMeta}
-                </p>
-              ) : null}
-            </div>
+            className="pointer-events-none absolute inset-x-0 bottom-full h-[50vh] overflow-hidden"
+          >
+            <img
+              src={HERO_PHOTO}
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover opacity-100 saturate-110"
+            />
           </div>
-        </section>
+          <section
+            className="relative min-h-[380px] overflow-hidden"
+            aria-labelledby="train-screen-title"
+          >
+            <img
+              src={HERO_PHOTO}
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover opacity-100 saturate-110"
+            />
+            <div
+              className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-rg-black/65 via-transparent to-transparent"
+              aria-hidden="true"
+            />
+            <div
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-rg-black via-rg-black/50 to-transparent"
+              aria-hidden="true"
+            />
+
+            <div className="relative z-10 flex min-h-[380px] flex-col">
+              <header
+                className="relative flex w-full items-center justify-center px-rg-screen"
+                style={{
+                  paddingTop:
+                    'max(var(--spacing-rg-screen, 16px), env(safe-area-inset-top, 0px))',
+                }}
+              >
+                <h1 id="train-screen-title" className="text-rg-label uppercase text-rg-white">
+                  TRAIN
+                </h1>
+                <button
+                  type="button"
+                  onClick={onSettings}
+                  className="absolute right-rg-screen flex size-10 items-center justify-center rounded-full bg-rg-card/80 text-rg-white"
+                  aria-label="Réglages"
+                >
+                  <Settings2 className="size-5" aria-hidden="true" />
+                </button>
+              </header>
+
+              <div className="mt-auto flex flex-col items-center px-rg-screen pb-6 text-center">
+                <h2
+                  className={`${condensed} text-rg-title font-black uppercase leading-none text-rg-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]`}
+                >
+                  <span className="block">{hero.titleDay}</span>
+                  <span className="block">{hero.titleFocus}</span>
+                </h2>
+                {heroMeta ? (
+                  <p
+                    className={`${condensed} mt-rg-stack text-rg-label font-bold uppercase tracking-widest text-rg-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]`}
+                  >
+                    {heroMeta}
+                  </p>
+                ) : null}
+              </div>
+            </div>
+          </section>
+        </div>
 
         {/* Day selector — semaine réelle (7 jours) */}
         <div className="flex gap-rg-day" aria-label="Jours de la semaine">
