@@ -910,6 +910,11 @@ export async function deleteAccountAndUserData(
   )
   await deleteRows(
     ctx,
+    await ctx.db.query('gym_presence').withIndex('by_userId', (q) => q.eq('userId', user.userId)).collect(),
+    deletedDocIds,
+  )
+  await deleteRows(
+    ctx,
     await ctx.db
       .query('aliments')
       .withIndex('by_userId_createdAt', (q) => q.eq('userId', user.userId))
