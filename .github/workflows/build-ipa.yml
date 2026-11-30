@@ -380,11 +380,12 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      # Optional: Discord and/or Telegram. Skips cleanly when secrets are unset.
+      # Optional: Discord Bot DM and/or Telegram. Skips cleanly when secrets are unset.
+      # Never echo/log DISCORD_BOT_TOKEN (or any Authorization header value).
       - name: Notify IPA ready (Discord / Telegram)
         if: success()
         env:
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           IPA_NAME: ${{ steps.package.outputs.ipa_name }}
@@ -402,16 +403,66 @@ jobs:
             "${COMMIT_SHORT}" \
             "${IPA_MB}" \
             "${RUN_URL}")"
-          export TEXT
+          export TEXT RUN_URL COMMIT_MSG COMMIT_SHORT IPA_MB IPA_NAME
 
           SENT=0
-          if [ -n "${DISCORD_WEBHOOK_URL:-}" ]; then
-            PAYLOAD="$(python3 -c 'import json,os; print(json.dumps({"content": os.environ["TEXT"]}))')"
-            curl -fsS -H 'Content-Type: application/json' -d "$PAYLOAD" "$DISCORD_WEBHOOK_URL" >/dev/null
-            echo "Discord notification sent"
+
+          # Discord Bot → DM to owner (no webhook). Token must never be printed.
+          if [ -n "${DISCORD_BOT_TOKEN:-}" ]; then
+            # A — open / reuse DM channel with owner
+            DM_JSON="$(curl -fsS -X POST 'https://discord.com/api/v10/users/@me/channels' \
+              -H "Authorization: Bot ${DISCORD_BOT_TOKEN}" \
+              -H 'Content-Type: application/json' \
+              -d '{"recipient_id":"1518284638508945424"}')"
+            DM_CHANNEL_ID="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])' <<<"$DM_JSON")"
+            if [ -z "${DM_CHANNEL_ID}" ]; then
+              echo "Discord DM channel open failed (empty id)"
+              exit 1
+            fi
+            echo "Discord DM channel ready"
+
+            # B — send Ranked Gym red embed into the DM
+            EMBED_PAYLOAD="$(python3 - <<'PY'
+import json, os
+payload = {
+  "embeds": [{
+    "title": "Ranked Gym — Nouvel IPA prêt",
+    "color": 16713474,
+    "fields": [
+      {
+        "name": "Commit",
+        "value": f"{os.environ['COMMIT_MSG']} (`{os.environ['COMMIT_SHORT']}`)",
+        "inline": False,
+      },
+      {
+        "name": "Taille",
+        "value": f"~{os.environ['IPA_MB']} Mo",
+        "inline": True,
+      },
+      {
+        "name": "Fichier",
+        "value": os.environ.get("IPA_NAME") or "ranked-gym-ios-ipa",
+        "inline": True,
+      },
+      {
+        "name": "Téléchargement",
+        "value": f"[Ouvrir l'artifact du run]({os.environ['RUN_URL']})",
+        "inline": False,
+      },
+    ],
+  }]
+}
+print(json.dumps(payload, ensure_ascii=False))
+PY
+)"
+            curl -fsS -X POST "https://discord.com/api/v10/channels/${DM_CHANNEL_ID}/messages" \
+              -H "Authorization: Bot ${DISCORD_BOT_TOKEN}" \
+              -H 'Content-Type: application/json' \
+              -d "${EMBED_PAYLOAD}" >/dev/null
+            echo "Discord DM notification sent"
             SENT=1
           else
-            echo "DISCORD_WEBHOOK_URL not set — skip Discord"
+            echo "DISCORD_BOT_TOKEN not set — skip Discord DM"
           fi
 
           if [ -n "${TELEGRAM_BOT_TOKEN:-}" ] && [ -n "${TELEGRAM_CHAT_ID:-}" ]; then
