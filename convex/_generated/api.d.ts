@@ -30,6 +30,7 @@ import type * as migrations from "../migrations.js";
 import type * as lib_stripJournalMeals from "../lib/stripJournalMeals.js";
 import type * as nutrition from "../nutrition.js";
 import type * as profiles from "../profiles.js";
+import type * as progression from "../progression.js";
 import type * as purgeSupabaseMeals from "../purgeSupabaseMeals.js";
 import type * as ranked from "../ranked.js";
 import type * as rewards from "../rewards.js";
@@ -98,6 +99,7 @@ declare const fullApi: ApiFromModules<{
   migrations: typeof migrations;
   nutrition: typeof nutrition;
   profiles: typeof profiles;
+  progression: typeof progression;
   purgeSupabaseMeals: typeof purgeSupabaseMeals;
   ranked: typeof ranked;
   rewards: typeof rewards;
