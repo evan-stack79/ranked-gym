@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import {
   Check,
   ChevronRight,
@@ -185,6 +186,8 @@ export type TrainScreenUIProps = {
   stats?: TrainStat[]
   gauges?: TrainGauge[]
   sessions?: TrainSession[]
+  /** Carte Affluence live (Container). Fixture QA garde le mock si absent. */
+  affluence?: ReactNode
   onSelectDay?: (dayId: string) => void
   onLaunch?: () => void
   onSettings?: () => void
@@ -198,6 +201,7 @@ export function TrainScreenUI({
   stats = trainScreenStats,
   gauges = trainScreenGauges,
   sessions = trainScreenSessions,
+  affluence,
   onSelectDay,
   onLaunch,
   onSettings,
@@ -360,11 +364,13 @@ export function TrainScreenUI({
               onLaunch={session.status === 'a-venir' ? onLaunch : undefined}
             />
           ))}
-          <GymCrowdCardUI
-            {...gymCrowdReadyCalme}
-            onOpenMaps={() => undefined}
-            onEditGym={() => undefined}
-          />
+          {affluence ?? (
+            <GymCrowdCardUI
+              {...gymCrowdReadyCalme}
+              onOpenMaps={() => undefined}
+              onEditGym={() => undefined}
+            />
+          )}
         </div>
       </main>
 

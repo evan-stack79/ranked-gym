@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import './trainView.css'
 import { ChevronLeft } from 'lucide-react'
 import type { TrainingState, WorkoutNote } from '../../types/training'
@@ -96,6 +96,7 @@ export function TrainingView({
   onGoToLobby,
   openActivitySheet = false,
   openHistory = false,
+  affluence,
 }: {
   launchRoutineId?: string | null
   resumeActiveWorkout?: boolean
@@ -105,6 +106,8 @@ export function TrainingView({
   openActivitySheet?: boolean
   /** Accueil gallery « Récent » — ouvre le panneau Historique. */
   openHistory?: boolean
+  /** Slot carte Affluence (GymCrowdCardContainer) sous la séance du jour. */
+  affluence?: ReactNode
 }) {
   const { isLoading: isBootLoading, isAuthenticated, requireAuth } = useAuth()
   const [state, setState] = useState<TrainingState>(() => getTrainingState())
@@ -716,6 +719,7 @@ export function TrainingView({
           stats={trainScreenModel.stats}
           gauges={trainScreenModel.gauges}
           sessions={trainScreenModel.sessions}
+          affluence={affluence}
           onSelectDay={setSelectedDateKey}
           onLaunch={handleTodayPrimary}
           onSettings={() => setPanel('agenda')}
