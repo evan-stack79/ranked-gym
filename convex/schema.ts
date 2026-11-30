@@ -174,6 +174,9 @@ export const convexTables = {
     /** Sports du profil (ids catalogue). Absent = non renseigné. */
     sportIds: v.optional(v.array(v.string())),
     sportsUndecided: v.optional(v.boolean()),
+    /** Salle préférée (carte Affluence). Optionnel — pas de migration. */
+    gymName: v.optional(v.string()),
+    gymPlaceId: v.optional(v.string()),
     createdAt: v.number(),
     updatedAt: v.number(),
   })
@@ -411,6 +414,16 @@ export const convexTables = {
     checkinJson: v.any(),
     updatedAt: v.number(),
   }).index('by_userId', ['userId']),
+
+  /** Présence anonyme en salle (carte Affluence) — pas de pseudo exposé. */
+  gym_presence: defineTable({
+    userId: v.string(),
+    gymKey: v.string(),
+    startedAt: v.number(),
+    expiresAt: v.number(),
+  })
+    .index('by_userId', ['userId'])
+    .index('by_gymKey_expiresAt', ['gymKey', 'expiresAt']),
 
   aliments: defineTable({
     userId: v.string(),
