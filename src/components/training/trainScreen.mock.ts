@@ -12,6 +12,13 @@ export type TrainStat = {
   value: string
 }
 
+export type TrainGauge = {
+  id: string
+  label: string
+  valueLabel: string
+  progress: number
+}
+
 export type TrainSessionStatus = 'validee' | 'ratee' | 'a-venir'
 
 export type TrainSession = {
@@ -21,6 +28,19 @@ export type TrainSession = {
   exercisesDone?: string
   seriesDone?: string
   upcomingCopy?: string
+  /** Ligne meta CTA (ex. « 45 MIN · 6 EXOS ») — carte du jour. */
+  metaLine?: string | null
+  ctaLabel?: string
+}
+
+export type TrainHero = {
+  watermark: string
+  titleDay: string
+  titleFocus: string
+  duration: string
+  exerciseCount: string
+  /** Ligne sous le titre héros (ex. « 45 MIN · 6 EXOS ») — null = REPOS sans meta. */
+  metaLine?: string | null
 }
 
 export const trainScreenDays: TrainDay[] = [
@@ -37,6 +57,11 @@ export const trainScreenStats: TrainStat[] = [
   { id: 'seances', label: 'SÉANCES', value: '03' },
   { id: 'series', label: 'SÉRIES', value: '42' },
   { id: 'minutes', label: 'MINUTES', value: '165' },
+]
+
+export const trainScreenGauges: TrainGauge[] = [
+  { id: 'volume', label: 'Volume hebdo', valueLabel: '85%', progress: 0.85 },
+  { id: 'regularite', label: 'Régularité', valueLabel: '100%', progress: 1 },
 ]
 
 export const trainScreenSessions: TrainSession[] = [
@@ -59,13 +84,16 @@ export const trainScreenSessions: TrainSession[] = [
     status: 'a-venir',
     headerLabel: 'JEU. 26 · UPPER',
     upcomingCopy: 'Ce soir, 45 min. On y va.',
+    metaLine: '45 MIN · 6 EXOS',
+    ctaLabel: 'LANCER',
   },
 ]
 
-export const trainScreenHero = {
+export const trainScreenHero: TrainHero = {
   watermark: 'UPPER',
   titleDay: 'JEUDI 26',
   titleFocus: 'UPPER',
   duration: '45 min',
   exerciseCount: '6 exos',
-} as const
+  metaLine: '45 MIN · 6 EXOS',
+}

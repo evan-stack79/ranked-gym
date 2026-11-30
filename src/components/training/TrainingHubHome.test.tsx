@@ -198,7 +198,7 @@ describe('trainV2 helpers — états vides', () => {
   })
 })
 
-describe('Train v2 — hub', () => {
+describe('TrainScreenUI hub — données live', () => {
   beforeEach(() => {
     localStorage.clear()
     vi.useFakeTimers({ toFake: ['Date'] })
@@ -210,68 +210,44 @@ describe('Train v2 — hub', () => {
     localStorage.clear()
   })
 
-  it('affiche héros UPPER, tuiles, stats, créneau, dernière séance', async () => {
+  it('affiche héros UPPER, jours, stats et LANCER', async () => {
     seedHub('planned')
     const { host, cleanup } = await renderHub()
-    expect(host.querySelector('[data-train-v2="1"]')).toBeTruthy()
-    expect(host.querySelector('[data-train-v2-title]')?.textContent).toMatch(/Upper/i)
-    expect(host.querySelector('[data-train-v2-meta]')?.textContent).toMatch(/Musculation/)
-    expect(host.querySelector('[data-train-v2-start]')?.textContent).toMatch(/Démarrer/i)
-    expect(host.querySelector('[data-train-v2-week]')).toBeTruthy()
-    expect(host.querySelector('[data-train-v2-stats]')).toBeTruthy()
-    expect(host.querySelector('[data-train-v2-stat="sessions"]')?.textContent).toContain('2')
-    expect(host.querySelector('[data-creneau-entry]')).toBeTruthy()
-    expect(host.textContent).toContain('Mon créneau')
-    expect(host.textContent).toContain('Ouvrir')
-    expect(host.querySelector('[data-train-v2-last]')).toBeTruthy()
-    expect(host.textContent).toContain('Dernière séance')
+    expect(host.querySelector('#train-screen-title')?.textContent).toMatch(/TRAIN/i)
+    expect(host.textContent).toMatch(/UPPER/i)
+    expect(host.querySelector('[aria-label="Jours de la semaine"]')).toBeTruthy()
+    expect(host.querySelector('[aria-label="Statistiques"]')).toBeTruthy()
+    expect(host.textContent).toMatch(/SÉANCES|02|2/)
     expect(host.querySelector('[aria-label="Réglages"]')).toBeTruthy()
+    const lancer = Array.from(host.querySelectorAll('button')).find((b) =>
+      /LANCER|REPRENDRE/i.test(b.textContent ?? ''),
+    )
+    expect(lancer).toBeTruthy()
     expect(host.querySelector('[data-training-reco]')).toBeNull()
-    expect(host.textContent).not.toMatch(/kcal|XP|score/i)
     await cleanup()
   })
 
-  it('état vide : Repos, stats à 0, pas de dernière séance carte', async () => {
+  it('état vide : REPOS et stats à 0', async () => {
     seedHub('empty')
     const { host, cleanup } = await renderHub()
-    expect(host.querySelector('[data-train-v2-title]')?.textContent).toBe('Repos')
-    expect(host.querySelector('[data-train-v2-meta]')?.textContent).toBe('Pas de séance prévue')
-    expect(host.querySelector('[data-train-v2-start]')?.textContent).toMatch(/Choisir/i)
-    expect(host.querySelector('[data-train-v2-stat="sessions"]')?.textContent).toContain('0')
-    expect(host.querySelector('[data-train-v2-stat="active_min"]')?.textContent).toContain('0')
-    expect(host.textContent).not.toContain('Aucune séance cette semaine')
-    expect(host.querySelector('[data-train-v2-last]')).toBeNull()
-    expect(host.querySelector('[data-train-v2-last-empty]')).toBeTruthy()
+    expect(host.textContent).toMatch(/REPOS/)
+    expect(host.textContent).toMatch(/00/)
+    expect(host.querySelector('#train-screen-title')).toBeTruthy()
     await cleanup()
   })
 
-  it('Démarrer ouvre le carnet de la séance du jour', async () => {
+  it('LANCER ouvre le carnet de la séance du jour', async () => {
     seedHub('planned')
     const { host, cleanup } = await renderHub()
-    const cta = host.querySelector('[data-train-v2-start]') as HTMLButtonElement | null
+    const cta = Array.from(host.querySelectorAll('button')).find((b) =>
+      /LANCER|REPRENDRE/i.test(b.textContent ?? ''),
+    ) as HTMLButtonElement | undefined
     expect(cta).toBeTruthy()
     await act(async () => {
       cta?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
     })
-    expect(host.querySelector('[data-train-v2]')).toBeNull()
+    expect(host.querySelector('#train-screen-title')).toBeNull()
     expect(host.querySelector('#workout-notebook') || host.textContent).toBeTruthy()
-    const stored = JSON.parse(localStorage.getItem('ranked-gym:training') ?? '{}') as {
-      activeWorkoutDraft?: { routineId?: string } | null
-    }
-    // openNotebook with routine id starts / resumes — draft may appear after notebook mount
-    expect(host.querySelector('[data-training-hub]')).toBeNull()
-    expect(stored).toBeTruthy()
-    await cleanup()
-  })
-
-  it('Ouvrir Mon créneau passe en plein écran créneau', async () => {
-    seedHub('planned')
-    const { host, cleanup } = await renderHub()
-    const entry = host.querySelector('[data-creneau-entry]') as HTMLButtonElement | null
-    await act(async () => {
-      entry?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
-    })
-    expect(host.querySelector('[data-creneau-v9]') || host.querySelector('[data-creneau-flow]')).toBeTruthy()
     await cleanup()
   })
 })

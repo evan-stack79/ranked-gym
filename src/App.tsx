@@ -42,6 +42,12 @@ function renderActiveView(
   onOpenTraining: () => void,
   onOpenNutrition: () => void,
   onOpenHistory: () => void,
+  launchRoutineId: string | null,
+  resumeActiveWorkout: boolean,
+  onLaunchConsumed: () => void,
+  onAfterSession: () => void,
+  openActivitySheet: boolean,
+  openHistory: boolean,
 ) {
   switch (tab) {
     case 'home':
@@ -54,7 +60,16 @@ function renderActiveView(
         />
       )
     case 'training':
-      return <TrainScreenContainer />
+      return (
+        <TrainScreenContainer
+          launchRoutineId={launchRoutineId}
+          resumeActiveWorkout={resumeActiveWorkout}
+          onLaunchConsumed={onLaunchConsumed}
+          onGoToLobby={onAfterSession}
+          openActivitySheet={openActivitySheet}
+          openHistory={openHistory}
+        />
+      )
     case 'nutrition':
       return <NutritionView />
     case 'sleep':
@@ -115,6 +130,10 @@ function SessionChrome({
 export function AppShell() {
   const [phase, setPhase] = useState<AppPhase>('loading')
   const [activeTab, setActiveTab] = useState<TabId>('home')
+  const [launchRoutineId, setLaunchRoutineId] = useState<string | null>(null)
+  const [resumeActiveWorkout, setResumeActiveWorkout] = useState(false)
+  const [openActivitySheet, setOpenActivitySheet] = useState(false)
+  const [openHistory, setOpenHistory] = useState(false)
   const [hasActiveWorkout, setHasActiveWorkout] = useState(() => Boolean(getTrainingState().activeWorkoutDraft))
   const { openAuth, isAuthenticated, isLoading, bootIssue, retryHydrate } = useAuth()
   const online = useOnlineStatus()
@@ -157,6 +176,8 @@ export function AppShell() {
   useEffect(() => {
     if (!isAuthenticated) {
       setActiveTab('home')
+      setLaunchRoutineId(null)
+      setResumeActiveWorkout(false)
     }
   }, [isAuthenticated])
 
@@ -191,11 +212,13 @@ export function AppShell() {
     setActiveTab(tab)
   }
 
-  const handleStartTraining = (_routineId: string) => {
+  const handleStartTraining = (routineId: string) => {
     if (!isAuthenticated) {
       openAuth()
       return
     }
+    setLaunchRoutineId(routineId)
+    setResumeActiveWorkout(false)
     setActiveTab('training')
   }
 
@@ -204,6 +227,9 @@ export function AppShell() {
       openAuth()
       return
     }
+    setLaunchRoutineId(null)
+    setResumeActiveWorkout(false)
+    setOpenHistory(false)
     setActiveTab('training')
   }
 
@@ -212,6 +238,10 @@ export function AppShell() {
       openAuth()
       return
     }
+    setLaunchRoutineId(null)
+    setResumeActiveWorkout(false)
+    setOpenActivitySheet(false)
+    setOpenHistory(true)
     setActiveTab('training')
   }
 
@@ -220,6 +250,17 @@ export function AppShell() {
       openAuth()
       return
     }
+    const activeDraft = getTrainingState().activeWorkoutDraft
+    if (activeDraft) {
+      setLaunchRoutineId(activeDraft.routineId)
+      setResumeActiveWorkout(true)
+      setOpenActivitySheet(false)
+      setActiveTab('training')
+      return
+    }
+    setLaunchRoutineId(null)
+    setResumeActiveWorkout(false)
+    setOpenActivitySheet(true)
     setActiveTab('training')
   }
 
@@ -229,6 +270,13 @@ export function AppShell() {
       return
     }
     setActiveTab('nutrition')
+  }
+
+  const handleLaunchConsumed = () => {
+    setLaunchRoutineId(null)
+    setResumeActiveWorkout(false)
+    setOpenActivitySheet(false)
+    setOpenHistory(false)
   }
 
   const handleOnboardingComplete = () => {
@@ -326,6 +374,12 @@ export function AppShell() {
           handleOpenTraining,
           handleOpenNutrition,
           handleOpenHistory,
+          launchRoutineId,
+          resumeActiveWorkout,
+          handleLaunchConsumed,
+          () => setActiveTab('home'),
+          openActivitySheet,
+          openHistory,
         )}
       </AppLayout>
       <AuthBottomSheet />
