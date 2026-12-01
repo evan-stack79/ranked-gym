@@ -9,7 +9,6 @@ export function HomeScreenFixture() {
       return (
         <HomeScreenUI
           data={homeScreenActive}
-          onSettings={() => console.info('[home-ui] settings')}
           onNotes={() => console.info('[home-ui] notes')}
           onLaunch={() => console.info('[home-ui] launch')}
           onOpenHero={() => console.info('[home-ui] open-hero')}
@@ -18,8 +17,6 @@ export function HomeScreenFixture() {
           onOpenWater={() => console.info('[home-ui] open-water')}
           onOpenSessions={() => console.info('[home-ui] open-sessions')}
           onOpenProgram={() => console.info('[home-ui] open-program')}
-          onOpenRecovery={() => console.info('[home-ui] open-recovery')}
-          onOpenCrowd={() => console.info('[home-ui] open-crowd')}
         />
       )
   }
