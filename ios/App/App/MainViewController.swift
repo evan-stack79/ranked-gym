@@ -15,6 +15,9 @@ class MainViewController: CAPBridgeViewController {
         // Full-bleed under the status bar — CSS owns safe-area padding.
         if let scrollView = webView?.scrollView {
             scrollView.contentInsetAdjustmentBehavior = .never
+            scrollView.bounces = false
+            scrollView.alwaysBounceVertical = false
+            scrollView.isScrollEnabled = false
         }
         view.backgroundColor = RankedPalette.background
         webView?.isOpaque = false
