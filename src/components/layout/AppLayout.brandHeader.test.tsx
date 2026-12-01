@@ -121,7 +121,7 @@ describe('AppLayout — barre marque sticky Nutrition', () => {
     expect(header?.className).toContain('top-0')
     expect(header?.className).toContain('shrink-0')
     expect(main?.className).toMatch(/overflow-y-auto/)
-    expect(main?.className).toMatch(/overscroll-y-contain/)
+    expect(main?.className).toMatch(/overscroll-y-none/)
     expect(host.querySelector('nav[aria-label="Navigation principale"]')).not.toBeNull()
     // Safe-area seule sur le header — pas de max(fixe, safe-area) empilé sur l’inner.
     expect(header?.style.paddingTop).toContain('safe-area-inset-top')
