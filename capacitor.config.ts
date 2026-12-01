@@ -42,6 +42,8 @@ const config: CapacitorConfig = {
   },
   ios: {
     contentInset: 'never',
+    // AppLayout owns scrolling; disable WKWebView scroll bounce (Snapchat-style).
+    scrollEnabled: false,
     backgroundColor: '#000000',
     // Info.plist (Capacitor sync) — Pump Check / VictoryCamera (déjà utilisés côté web)
     // NSCameraUsageDescription: Ranked Gym utilise la caméra pour ton Pump Check post-séance.
