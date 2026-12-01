@@ -3,13 +3,19 @@ import hero01 from '../../assets/photos/creneau/v9/hero-01.jpg'
 import hero05 from '../../assets/photos/creneau/v9/hero-05.jpg'
 import hero07 from '../../assets/photos/creneau/v9/hero-07.jpg'
 
-export type HomeHero = {
-  kind: 'active'
-  badge: string
-  title: string
-  meta: string
-  ctaLabel: string
-}
+export type HomeHero =
+  | {
+      kind: 'active'
+      badge: string
+      title: string
+      meta: string
+      ctaLabel: string
+    }
+  | {
+      kind: 'repos'
+      title: string
+      subline: string
+    }
 
 export type HomePreview = {
   title: string
@@ -45,21 +51,31 @@ export type HomeWater = {
   goalReached: boolean
 }
 
-export type HomeSeries = {
-  kind: 'active'
-  valueLabel: string
-  progress: number
-  subline: string
-}
+export type HomeSeries =
+  | {
+      kind: 'active'
+      valueLabel: string
+      progress: number
+      subline: string
+    }
+  | {
+      kind: 'empty'
+      subline: string
+    }
 
-export type HomeNextSession = {
-  kind: 'planned'
-  title: string
-  countdownLabel: string
-  meta: string
-  isToday: boolean
-  imageSrc: string
-}
+export type HomeNextSession =
+  | {
+      kind: 'planned'
+      title: string
+      countdownLabel: string
+      meta: string
+      isToday: boolean
+      imageSrc: string
+    }
+  | {
+      kind: 'none'
+      title: string
+    }
 
 export type HomeProgram = {
   title: string
@@ -67,6 +83,8 @@ export type HomeProgram = {
   progress: number
   subline: string
 }
+
+export type HomeWidgetStatus = 'ready' | 'loading' | 'error'
 
 export type HomeScreenData = {
   firstName: string
@@ -82,6 +100,65 @@ export type HomeScreenData = {
   nextSession: HomeNextSession
   program: HomeProgram
 }
+
+const emptyWeekBars: HomeWeekBar[] = [
+  {
+    id: 'mon',
+    dayName: 'lundi',
+    dayLetter: 'L',
+    status: 'empty',
+    heightRatio: 0,
+    splitLabel: null,
+  },
+  {
+    id: 'tue',
+    dayName: 'mardi',
+    dayLetter: 'M',
+    status: 'empty',
+    heightRatio: 0,
+    splitLabel: null,
+  },
+  {
+    id: 'wed',
+    dayName: 'mercredi',
+    dayLetter: 'M',
+    status: 'empty',
+    heightRatio: 0,
+    splitLabel: null,
+  },
+  {
+    id: 'thu',
+    dayName: 'jeudi',
+    dayLetter: 'J',
+    status: 'empty',
+    heightRatio: 0,
+    splitLabel: null,
+  },
+  {
+    id: 'fri',
+    dayName: 'vendredi',
+    dayLetter: 'V',
+    status: 'empty',
+    heightRatio: 0,
+    splitLabel: null,
+  },
+  {
+    id: 'sat',
+    dayName: 'samedi',
+    dayLetter: 'S',
+    status: 'empty',
+    heightRatio: 0,
+    splitLabel: null,
+  },
+  {
+    id: 'sun',
+    dayName: 'dimanche',
+    dayLetter: 'D',
+    status: 'empty',
+    heightRatio: 0,
+    splitLabel: null,
+  },
+]
 
 export const homeScreenActive: HomeScreenData = {
   firstName: 'Evan',
@@ -221,8 +298,66 @@ export const homeScreenWaterGoal: HomeScreenData = {
 export const homeScreenNextToday: HomeScreenData = {
   ...homeScreenActive,
   nextSession: {
-    ...homeScreenActive.nextSession,
+    kind: 'planned',
+    title: 'LOWER B',
     countdownLabel: 'CE SOIR',
+    meta: '6 exos · ~50 min · ven. 4 · 18:00',
     isToday: true,
+    imageSrc: hero05,
+  },
+}
+
+export const homeScreenRepos: HomeScreenData = {
+  firstName: 'Evan',
+  avatarSrc: null,
+  subtitle: 'Il est tard : repos.',
+  hero: {
+    kind: 'repos',
+    title: 'REPOS',
+    subline: 'Pas de séance prévue',
+  },
+  preview: {
+    title: 'MON PROGRAMME',
+    meta: '2/3 routines prêtes',
+  },
+  recentCount: 2,
+  recent: [
+    {
+      id: 'r1',
+      title: 'Séance musculation du soir',
+      meta: 'Hier · 52 min',
+      imageSrc: hero03,
+    },
+    {
+      id: 'r2',
+      title: 'Push A',
+      meta: 'Lun. · 41 min',
+      imageSrc: hero01,
+    },
+  ],
+  week: {
+    count: 0,
+    totalsLabel: '',
+    streakDays: 0,
+    bars: emptyWeekBars,
+  },
+  water: {
+    valueLabel: '0 L / 2 L',
+    fillRatio: 0,
+    goalReached: false,
+  },
+  series: {
+    kind: 'empty',
+    subline: 'Rien de prévu',
+  },
+  nextSession: {
+    kind: 'none',
+    title: 'Aucune séance prévue',
+  },
+  program: {
+    title: 'PROGRAMME',
+    percentLabel: '33 %',
+    progress: 0.33,
+    subline: '1 / 3 routines',
   },
 }
