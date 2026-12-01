@@ -1,6 +1,5 @@
 import {
   ChevronRight,
-  GlassWater,
   NotebookPen,
   Settings2,
 } from 'lucide-react'
@@ -21,6 +20,7 @@ export type HomeScreenUIProps = {
   onOpenPreview?: () => void
   onOpenRecent?: () => void
   onOpenWater?: () => void
+  onAddWater?: () => void
   onOpenSessions?: () => void
   onOpenProgram?: () => void
 }
@@ -35,6 +35,7 @@ export function HomeScreenUI({
   onOpenPreview,
   onOpenRecent,
   onOpenWater,
+  onAddWater,
   onOpenSessions,
   onOpenProgram,
 }: HomeScreenUIProps) {
@@ -372,33 +373,65 @@ export function HomeScreenUI({
         </section>
 
         <div className="grid grid-cols-2 gap-rg-stack">
-          <button
-            type="button"
-            onClick={onOpenWater}
-            className="flex min-h-11 flex-col justify-between rounded-rg-card bg-rg-card p-rg-card text-left"
-            aria-label={`Eau, ${water.valueLabel}`}
-          >
-            <p className={`${condensed} font-black uppercase text-rg-white`}>
-              Eau
-            </p>
-            <p
-              className={`${condensed} text-rg-num font-black uppercase tabular-nums text-rg-white`}
-            >
-              {water.valueLabel}
-            </p>
-            <div className="grid grid-cols-4 gap-rg-day" aria-hidden="true">
-              {Array.from({ length: water.glassesTotal }, (_, index) => (
-                <GlassWater
-                  key={`glass-${index}`}
-                  className={`size-5 ${
-                    index < water.glassesFilled
-                      ? 'text-rg-white'
-                      : 'text-rg-muted'
-                  }`}
-                />
-              ))}
+          <article className="relative flex flex-col justify-between gap-rg-stack rounded-rg-card border border-rg-white/10 p-rg-card">
+            <button
+              type="button"
+              onClick={onOpenWater}
+              className="absolute inset-0 z-0"
+              aria-label={`Eau, ${water.valueLabel}`}
+            />
+            {water.goalReached ? (
+              <span
+                className={`absolute right-rg-card top-rg-card z-10 rounded-rg-btn bg-rg-red px-rg-card py-1 text-rg-label ${condensed} font-black uppercase text-rg-white`}
+              >
+                OBJECTIF
+              </span>
+            ) : null}
+            <div className="relative z-10">
+              <p
+                className={`${condensed} text-rg-num font-black uppercase tabular-nums text-rg-white`}
+              >
+                Eau
+              </p>
+              <p
+                className={`${condensed} text-rg-num font-black uppercase tabular-nums text-rg-white`}
+              >
+                {water.valueLabel}
+              </p>
             </div>
-          </button>
+            <div className="relative z-10" aria-hidden="true">
+              <div className="mx-auto h-3 w-6 rounded-t-rg-nav bg-rg-card" />
+              <div className="relative mx-auto h-28 w-16 overflow-hidden rounded-rg-nav bg-rg-card">
+                <div
+                  className="absolute inset-x-0 bottom-0 bg-rg-white/80 transition-[height] duration-500 ease-out motion-reduce:transition-none"
+                  style={{ height: `${water.fillRatio * 100}%` }}
+                >
+                  <svg
+                    viewBox="0 0 64 8"
+                    preserveAspectRatio="none"
+                    className="absolute inset-x-0 -top-2 h-2 w-full text-rg-white/80"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M0 4 C8 0 8 8 16 4 C24 0 24 8 32 4 C40 0 40 8 48 4 C56 0 56 8 64 4 V8 H0 Z"
+                      fill="currentColor"
+                    />
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation()
+                onAddWater?.()
+              }}
+              className={`relative z-10 inline-flex min-h-11 items-center justify-center self-center rounded-rg-btn bg-rg-white px-rg-card text-rg-label ${condensed} font-black uppercase text-rg-black`}
+              aria-label="Ajouter 250 ml d'eau"
+            >
+              +250 ML
+            </button>
+          </article>
 
           <div className="flex flex-col justify-between rounded-rg-card bg-rg-card p-rg-card">
             <p className={`${condensed} font-black uppercase text-rg-white`}>
@@ -415,31 +448,65 @@ export function HomeScreenUI({
           </div>
         </div>
 
-        <section
-          className="rounded-rg-card bg-rg-card p-rg-card"
-          aria-labelledby="home-next-title"
-        >
-          <p
-            id="home-next-title"
-            className="text-rg-label uppercase tracking-widest text-rg-muted"
-          >
-            Prochaine séance
-          </p>
-          <p
-            className={`${condensed} mt-rg-day text-rg-num font-black uppercase text-rg-white`}
-          >
-            {nextSession.title}
-          </p>
-          <p className="text-rg-muted">{nextSession.dateLabel}</p>
+        <article className="relative min-h-56 overflow-hidden rounded-rg-card">
           <button
             type="button"
             onClick={onOpenSessions}
-            className="mt-rg-stack inline-flex min-h-11 items-center rounded-rg-btn bg-rg-black px-5 text-rg-white"
-            aria-label="Voir mes séances"
-          >
-            Voir mes séances
-          </button>
-        </section>
+            className="absolute inset-0 z-0"
+            aria-label={`Prochaine séance, ${nextSession.title}, ${nextSession.countdownLabel}`}
+          />
+          <img
+            src={nextSession.imageSrc}
+            alt=""
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+          />
+          <div
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-rg-black via-rg-black/40 to-transparent"
+            aria-hidden="true"
+          />
+          <div className="relative z-10 flex h-full min-h-56 flex-col justify-end gap-rg-day p-rg-card">
+            <p className="text-rg-label uppercase tracking-widest text-rg-muted">
+              Prochaine séance
+            </p>
+            <p
+              className={`${condensed} text-rg-stat font-black uppercase leading-none text-rg-white`}
+            >
+              {nextSession.countdownLabel}
+            </p>
+            <p
+              className={`${condensed} text-rg-title font-black uppercase leading-none text-rg-white`}
+            >
+              {nextSession.title}
+            </p>
+            <p className="text-rg-micro text-rg-muted">{nextSession.meta}</p>
+            {nextSession.isToday ? (
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation()
+                  onLaunch?.()
+                }}
+                className={`inline-flex min-h-11 items-center gap-1 self-start rounded-rg-btn bg-rg-red px-5 ${condensed} font-black uppercase text-rg-white`}
+                aria-label="Lancer"
+              >
+                LANCER
+                <ChevronRight className="size-4" aria-hidden="true" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation()
+                  onOpenSessions?.()
+                }}
+                className={`inline-flex min-h-11 items-center self-start rounded-rg-btn bg-rg-white px-5 ${condensed} font-black uppercase text-rg-black`}
+                aria-label="Voir la séance"
+              >
+                VOIR
+              </button>
+            )}
+          </div>
+        </article>
 
         <button
           type="button"

@@ -1,5 +1,6 @@
 import hero03 from '../../assets/photos/creneau/v9/hero-03.jpg'
 import hero01 from '../../assets/photos/creneau/v9/hero-01.jpg'
+import hero05 from '../../assets/photos/creneau/v9/hero-05.jpg'
 import hero07 from '../../assets/photos/creneau/v9/hero-07.jpg'
 
 export type HomeHero = {
@@ -40,8 +41,8 @@ export type HomeWeek = {
 
 export type HomeWater = {
   valueLabel: string
-  glassesFilled: number
-  glassesTotal: number
+  fillRatio: number
+  goalReached: boolean
 }
 
 export type HomeSeries = {
@@ -54,7 +55,10 @@ export type HomeSeries = {
 export type HomeNextSession = {
   kind: 'planned'
   title: string
-  dateLabel: string
+  countdownLabel: string
+  meta: string
+  isToday: boolean
+  imageSrc: string
 }
 
 export type HomeProgram = {
@@ -180,8 +184,8 @@ export const homeScreenActive: HomeScreenData = {
   },
   water: {
     valueLabel: '1,5 L / 2 L',
-    glassesFilled: 6,
-    glassesTotal: 8,
+    fillRatio: 0.75,
+    goalReached: false,
   },
   series: {
     kind: 'active',
@@ -192,12 +196,33 @@ export const homeScreenActive: HomeScreenData = {
   nextSession: {
     kind: 'planned',
     title: 'LOWER B',
-    dateLabel: 'ven. 4 · 18:00',
+    countdownLabel: 'DANS 3 J',
+    meta: '6 exos · ~50 min · ven. 4 · 18:00',
+    isToday: false,
+    imageSrc: hero05,
   },
   program: {
     title: 'PROGRAMME',
     percentLabel: '66 %',
     progress: 0.66,
     subline: '2 / 3 routines',
+  },
+}
+
+export const homeScreenWaterGoal: HomeScreenData = {
+  ...homeScreenActive,
+  water: {
+    valueLabel: '2 L / 2 L',
+    fillRatio: 1,
+    goalReached: true,
+  },
+}
+
+export const homeScreenNextToday: HomeScreenData = {
+  ...homeScreenActive,
+  nextSession: {
+    ...homeScreenActive.nextSession,
+    countdownLabel: 'CE SOIR',
+    isToday: true,
   },
 }
