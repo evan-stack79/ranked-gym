@@ -25,9 +25,10 @@ export type HomeRecentItem = {
 export type HomeWeekBar = {
   id: string
   dayName: string
+  dayLetter: string
   status: 'today' | 'done' | 'empty'
   heightRatio: number
-  tag: string | null
+  splitLabel: 'UPPER' | 'LOWER' | null
 }
 
 export type HomeWeek = {
@@ -119,13 +120,62 @@ export const homeScreenActive: HomeScreenData = {
     totalsLabel: '146 min · 52 séries',
     streakDays: 4,
     bars: [
-      { id: 'mon', dayName: 'lundi', status: 'done', heightRatio: 0.8, tag: 'U' },
-      { id: 'tue', dayName: 'mardi', status: 'empty', heightRatio: 0, tag: null },
-      { id: 'wed', dayName: 'mercredi', status: 'done', heightRatio: 1, tag: 'L' },
-      { id: 'thu', dayName: 'jeudi', status: 'today', heightRatio: 0.6, tag: 'U' },
-      { id: 'fri', dayName: 'vendredi', status: 'empty', heightRatio: 0, tag: null },
-      { id: 'sat', dayName: 'samedi', status: 'empty', heightRatio: 0, tag: null },
-      { id: 'sun', dayName: 'dimanche', status: 'empty', heightRatio: 0, tag: null },
+      {
+        id: 'mon',
+        dayName: 'lundi',
+        dayLetter: 'L',
+        status: 'done',
+        heightRatio: 0.8,
+        splitLabel: 'UPPER',
+      },
+      {
+        id: 'tue',
+        dayName: 'mardi',
+        dayLetter: 'M',
+        status: 'empty',
+        heightRatio: 0,
+        splitLabel: null,
+      },
+      {
+        id: 'wed',
+        dayName: 'mercredi',
+        dayLetter: 'M',
+        status: 'done',
+        heightRatio: 1,
+        splitLabel: 'LOWER',
+      },
+      {
+        id: 'thu',
+        dayName: 'jeudi',
+        dayLetter: 'J',
+        status: 'today',
+        heightRatio: 0.6,
+        splitLabel: 'UPPER',
+      },
+      {
+        id: 'fri',
+        dayName: 'vendredi',
+        dayLetter: 'V',
+        status: 'empty',
+        heightRatio: 0,
+        splitLabel: null,
+      },
+      {
+        id: 'sat',
+        dayName: 'samedi',
+        dayLetter: 'S',
+        status: 'empty',
+        heightRatio: 0,
+        splitLabel: null,
+      },
+      {
+        id: 'sun',
+        dayName: 'dimanche',
+        dayLetter: 'D',
+        status: 'empty',
+        heightRatio: 0,
+        splitLabel: null,
+      },
     ],
   },
   water: {

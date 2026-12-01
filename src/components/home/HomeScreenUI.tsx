@@ -1,7 +1,6 @@
 import {
   ChevronRight,
   GlassWater,
-  Moon,
   NotebookPen,
   Settings2,
 } from 'lucide-react'
@@ -216,7 +215,7 @@ export function HomeScreenUI({
                   </div>
                   <div className="min-w-0 flex-1">
                     <p
-                      className={`${condensed} line-clamp-2 text-rg-num font-black uppercase text-rg-white`}
+                      className={`${condensed} line-clamp-2 text-rg-num font-black uppercase leading-none text-rg-white`}
                     >
                       {preview.title}
                     </p>
@@ -278,27 +277,31 @@ export function HomeScreenUI({
           className="rounded-rg-card border border-rg-white/10 bg-gradient-to-b from-rg-card to-rg-black p-rg-card"
           aria-labelledby="home-week-title"
         >
-          <p
-            id="home-week-title"
-            className="text-rg-label uppercase tracking-widest text-rg-muted"
-          >
-            Séances de la semaine
-          </p>
-          <p
-            className={`${condensed} text-rg-stat font-black uppercase tabular-nums text-rg-white`}
-          >
-            {week.count}
-          </p>
-          <p className="text-rg-micro text-rg-muted">{week.totalsLabel}</p>
-          {week.streakDays > 0 ? (
+          <div className="mb-3 space-y-1">
             <p
-              className={`${condensed} text-rg-label font-black uppercase text-rg-white`}
+              id="home-week-title"
+              className="text-rg-label uppercase tracking-widest text-rg-muted"
             >
-              {week.streakDays} JOURS D&apos;AFFILÉE
+              Séances de la semaine
             </p>
-          ) : null}
+            <p
+              className={`${condensed} text-rg-stat font-black uppercase tabular-nums text-rg-white`}
+            >
+              {week.count}
+            </p>
+            <p className="mt-1 text-rg-micro text-rg-muted">
+              {week.totalsLabel}
+            </p>
+            {week.streakDays > 0 ? (
+              <p
+                className={`${condensed} text-rg-label font-black uppercase text-rg-white`}
+              >
+                {week.streakDays} JOURS D&apos;AFFILÉE
+              </p>
+            ) : null}
+          </div>
           <div
-            className="mt-rg-stack flex items-end gap-rg-day"
+            className="flex items-end gap-rg-day"
             role="list"
             aria-label="Répartition de la semaine"
           >
@@ -309,51 +312,59 @@ export function HomeScreenUI({
                   : bar.status === 'done'
                     ? 'faite'
                     : 'vide'
-              const barHeight =
-                bar.status === 'today'
-                  ? `${Math.max(0.5, bar.heightRatio) * 100}%`
-                  : bar.status === 'done'
-                    ? `${Math.max(0.15, bar.heightRatio) * 100}%`
-                    : undefined
+              const barHeight = `${Math.max(0.5, bar.heightRatio) * 100}%`
+              const ariaLabel = bar.splitLabel
+                ? `${bar.dayName}, ${statusLabel}, ${bar.splitLabel.toLowerCase()}`
+                : `${bar.dayName}, ${statusLabel}`
               return (
                 <div
                   key={bar.id}
                   role="listitem"
                   className="flex flex-1 flex-col items-center gap-rg-day"
-                  aria-label={`${bar.dayName}, ${statusLabel}`}
+                  aria-label={ariaLabel}
                 >
+                  {bar.splitLabel ? (
+                    <span
+                      className="text-[10px] uppercase text-rg-muted"
+                      aria-hidden="true"
+                    >
+                      {bar.splitLabel}
+                    </span>
+                  ) : (
+                    <span className="text-[10px]" aria-hidden="true">
+                      &nbsp;
+                    </span>
+                  )}
                   <div className="flex h-16 w-full items-end justify-center">
                     {bar.status === 'today' ? (
                       <div
-                        className="w-full rounded-rg-day bg-rg-red shadow-[inset_0_0_24px_0] shadow-rg-red/30"
+                        className="w-2/3 rounded-full bg-rg-red shadow-[inset_0_0_24px_0] shadow-rg-red/30"
                         style={{ height: barHeight }}
                         aria-hidden="true"
                       />
                     ) : bar.status === 'done' ? (
                       <div
-                        className="w-2/3 rounded-rg-day bg-rg-white/70"
+                        className="w-2/3 rounded-full bg-rg-white/70"
                         style={{ height: barHeight }}
                         aria-hidden="true"
                       />
                     ) : (
                       <div
-                        className="h-2 w-2/3 rounded-rg-day border border-rg-white/20 bg-transparent"
+                        className="h-2 w-2/3 rounded-full border border-rg-white/20 bg-transparent"
                         aria-hidden="true"
                       />
                     )}
                   </div>
-                  {bar.tag ? (
-                    <span
-                      className={`text-rg-micro ${
-                        bar.status === 'today' ? 'text-rg-white' : 'text-rg-muted'
-                      }`}
-                      aria-hidden="true"
-                    >
-                      {bar.tag}
-                    </span>
-                  ) : (
-                    <Moon className="size-3 text-rg-muted" aria-hidden="true" />
-                  )}
+                  <span
+                    className={
+                      bar.status === 'today'
+                        ? 'text-xs font-bold text-rg-white'
+                        : 'text-xs text-rg-muted'
+                    }
+                    aria-hidden="true"
+                  >
+                    {bar.dayLetter}
+                  </span>
                 </div>
               )
             })}
