@@ -1,5 +1,6 @@
-import benchThumb from '../../assets/photos/train/photo-bench-thumb.jpg'
-import creneauThumb from '../../assets/photos/train/photo-creneau-thumb.jpg'
+import hero03 from '../../assets/photos/creneau/v9/hero-03.jpg'
+import hero01 from '../../assets/photos/creneau/v9/hero-01.jpg'
+import hero07 from '../../assets/photos/creneau/v9/hero-07.jpg'
 
 export type HomeHero = {
   kind: 'active'
@@ -23,8 +24,17 @@ export type HomeRecentItem = {
 
 export type HomeWeekBar = {
   id: string
-  label: string
+  dayName: string
   status: 'today' | 'done' | 'empty'
+  heightRatio: number
+  tag: string | null
+}
+
+export type HomeWeek = {
+  count: number
+  totalsLabel: string
+  streakDays: number
+  bars: HomeWeekBar[]
 }
 
 export type HomeWater = {
@@ -61,8 +71,7 @@ export type HomeScreenData = {
   preview: HomePreview
   recentCount: number
   recent: HomeRecentItem[]
-  weekCount: number
-  weekBars: HomeWeekBar[]
+  week: HomeWeek
   water: HomeWater
   series: HomeSeries
   nextSession: HomeNextSession
@@ -90,37 +99,35 @@ export const homeScreenActive: HomeScreenData = {
       id: 'r1',
       title: 'Séance musculation du soir',
       meta: 'Hier · 52 min',
-      imageSrc: benchThumb,
+      imageSrc: hero03,
     },
     {
       id: 'r2',
       title: 'Push A',
       meta: 'Lun. · 41 min',
-      imageSrc: creneauThumb,
+      imageSrc: hero01,
     },
     {
       id: 'r3',
       title: 'Legs',
       meta: 'Sam. · 58 min',
-      imageSrc: benchThumb,
-    },
-    {
-      id: 'r4',
-      title: 'Pull B',
-      meta: 'Ven. · 47 min',
-      imageSrc: creneauThumb,
+      imageSrc: hero07,
     },
   ],
-  weekCount: 3,
-  weekBars: [
-    { id: 'mon', label: 'L', status: 'done' },
-    { id: 'tue', label: 'M', status: 'empty' },
-    { id: 'wed', label: 'M', status: 'done' },
-    { id: 'thu', label: 'J', status: 'today' },
-    { id: 'fri', label: 'V', status: 'empty' },
-    { id: 'sat', label: 'S', status: 'empty' },
-    { id: 'sun', label: 'D', status: 'empty' },
-  ],
+  week: {
+    count: 3,
+    totalsLabel: '146 min · 52 séries',
+    streakDays: 4,
+    bars: [
+      { id: 'mon', dayName: 'lundi', status: 'done', heightRatio: 0.8, tag: 'U' },
+      { id: 'tue', dayName: 'mardi', status: 'empty', heightRatio: 0, tag: null },
+      { id: 'wed', dayName: 'mercredi', status: 'done', heightRatio: 1, tag: 'L' },
+      { id: 'thu', dayName: 'jeudi', status: 'today', heightRatio: 0.6, tag: 'U' },
+      { id: 'fri', dayName: 'vendredi', status: 'empty', heightRatio: 0, tag: null },
+      { id: 'sat', dayName: 'samedi', status: 'empty', heightRatio: 0, tag: null },
+      { id: 'sun', dayName: 'dimanche', status: 'empty', heightRatio: 0, tag: null },
+    ],
+  },
   water: {
     valueLabel: '1,5 L / 2 L',
     glassesFilled: 6,
