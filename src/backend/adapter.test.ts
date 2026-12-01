@@ -42,6 +42,7 @@ const PHASE_E_TABLES = [
   'checkins',
   'custom_spots',
   'active_checkins',
+  'gym_presence',
   'aliments',
   'activities',
   'ai_usage_limits',
