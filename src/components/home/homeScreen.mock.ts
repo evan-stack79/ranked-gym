@@ -1,8 +1,15 @@
+export type HomeStatusPills = {
+  rankLabel: string
+  streakDays: number
+  readinessPercent: number
+}
+
 export type HomeHero = {
   kind: 'active'
   badge: string
   title: string
-  subline: string
+  volumeLabel: string
+  exerciseTags: string[]
   ctaLabel: string
 }
 
@@ -22,25 +29,49 @@ export type HomeWeekBar = {
   id: string
   label: string
   status: 'today' | 'done' | 'empty'
+  /** 0–1 relative height for the detailed week chart */
+  volumeRatio: number
+  tonnageKg: number
 }
 
-export type HomeWater = {
-  valueLabel: string
-  glassesFilled: number
-  glassesTotal: number
+export type HomeWeekVolume = {
+  sessionCount: number
+  tonnageLabel: string
+  deltaPercentLabel: string
+  deltaPositive: boolean
+  bars: HomeWeekBar[]
 }
 
-export type HomeSeries = {
-  kind: 'active'
-  valueLabel: string
-  progress: number
-  subline: string
+export type HomeMuscleGroup = {
+  id: string
+  name: string
+  readyPercent: number
 }
+
+export type HomeRecovery = {
+  readyCount: number
+  recoveringCount: number
+  groups: HomeMuscleGroup[]
+}
+
+export type HomeFuel = {
+  waterLabel: string
+  waterProgress: number
+  proteinLabel: string
+  proteinProgress: number
+  caloriesLabel: string
+  caloriesProgress: number
+}
+
+export type HomeCrowdLevel = 'calme' | 'moyen' | 'pointe'
 
 export type HomeNextSession = {
   kind: 'planned'
   title: string
   dateLabel: string
+  gymName: string
+  crowdLevel: HomeCrowdLevel
+  crowdLabel: string
 }
 
 export type HomeProgram = {
@@ -52,31 +83,35 @@ export type HomeProgram = {
 
 export type HomeScreenData = {
   greeting: string
-  subtitle: string
+  status: HomeStatusPills
   hero: HomeHero
   preview: HomePreview
   recentCount: number
   recent: HomeRecentItem[]
-  weekCount: number
-  weekBars: HomeWeekBar[]
-  water: HomeWater
-  series: HomeSeries
+  week: HomeWeekVolume
+  recovery: HomeRecovery
+  fuel: HomeFuel
   nextSession: HomeNextSession
   program: HomeProgram
 }
 
 export const homeScreenActive: HomeScreenData = {
   greeting: 'Salut Evan',
-  subtitle: 'Une séance ce soir ?',
+  status: {
+    rankLabel: 'Or II',
+    streakDays: 5,
+    readinessPercent: 84,
+  },
   hero: {
     kind: 'active',
     badge: "AUJOURD'HUI",
-    title: 'UPPER',
-    subline: 'Upper · 6 exercices',
-    ctaLabel: 'LANCER',
+    title: 'Upper A',
+    volumeLabel: '6 exos · 18 séries · ~52 min',
+    exerciseTags: ['Développé couché', 'Row barre', 'Élévations lat.'],
+    ctaLabel: 'Lancer la séance',
   },
   preview: {
-    title: 'MON PROGRAMME',
+    title: 'Mon programme',
     subline: '2/3 routines prêtes',
   },
   recentCount: 8,
@@ -106,34 +141,51 @@ export const homeScreenActive: HomeScreenData = {
       imageSrc: null,
     },
   ],
-  weekCount: 3,
-  weekBars: [
-    { id: 'mon', label: 'L', status: 'done' },
-    { id: 'tue', label: 'M', status: 'empty' },
-    { id: 'wed', label: 'M', status: 'done' },
-    { id: 'thu', label: 'J', status: 'today' },
-    { id: 'fri', label: 'V', status: 'empty' },
-    { id: 'sat', label: 'S', status: 'empty' },
-    { id: 'sun', label: 'D', status: 'empty' },
-  ],
-  water: {
-    valueLabel: '1,5 L / 2 L',
-    glassesFilled: 6,
-    glassesTotal: 8,
+  week: {
+    sessionCount: 3,
+    tonnageLabel: '12 480 kg',
+    deltaPercentLabel: '+18 %',
+    deltaPositive: true,
+    bars: [
+      { id: 'mon', label: 'L', status: 'done', volumeRatio: 0.72, tonnageKg: 4100 },
+      { id: 'tue', label: 'M', status: 'empty', volumeRatio: 0.08, tonnageKg: 0 },
+      { id: 'wed', label: 'M', status: 'done', volumeRatio: 0.9, tonnageKg: 5200 },
+      { id: 'thu', label: 'J', status: 'today', volumeRatio: 0.55, tonnageKg: 3180 },
+      { id: 'fri', label: 'V', status: 'empty', volumeRatio: 0.08, tonnageKg: 0 },
+      { id: 'sat', label: 'S', status: 'empty', volumeRatio: 0.08, tonnageKg: 0 },
+      { id: 'sun', label: 'D', status: 'empty', volumeRatio: 0.08, tonnageKg: 0 },
+    ],
   },
-  series: {
-    kind: 'active',
-    valueLabel: '12',
-    progress: 0.67,
-    subline: '12 / 18 séries',
+  recovery: {
+    readyCount: 4,
+    recoveringCount: 2,
+    groups: [
+      { id: 'chest', name: 'Pecs', readyPercent: 100 },
+      { id: 'back', name: 'Dos', readyPercent: 100 },
+      { id: 'shoulders', name: 'Épaules', readyPercent: 92 },
+      { id: 'arms', name: 'Bras', readyPercent: 100 },
+      { id: 'quads', name: 'Quadri', readyPercent: 48 },
+      { id: 'hams', name: 'Ischios', readyPercent: 36 },
+    ],
+  },
+  fuel: {
+    waterLabel: '1,5 L / 2 L',
+    waterProgress: 0.75,
+    proteinLabel: '128 / 160 g',
+    proteinProgress: 0.8,
+    caloriesLabel: '1 840 / 2 400 kcal',
+    caloriesProgress: 0.77,
   },
   nextSession: {
     kind: 'planned',
-    title: 'LOWER B',
+    title: 'Lower B',
     dateLabel: 'ven. 4 · 18:00',
+    gymName: 'Basic-Fit Paris Bastille',
+    crowdLevel: 'calme',
+    crowdLabel: 'Calme',
   },
   program: {
-    title: 'PROGRAMME',
+    title: 'Programme',
     percentLabel: '66 %',
     progress: 0.66,
     subline: '2 / 3 séances prévues',
