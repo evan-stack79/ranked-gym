@@ -1,4 +1,4 @@
-import { Dumbbell, Home, Moon, Play, Salad, User } from 'lucide-react'
+import { Dumbbell, Home, Moon, Play, Salad, User, X } from 'lucide-react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { isAccueilGalleryEnabled } from '../../backend/accueilGalleryFeatureFlag'
 import type { TabId } from '../../types'
@@ -12,6 +12,10 @@ interface BottomNavProps {
   onExpand?: () => void
   /** Override preview flag — tests / capture harness. */
   floatingPill?: boolean
+  /** Play menu (4 tuiles) ouvert — centre affiche ×. */
+  playMenuOpen?: boolean
+  /** Remplace l’aller direct Train : ouvre / ferme le menu. */
+  onTogglePlayMenu?: () => void
 }
 
 const tabs: { id: TabId; label: string; icon: typeof Home }[] = [
@@ -33,43 +37,54 @@ export function BottomNav({
   compact = false,
   onExpand,
   floatingPill,
+  playMenuOpen = false,
+  onTogglePlayMenu,
 }: BottomNavProps) {
   const usePill = floatingPill ?? isAccueilGalleryEnabled()
+  const togglePlayMenu = onTogglePlayMenu ?? onStartTraining
 
   if (usePill) {
     return (
       <FloatingPillBottomNav
         activeTab={activeTab}
         onTabChange={onTabChange}
-        onStartTraining={onStartTraining}
+        onTogglePlayMenu={togglePlayMenu}
         hasActiveWorkout={hasActiveWorkout}
+        playMenuOpen={playMenuOpen}
       />
     )
   }
 
   const labelClass = `text-[10px] leading-tight transition-opacity duration-180 motion-reduce:transition-none ${compact ? 'invisible absolute opacity-0' : 'opacity-100'}`
+  const centerLabel = playMenuOpen ? 'Fermer' : hasActiveWorkout ? 'Reprendre' : 'Lancer'
   const centralAction = (
     <button
       type="button"
-      onClick={onStartTraining}
-      className="ios-press flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1.5 text-[#ACB4BA] transition-colors duration-150"
-      aria-label={hasActiveWorkout ? 'Reprendre' : 'Lancer'}
-      data-nav-center={hasActiveWorkout ? 'resume' : 'new'}
+      onClick={togglePlayMenu}
+      className="ios-press relative z-[70] flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1.5 text-[#ACB4BA] transition-colors duration-150"
+      aria-label={centerLabel}
+      aria-expanded={playMenuOpen}
+      data-nav-center={playMenuOpen ? 'close' : hasActiveWorkout ? 'resume' : 'new'}
     >
       <span className={`flex items-center justify-center rounded-full border-4 border-[#171719] bg-[#FF0702] text-white transition-[height,width] duration-180 motion-reduce:transition-none ${compact ? 'h-12 w-12 -mt-1' : 'h-14 w-14 -mt-5'}`}>
-        <Play className="ml-0.5 h-5 w-5 fill-current" strokeWidth={2.25} aria-hidden="true" />
+        {playMenuOpen ? (
+          <X className="h-5 w-5" strokeWidth={2.5} aria-hidden="true" />
+        ) : (
+          <Play className="ml-0.5 h-5 w-5 fill-current" strokeWidth={2.25} aria-hidden="true" />
+        )}
       </span>
-      <span className={labelClass}>{hasActiveWorkout ? 'Reprendre' : 'Lancer'}</span>
+      <span className={labelClass}>{centerLabel}</span>
     </button>
   )
 
   return (
     <nav
-      className={`fixed inset-x-0 bottom-0 z-50 border-t border-[#38383D] bg-[#171719] px-1 pt-1.5 transition-[padding] duration-180 ease-out motion-reduce:transition-none ${compact ? '' : ''}`}
+      className={`fixed inset-x-0 bottom-0 border-t border-[#38383D] bg-[#171719] px-1 pt-1.5 transition-[padding] duration-180 ease-out motion-reduce:transition-none ${playMenuOpen ? 'z-[70]' : 'z-50'} ${compact ? '' : ''}`}
       aria-label="Navigation principale"
       data-bottom-nav-mode={compact ? 'compact' : 'expanded'}
       data-bottom-nav-variant="dock"
       data-bottom-nav-edge="flush"
+      data-play-menu-open={playMenuOpen ? 'true' : undefined}
       style={{
         /* Touche le bas de l’écran — un seul safe-area en padding interne (pas de bande noire). */
         paddingBottom:
@@ -113,13 +128,15 @@ export function BottomNav({
 function FloatingPillBottomNav({
   activeTab,
   onTabChange,
-  onStartTraining,
+  onTogglePlayMenu,
   hasActiveWorkout,
+  playMenuOpen,
 }: {
   activeTab: TabId
   onTabChange: (tab: TabId) => void
-  onStartTraining: () => void
+  onTogglePlayMenu: () => void
   hasActiveWorkout: boolean
+  playMenuOpen: boolean
 }) {
   const trackRef = useRef<HTMLDivElement>(null)
   const tabRefs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({})
@@ -154,27 +171,34 @@ function FloatingPillBottomNav({
     }
   }, [activeTab])
 
+  const centerLabel = playMenuOpen ? 'Fermer' : hasActiveWorkout ? 'Reprendre' : 'Lancer'
   const centralAction = (
     <button
       type="button"
-      onClick={onStartTraining}
-      className="ios-press bottom-nav-pill__center relative z-10 flex h-11 min-h-11 min-w-11 flex-1 items-center justify-center rounded-full px-0.5"
-      aria-label={hasActiveWorkout ? 'Reprendre' : 'Lancer'}
-      data-nav-center={hasActiveWorkout ? 'resume' : 'new'}
+      onClick={onTogglePlayMenu}
+      className="ios-press bottom-nav-pill__center relative z-[70] flex h-11 min-h-11 min-w-11 flex-1 items-center justify-center rounded-full px-0.5"
+      aria-label={centerLabel}
+      aria-expanded={playMenuOpen}
+      data-nav-center={playMenuOpen ? 'close' : hasActiveWorkout ? 'resume' : 'new'}
     >
       <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FF0702] text-white shadow-[0_6px_18px_rgb(255_7_2_/_0.45)] ring-4 ring-[#000000]/55">
-        <Play className="ml-0.5 h-5 w-5 fill-current" strokeWidth={2.25} aria-hidden="true" />
+        {playMenuOpen ? (
+          <X className="h-5 w-5" strokeWidth={2.5} aria-hidden="true" />
+        ) : (
+          <Play className="ml-0.5 h-5 w-5 fill-current" strokeWidth={2.25} aria-hidden="true" />
+        )}
       </span>
     </button>
   )
 
   return (
     <nav
-      className="bottom-nav-pill fixed inset-x-0 bottom-0 z-50 rounded-none rounded-t-[28px] px-1.5 pt-1.5"
+      className={`bottom-nav-pill fixed inset-x-0 bottom-0 rounded-none rounded-t-[28px] px-1.5 pt-1.5 ${playMenuOpen ? 'z-[70]' : 'z-50'}`}
       aria-label="Navigation principale"
       data-bottom-nav-mode="pill"
       data-bottom-nav-variant="floating-pill"
       data-bottom-nav-edge="flush"
+      data-play-menu-open={playMenuOpen ? 'true' : undefined}
       style={{
         /*
           IPA #131 (iPhone 17) : pill inset (vw minus side gutters) + bottom offset

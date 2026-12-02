@@ -80,6 +80,50 @@ describe('BottomNav centre', () => {
     expect(host.textContent).not.toContain('Lancer')
   })
 
+  it('centre : ouvre le play menu au lieu d’appeler onStartTraining', async () => {
+    const onStartTraining = vi.fn()
+    const onTogglePlayMenu = vi.fn()
+    await act(async () => {
+      root.render(
+        <BottomNav
+          activeTab="home"
+          onTabChange={vi.fn()}
+          onStartTraining={onStartTraining}
+          onTogglePlayMenu={onTogglePlayMenu}
+          hasActiveWorkout={false}
+          floatingPill
+        />,
+      )
+    })
+    const center = host.querySelector('[data-nav-center="new"]') as HTMLButtonElement
+    expect(center).toBeTruthy()
+    await act(async () => {
+      center.click()
+    })
+    expect(onTogglePlayMenu).toHaveBeenCalledTimes(1)
+    expect(onStartTraining).not.toHaveBeenCalled()
+  })
+
+  it('centre ouvert : croix ×, aria Fermer, data-nav-center=close', async () => {
+    await act(async () => {
+      root.render(
+        <BottomNav
+          activeTab="home"
+          onTabChange={vi.fn()}
+          onTogglePlayMenu={vi.fn()}
+          playMenuOpen
+          hasActiveWorkout={false}
+          floatingPill
+        />,
+      )
+    })
+    const center = host.querySelector('[data-nav-center="close"]')
+    expect(center).toBeTruthy()
+    expect(center?.getAttribute('aria-label')).toBe('Fermer')
+    expect(center?.getAttribute('aria-expanded')).toBe('true')
+    expect(host.querySelector('[data-play-menu-open="true"]')).toBeTruthy()
+  })
+
   it('floating pill : icons only, same tabs + aria-labels, prominent centre', async () => {
     await act(async () => {
       root.render(
