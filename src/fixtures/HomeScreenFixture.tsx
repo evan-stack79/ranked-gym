@@ -29,6 +29,7 @@ const links = [
   { etat: 'aujourdhui', label: "Aujourd'hui" },
   { etat: 'repos', label: 'Repos' },
   { etat: 'chargement', label: 'Chargement' },
+  { etat: 'chargement-sans-photo', label: 'Chargement sans photo' },
   { etat: 'erreur', label: 'Erreur' },
   { etat: 'eau-chargement', label: 'Eau chargement' },
   { etat: 'eau-erreur', label: 'Eau erreur' },
@@ -73,6 +74,16 @@ export function HomeScreenFixture() {
       screen = <HomeScreenUI data={homeScreenRepos} {...handlers} />
       break
     case 'chargement':
+      screen = (
+        <HomeScreenUI
+          data={homeScreenActive}
+          status="loading"
+          loadingRecentImages={homeScreenActive.recent.map((item) => item.imageSrc)}
+          {...handlers}
+        />
+      )
+      break
+    case 'chargement-sans-photo':
       screen = (
         <HomeScreenUI data={homeScreenActive} status="loading" {...handlers} />
       )
