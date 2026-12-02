@@ -371,35 +371,29 @@ export function HomeScreenUI({
   if (status === 'error') {
     return (
       <div
-        className={`${embedded ? 'min-h-full' : 'min-h-[100dvh]'} flex flex-col bg-rg-black text-rg-white`}
+        role="alert"
+        className="fixed inset-0 z-[60] flex min-h-dvh flex-col items-center justify-center bg-rg-black px-6 text-center text-rg-white"
+        style={{
+          paddingTop: 'env(safe-area-inset-top, 0px)',
+          paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+        }}
       >
-        <div
-          className="sticky top-0 z-30 bg-rg-black"
-          style={{ height: 'env(safe-area-inset-top, 0px)' }}
-          aria-hidden="true"
-        />
-        {header}
-        <main
-          className="flex flex-1 flex-col items-center justify-center px-8 text-center"
-          style={mainPad}
+        <WifiOff className="size-10 text-rg-muted" aria-hidden="true" />
+        <p
+          className={`${condensed} mt-rg-stack text-2xl font-black uppercase text-rg-white`}
         >
-          <WifiOff className="size-10 text-rg-muted" aria-hidden="true" />
-          <p
-            className={`${condensed} mt-rg-stack text-2xl font-black uppercase text-rg-white`}
-          >
-            PAS DE CONNEXION
-          </p>
-          <p className="mt-rg-day text-sm text-rg-muted">
-            Vérifie ton internet et réessaie.
-          </p>
-          <button
-            type="button"
-            onClick={onRetry}
-            className={`mt-6 h-14 w-full rounded-full bg-rg-red ${condensed} font-black uppercase text-rg-white`}
-          >
-            RÉESSAYER
-          </button>
-        </main>
+          PAS DE CONNEXION
+        </p>
+        <p className="mt-rg-day text-sm text-rg-muted">
+          Vérifie ton internet et réessaie.
+        </p>
+        <button
+          type="button"
+          onClick={onRetry}
+          className={`mt-6 h-14 w-full rounded-full bg-rg-red ${condensed} font-black uppercase text-rg-white`}
+        >
+          RÉESSAYER
+        </button>
       </div>
     )
   }

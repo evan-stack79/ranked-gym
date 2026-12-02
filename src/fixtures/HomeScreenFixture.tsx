@@ -90,7 +90,14 @@ export function HomeScreenFixture() {
       break
     case 'erreur':
       screen = (
-        <HomeScreenUI data={homeScreenActive} status="error" {...handlers} />
+        <HomeScreenUI
+          data={homeScreenActive}
+          status="error"
+          {...handlers}
+          onRetry={() => {
+            window.location.search = '?etat=chargement'
+          }}
+        />
       )
       break
     case 'eau-chargement':
