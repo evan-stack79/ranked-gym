@@ -1,9 +1,10 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import {
   ChevronRight,
   NotebookPen,
   Pencil,
   Settings2,
+  WifiOff,
 } from 'lucide-react'
 import heroPhoto from '../../assets/photos/train/photo-bench-thumb.jpg'
 import previewPhoto from '../../assets/photos/train/photo-creneau-thumb.jpg'
@@ -49,6 +50,7 @@ export type HomeScreenUIProps = {
   }
   visibleWidgets?: HomeWidgetId[]
   sleepCard?: ReactNode
+  loadingRecentImages?: string[]
   onSettings?: () => void
   onEdit?: () => void
   onNotes?: () => void
@@ -62,6 +64,31 @@ export type HomeScreenUIProps = {
   onOpenProgram?: () => void
   onRetry?: () => void
   onRetryWidget?: (id: 'week' | 'water' | 'nextSession') => void
+}
+
+const ghostCase =
+  'rounded-rg-card border border-rg-white/5 bg-rg-white/[0.04] rg-ghost-sheen'
+const ghostLine =
+  'border border-rg-white/5 bg-rg-white/[0.04] rg-ghost-sheen'
+
+function BlurRevealImage({
+  src,
+  className = '',
+}: {
+  src: string
+  className?: string
+}) {
+  const [ready, setReady] = useState(false)
+  return (
+    <img
+      src={src}
+      alt=""
+      onLoad={() => setReady(true)}
+      className={`${className} transition duration-500 ${
+        ready ? 'scale-100 blur-0' : 'scale-110 blur-xl'
+      }`}
+    />
+  )
 }
 
 function WeekBars({
@@ -151,16 +178,16 @@ function WidgetRetry({
 }) {
   return (
     <div className="relative z-10 flex flex-col gap-rg-stack">
-      <p className="text-rg-muted">{label}</p>
+      <p className="text-sm text-rg-muted">{label}</p>
       <button
         type="button"
         onClick={(event) => {
           event.stopPropagation()
           onRetry?.()
         }}
-        className={`inline-flex min-h-11 items-center self-start rounded-rg-btn bg-rg-white px-5 text-rg-label ${condensed} font-black uppercase text-rg-black`}
+        className="inline-flex min-h-11 items-center self-start text-sm text-rg-white underline"
       >
-        RÉESSAYER
+        Réessayer
       </button>
     </div>
   )
@@ -173,6 +200,7 @@ export function HomeScreenUI({
   widgets,
   visibleWidgets = DEFAULT_WIDGETS,
   sleepCard,
+  loadingRecentImages,
   onSettings,
   onEdit,
   onNotes,
@@ -277,6 +305,7 @@ export function HomeScreenUI({
   }
 
   if (status === 'loading') {
+    const recentImages = loadingRecentImages ?? []
     return (
       <div
         className={`${embedded ? 'min-h-full' : 'min-h-[100dvh]'} bg-rg-black text-rg-white`}
@@ -293,39 +322,47 @@ export function HomeScreenUI({
           aria-busy="true"
         >
           <span className="sr-only">Chargement de l&apos;accueil</span>
-          <div className="-mx-rg-screen flex gap-rg-stack overflow-hidden px-rg-screen">
-            <div className="aspect-[3/4] w-2/3 shrink-0 rounded-rg-card bg-rg-card motion-safe:animate-pulse" />
-            <div className="aspect-[3/4] w-2/3 shrink-0 rounded-rg-card bg-rg-card motion-safe:animate-pulse" />
+          <div className="relative h-0.5 w-full overflow-hidden">
+            <div className="h-0.5 w-1/3 bg-rg-red rg-load-bar" />
           </div>
           <div className="-mx-rg-screen flex gap-rg-stack overflow-hidden px-rg-screen">
-            <div className="aspect-[3/4] w-32 shrink-0 rounded-rg-card bg-rg-card motion-safe:animate-pulse" />
-            <div className="aspect-[3/4] w-32 shrink-0 rounded-rg-card bg-rg-card motion-safe:animate-pulse" />
-            <div className="aspect-[3/4] w-32 shrink-0 rounded-rg-card bg-rg-card motion-safe:animate-pulse" />
+            <div className="w-2/3 shrink-0">
+              <div className="aspect-[3/4] overflow-hidden rounded-rg-card">
+                <BlurRevealImage
+                  src={heroPhoto}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <div className="mt-rg-stack space-y-2">
+                <div className={`h-3 w-2/3 rounded-full ${ghostLine}`} />
+                <div className={`h-3 w-1/3 rounded-full ${ghostLine}`} />
+              </div>
+            </div>
+            <div className={`aspect-[3/4] w-2/3 shrink-0 ${ghostCase}`} />
           </div>
-          <div className="rounded-rg-card bg-rg-card p-rg-card motion-safe:animate-pulse">
-            <div className="mb-3 h-3 w-40 rounded-rg-btn bg-rg-black/40" />
-            <div className="flex items-end gap-rg-day">
-              {Array.from({ length: 7 }, (_, index) => (
-                <div
-                  key={`week-skel-${index}`}
-                  className="flex flex-1 justify-center"
-                >
-                  <div className="h-8 w-2/3 rounded-rg-day bg-rg-card" />
-                </div>
-              ))}
+          <div>
+            <div className={`mb-rg-stack h-4 w-32 rounded-full ${ghostLine}`} />
+            <div className="-mx-rg-screen flex gap-rg-stack overflow-hidden px-rg-screen">
+              {Array.from({ length: 3 }, (_, index) => {
+                const src = recentImages[index]
+                return (
+                  <div key={`recent-load-${index}`} className="w-32 shrink-0">
+                    {src ? (
+                      <div className="aspect-[3/4] overflow-hidden rounded-rg-card">
+                        <BlurRevealImage
+                          src={src}
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    ) : (
+                      <div className={`aspect-[3/4] w-full ${ghostCase}`} />
+                    )}
+                    <div className={`mt-rg-day h-3 w-2/3 rounded-full ${ghostLine}`} />
+                  </div>
+                )
+              })}
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-rg-stack">
-            <div className="flex flex-col items-center justify-center gap-rg-stack rounded-rg-card bg-rg-card p-rg-card motion-safe:animate-pulse">
-              <div className="h-3 w-6 rounded-t-rg-nav bg-rg-black/40" />
-              <div className="h-28 w-16 rounded-rg-nav bg-rg-black/40" />
-            </div>
-            <div className="flex flex-col items-center justify-center rounded-rg-card bg-rg-card p-rg-card motion-safe:animate-pulse">
-              <div className="size-28 rounded-full bg-rg-black/40" />
-            </div>
-          </div>
-          <div className="min-h-56 rounded-rg-card bg-rg-card motion-safe:animate-pulse" />
-          <div className="h-24 rounded-rg-card bg-rg-card motion-safe:animate-pulse" />
         </main>
       </div>
     )
@@ -334,7 +371,7 @@ export function HomeScreenUI({
   if (status === 'error') {
     return (
       <div
-        className={`${embedded ? 'min-h-full' : 'min-h-[100dvh]'} bg-rg-black text-rg-white`}
+        className={`${embedded ? 'min-h-full' : 'min-h-[100dvh]'} flex flex-col bg-rg-black text-rg-white`}
       >
         <div
           className="sticky top-0 z-30 bg-rg-black"
@@ -342,17 +379,26 @@ export function HomeScreenUI({
           aria-hidden="true"
         />
         {header}
-        <main className="flex flex-col gap-rg-stack px-rg-screen" style={mainPad}>
-          <div className="rounded-rg-card bg-rg-card p-rg-card">
-            <p className="text-rg-muted">Impossible de charger l&apos;accueil.</p>
-            <button
-              type="button"
-              onClick={onRetry}
-              className={`mt-rg-stack inline-flex min-h-11 items-center rounded-rg-btn bg-rg-red px-5 ${condensed} font-black uppercase text-rg-white`}
-            >
-              RÉESSAYER
-            </button>
-          </div>
+        <main
+          className="flex flex-1 flex-col items-center justify-center px-8 text-center"
+          style={mainPad}
+        >
+          <WifiOff className="size-10 text-rg-muted" aria-hidden="true" />
+          <p
+            className={`${condensed} mt-rg-stack text-2xl font-black uppercase text-rg-white`}
+          >
+            PAS DE CONNEXION
+          </p>
+          <p className="mt-rg-day text-sm text-rg-muted">
+            Vérifie ton internet et réessaie.
+          </p>
+          <button
+            type="button"
+            onClick={onRetry}
+            className={`mt-6 h-14 w-full rounded-full bg-rg-red ${condensed} font-black uppercase text-rg-white`}
+          >
+            RÉESSAYER
+          </button>
         </main>
       </div>
     )
@@ -557,15 +603,19 @@ export function HomeScreenUI({
         </p>
         <div className="flex items-end gap-rg-day">
           {Array.from({ length: 7 }, (_, index) => (
-            <div key={`week-load-${index}`} className="flex flex-1 justify-center">
-              <div className="h-8 w-2/3 rounded-rg-day bg-rg-card motion-safe:animate-pulse" />
+            <div
+              key={`week-load-${index}`}
+              className="flex flex-1 flex-col items-center gap-rg-day"
+            >
+              <div className={`h-8 w-2/3 ${ghostCase}`} />
+              <div className={`h-2 w-2 rounded-full ${ghostLine}`} />
             </div>
           ))}
         </div>
       </section>
     ) : weekStatus === 'error' ? (
-      <section className="rounded-rg-card border border-rg-white/10 bg-gradient-to-b from-rg-card to-rg-black p-rg-card">
-        <p className="mb-3 text-rg-label uppercase tracking-widest text-rg-muted">
+      <section className="flex min-h-[13rem] flex-col justify-between rounded-rg-card border border-rg-white/10 bg-gradient-to-b from-rg-card to-rg-black p-rg-card">
+        <p className="text-rg-label uppercase tracking-widest text-rg-muted">
           Séances de la semaine
         </p>
         <WidgetRetry
@@ -619,13 +669,13 @@ export function HomeScreenUI({
         >
           Eau
         </p>
-        <div
-          className="h-28 w-16 rounded-rg-nav bg-rg-card motion-safe:animate-pulse"
-          aria-hidden="true"
-        />
+        <div className="flex flex-col items-center" aria-hidden="true">
+          <div className={`mx-auto h-3 w-6 rounded-t-rg-nav ${ghostLine}`} />
+          <div className={`h-28 w-16 rounded-rg-nav ${ghostCase}`} />
+        </div>
       </article>
     ) : waterStatus === 'error' ? (
-      <article className="relative flex flex-col justify-between gap-rg-stack rounded-rg-card border border-rg-white/10 p-rg-card">
+      <article className="relative flex min-h-[17rem] flex-col justify-between gap-rg-stack rounded-rg-card border border-rg-white/10 p-rg-card">
         <p
           className={`${condensed} text-rg-num font-black uppercase tabular-nums text-rg-white`}
         >
@@ -705,7 +755,7 @@ export function HomeScreenUI({
           Séries du jour
         </p>
         <div
-          className="size-28 rounded-full bg-rg-card motion-safe:animate-pulse"
+          className={`size-28 rounded-full border border-rg-white/5 bg-rg-white/[0.04] rg-ghost-sheen`}
           aria-hidden="true"
         />
       </div>
@@ -735,13 +785,10 @@ export function HomeScreenUI({
 
   const nextBlock =
     nextStatus === 'loading' ? (
-      <div
-        className="min-h-56 rounded-rg-card bg-rg-card motion-safe:animate-pulse"
-        aria-busy="true"
-      />
+      <div className={`min-h-56 ${ghostCase}`} aria-busy="true" />
     ) : nextStatus === 'error' ? (
-      <article className="relative rounded-rg-card border border-rg-white/10 p-rg-card">
-        <p className="mb-rg-stack text-rg-label uppercase tracking-widest text-rg-muted">
+      <article className="relative flex min-h-56 flex-col justify-between rounded-rg-card border border-rg-white/10 p-rg-card">
+        <p className="text-rg-label uppercase tracking-widest text-rg-muted">
           Prochaine séance
         </p>
         <WidgetRetry
@@ -848,31 +895,47 @@ export function HomeScreenUI({
 
   const rendered: ReactNode[] = []
   let eauSeriesDone = false
+  let bottomIndex = 0
+  const rise = (key: string, node: ReactNode) => {
+    const delay = bottomIndex * 60
+    bottomIndex += 1
+    return (
+      <div
+        key={key}
+        className="rg-rise-in"
+        style={{ animationDelay: `${delay}ms` }}
+      >
+        {node}
+      </div>
+    )
+  }
   for (const id of visibleWidgets) {
-    if (id === 'seance' && show('seance')) rendered.push(<div key="seance">{seanceBlock}</div>)
-    if (id === 'recent' && show('recent')) rendered.push(<div key="recent">{recentBlock}</div>)
+    if (id === 'seance' && show('seance'))
+      rendered.push(<div key="seance">{seanceBlock}</div>)
+    if (id === 'recent' && show('recent'))
+      rendered.push(<div key="recent">{recentBlock}</div>)
     if (id === 'seances_semaine' && show('seances_semaine'))
-      rendered.push(<div key="week">{weekBlock}</div>)
+      rendered.push(rise('week', weekBlock))
     if ((id === 'eau' || id === 'series_jour') && !eauSeriesDone) {
       if (!show('eau') && !show('series_jour')) continue
       eauSeriesDone = true
       const both = show('eau') && show('series_jour')
       rendered.push(
-        <div
-          key="eau-series"
-          className={both ? 'grid grid-cols-2 gap-rg-stack' : undefined}
-        >
-          {show('eau') ? waterBlock : null}
-          {show('series_jour') ? seriesBlock : null}
-        </div>,
+        rise(
+          'eau-series',
+          <div className={both ? 'grid grid-cols-2 gap-rg-stack' : undefined}>
+            {show('eau') ? waterBlock : null}
+            {show('series_jour') ? seriesBlock : null}
+          </div>,
+        ),
       )
     }
     if (id === 'prochaine_seance' && show('prochaine_seance'))
-      rendered.push(<div key="next">{nextBlock}</div>)
+      rendered.push(rise('next', nextBlock))
     if (id === 'programme' && show('programme'))
-      rendered.push(<div key="program">{programBlock}</div>)
+      rendered.push(rise('program', programBlock))
     if (id === 'sommeil' && show('sommeil') && sleepCard)
-      rendered.push(<div key="sleep">{sleepCard}</div>)
+      rendered.push(rise('sleep', sleepCard))
   }
 
   return (

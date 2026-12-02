@@ -3404,3 +3404,60 @@ select,
     transform: none !important;
   }
 }
+
+/* Accueil HomeScreenUI — Chargement v2 / Correctifs états (02/12) */
+@keyframes rg-load-bar {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
+.rg-load-bar {
+  animation: rg-load-bar 1.2s linear infinite;
+}
+
+@keyframes rg-ghost-sheen {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.rg-ghost-sheen {
+  background-image: linear-gradient(
+    120deg,
+    transparent 30%,
+    rgb(255 255 255 / 0.06) 50%,
+    transparent 70%
+  );
+  background-size: 200% 100%;
+  animation: rg-ghost-sheen 1.5s linear infinite;
+}
+
+@keyframes rg-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rg-rise-in {
+  animation: rg-rise-in 400ms var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rg-load-bar,
+  .rg-ghost-sheen,
+  .rg-rise-in {
+    animation: none;
+  }
+}
