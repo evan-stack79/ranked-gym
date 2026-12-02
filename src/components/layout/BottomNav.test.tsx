@@ -104,12 +104,13 @@ describe('BottomNav centre', () => {
     expect(onStartTraining).not.toHaveBeenCalled()
   })
 
-  it('centre ouvert : croix ×, aria Fermer, data-nav-center=close', async () => {
+  it('centre ouvert : croix × au-dessus du voile, pilule dessous (pas cliquable)', async () => {
+    const onTabChange = vi.fn()
     await act(async () => {
       root.render(
         <BottomNav
           activeTab="home"
-          onTabChange={vi.fn()}
+          onTabChange={onTabChange}
           onTogglePlayMenu={vi.fn()}
           playMenuOpen
           hasActiveWorkout={false}
@@ -121,7 +122,20 @@ describe('BottomNav centre', () => {
     expect(center).toBeTruthy()
     expect(center?.getAttribute('aria-label')).toBe('Fermer')
     expect(center?.getAttribute('aria-expanded')).toBe('true')
-    expect(host.querySelector('[data-play-menu-open="true"]')).toBeTruthy()
+    expect(host.querySelector('[data-bottom-nav-center-layer]')).toBeTruthy()
+    expect(center?.closest('[data-bottom-nav-center-layer]')).toBeTruthy()
+    const nav = host.querySelector('[data-play-menu-open="true"]') as HTMLElement
+    expect(nav).toBeTruthy()
+    expect(nav.className).toMatch(/\bz-50\b/)
+    expect(nav.className).not.toMatch(/z-\[70\]/)
+    expect(nav.style.pointerEvents).toBe('none')
+    const homeTab = host.querySelector('[data-nav-tab="home"]') as HTMLButtonElement
+    expect(homeTab.tabIndex).toBe(-1)
+    await act(async () => {
+      homeTab.click()
+    })
+    // Onglets sous le voile : pas de navigation (le voile ferme le menu à la place).
+    expect(onTabChange).not.toHaveBeenCalled()
   })
 
   it('floating pill : icons only, same tabs + aria-labels, prominent centre', async () => {
