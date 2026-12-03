@@ -1,4 +1,4 @@
-import { Dumbbell, Home, Moon, Play, Salad, User, X } from 'lucide-react'
+import { Dumbbell, Home, Plus, Salad, User, X } from 'lucide-react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { isAccueilGalleryEnabled } from '../../backend/accueilGalleryFeatureFlag'
 import type { TabId } from '../../types'
@@ -18,22 +18,24 @@ interface BottomNavProps {
   onTogglePlayMenu?: () => void
 }
 
+/** Onglets de la barre — Sommeil s’ouvre via la tuile PlayMenu, pas ici. */
 const tabs: { id: TabId; label: string; icon: typeof Home }[] = [
   { id: 'home', label: 'Accueil', icon: Home },
-  { id: 'training', label: 'Sport', icon: Dumbbell },
+  { id: 'training', label: 'Train', icon: Dumbbell },
   { id: 'nutrition', label: 'Repas', icon: Salad },
-  { id: 'sleep', label: 'Sommeil', icon: Moon },
   { id: 'profile', label: 'Profil', icon: User },
 ]
 
-/** Soft active bubble diameter — keep in sync with `.bottom-nav-pill__bubble` width. */
-const PILL_BUBBLE_SIZE_PX = 36
+const pillTabLabelClass =
+  "font-['Barlow_Condensed'] text-[10px] font-extrabold uppercase leading-none tracking-[0.08em]"
+
+/** Emplacement central réservé au bouton + (64 px). */
+const PILL_CENTER_SLOT_PX = 64
 
 export function BottomNav({
   activeTab,
   onTabChange,
   onStartTraining = () => onTabChange('training'),
-  hasActiveWorkout = false,
   compact = false,
   onExpand,
   floatingPill,
@@ -49,14 +51,13 @@ export function BottomNav({
         activeTab={activeTab}
         onTabChange={onTabChange}
         onTogglePlayMenu={togglePlayMenu}
-        hasActiveWorkout={hasActiveWorkout}
         playMenuOpen={playMenuOpen}
       />
     )
   }
 
   const labelClass = `text-[10px] leading-tight transition-opacity duration-180 motion-reduce:transition-none ${compact ? 'invisible absolute opacity-0' : 'opacity-100'}`
-  const centerLabel = playMenuOpen ? 'Fermer' : hasActiveWorkout ? 'Reprendre' : 'Lancer'
+  const centerLabel = playMenuOpen ? 'Fermer' : 'Ajouter'
   const safeBottomPad =
     'var(--app-safe-area-bottom, env(safe-area-inset-bottom, 0px))'
   /** Hors du stacking context de la barre → au-dessus du voile PlayMenu (z-60). */
@@ -67,13 +68,13 @@ export function BottomNav({
       className="ios-press flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1.5 text-[#ACB4BA] transition-colors duration-150"
       aria-label={centerLabel}
       aria-expanded={playMenuOpen}
-      data-nav-center={playMenuOpen ? 'close' : hasActiveWorkout ? 'resume' : 'new'}
+      data-nav-center={playMenuOpen ? 'close' : 'add'}
     >
       <span className={`flex items-center justify-center rounded-full border-4 border-[#171719] bg-[#FF0702] text-white transition-[height,width] duration-180 motion-reduce:transition-none ${compact ? 'h-12 w-12 -mt-1' : 'h-14 w-14 -mt-5'}`}>
         {playMenuOpen ? (
           <X className="h-5 w-5" strokeWidth={2.5} aria-hidden="true" />
         ) : (
-          <Play className="ml-0.5 h-5 w-5 fill-current" strokeWidth={2.25} aria-hidden="true" />
+          <Plus className="h-5 w-5" strokeWidth={2.25} aria-hidden="true" />
         )}
       </span>
       <span className={labelClass}>{centerLabel}</span>
@@ -146,42 +147,45 @@ export function BottomNav({
           </div>
           <div className="min-h-11 min-w-0 flex-1" aria-hidden="true" />
           <div className="min-h-11 min-w-0 flex-1" aria-hidden="true" />
-          <div className="min-h-11 min-w-0 flex-1" aria-hidden="true" />
         </div>
       </div>
     </>
   )
 }
 
-/** Floating frosted pill — icons only, centered above home indicator. */
+/** Floating glass pill — labels + active bubble + raised red +. */
 function FloatingPillBottomNav({
   activeTab,
   onTabChange,
   onTogglePlayMenu,
-  hasActiveWorkout,
   playMenuOpen,
 }: {
   activeTab: TabId
   onTabChange: (tab: TabId) => void
   onTogglePlayMenu: () => void
-  hasActiveWorkout: boolean
   playMenuOpen: boolean
 }) {
   const trackRef = useRef<HTMLDivElement>(null)
   const tabRefs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({})
-  const [bubbleX, setBubbleX] = useState(0)
-  const [bubbleReady, setBubbleReady] = useState(false)
+  const [bubble, setBubble] = useState({ x: 0, w: 0, h: 0, ready: false })
 
   useLayoutEffect(() => {
     const measure = () => {
       const track = trackRef.current
       const tab = tabRefs.current[activeTab]
-      if (!track || !tab) return
+      // Onglet hors barre (ex. sleep via PlayMenu) : aucun actif, pas de bulle.
+      if (!track || !tab) {
+        setBubble((prev) => (prev.ready ? { ...prev, ready: false } : prev))
+        return
+      }
       const trackRect = track.getBoundingClientRect()
       const tabRect = tab.getBoundingClientRect()
-      const x = tabRect.left - trackRect.left + (tabRect.width - PILL_BUBBLE_SIZE_PX) / 2
-      setBubbleX(x)
-      setBubbleReady(true)
+      setBubble({
+        x: tabRect.left - trackRect.left,
+        w: tabRect.width,
+        h: tabRect.height,
+        ready: true,
+      })
     }
 
     measure()
@@ -200,60 +204,59 @@ function FloatingPillBottomNav({
     }
   }, [activeTab])
 
-  const centerLabel = playMenuOpen ? 'Fermer' : hasActiveWorkout ? 'Reprendre' : 'Lancer'
-  const safeBottomPad =
-    'var(--app-safe-area-bottom, env(safe-area-inset-bottom, 0px))'
+  const centerLabel = playMenuOpen ? 'Fermer' : 'Ajouter'
+  const pillBottom =
+    'calc(13px + var(--app-safe-area-bottom, env(safe-area-inset-bottom, 0px)))'
   /**
    * Bouton central hors de `.bottom-nav-pill` (isolation + backdrop-filter =
    * stacking context) pour rester net au-dessus du voile PlayMenu (z-60).
+   * Déborde de 4,5 px au-dessus de la pilule (h-16 / size-14).
    */
   const centralAction = (
     <button
       type="button"
       onClick={onTogglePlayMenu}
-      className="ios-press bottom-nav-pill__center flex h-11 min-h-11 min-w-11 flex-1 items-center justify-center rounded-full px-0.5"
+      className="ios-press bottom-nav-pill__center pointer-events-auto absolute left-1/2 top-[-4.5px] flex size-14 -translate-x-1/2 items-center justify-center rounded-full bg-rg-red text-rg-white shadow-[0_6px_16px_rgb(0_0_0_/_0.55)]"
       aria-label={centerLabel}
       aria-expanded={playMenuOpen}
-      data-nav-center={playMenuOpen ? 'close' : hasActiveWorkout ? 'resume' : 'new'}
+      data-nav-center={playMenuOpen ? 'close' : 'add'}
     >
-      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FF0702] text-white shadow-[0_6px_18px_rgb(255_7_2_/_0.45)] ring-4 ring-[#000000]/55">
-        {playMenuOpen ? (
-          <X className="h-5 w-5" strokeWidth={2.5} aria-hidden="true" />
-        ) : (
-          <Play className="ml-0.5 h-5 w-5 fill-current" strokeWidth={2.25} aria-hidden="true" />
-        )}
-      </span>
+      {playMenuOpen ? (
+        <X className="size-6" strokeWidth={2.5} aria-hidden="true" />
+      ) : (
+        <Plus className="size-6" strokeWidth={2.5} aria-hidden="true" />
+      )}
     </button>
   )
 
   return (
     <>
       <nav
-        className="bottom-nav-pill fixed inset-x-0 bottom-0 z-50 rounded-none rounded-t-[28px] px-1.5 pt-1.5"
+        className="bottom-nav-pill fixed inset-x-rg-screen z-50 flex h-16 items-center rounded-full border border-white/10 bg-rg-card/86 p-1 shadow-[0_10px_28px_rgb(0_0_0_/_0.40)] backdrop-blur-[20px]"
         aria-label="Navigation principale"
         data-bottom-nav-mode="pill"
         data-bottom-nav-variant="floating-pill"
-        data-bottom-nav-edge="flush"
+        data-bottom-nav-edge="floating"
         data-play-menu-open={playMenuOpen ? 'true' : undefined}
         style={{
-          /*
-            IPA #131 (iPhone 17) : pill inset (vw minus side gutters) + bottom offset
-            safe-area créait ~20–24 px de bandes noires L/R et une bande sous la tab.
-            Flush bottom + full width ; safe-area une seule fois en padding interne.
-          */
-          paddingBottom: safeBottomPad,
+          bottom: pillBottom,
           ...(playMenuOpen ? { pointerEvents: 'none' as const } : {}),
         }}
       >
-        <div ref={trackRef} className="bottom-nav-pill__track relative flex items-center justify-between gap-0">
+        <div
+          ref={trackRef}
+          className="bottom-nav-pill__track relative flex h-full w-full items-stretch"
+        >
           <span
             className="bottom-nav-pill__bubble"
             aria-hidden="true"
             data-nav-bubble
-            data-ready={bubbleReady ? 'true' : 'false'}
+            data-ready={bubble.ready ? 'true' : 'false'}
             style={{
-              transform: `translate3d(${bubbleX}px, -50%, 0)`,
-              opacity: bubbleReady ? 1 : 0,
+              width: bubble.w,
+              height: bubble.h,
+              transform: `translate3d(${bubble.x}px, -50%, 0)`,
+              opacity: bubble.ready ? 1 : 0,
             }}
           />
           {tabs.map(({ id, label, icon: Icon }) => {
@@ -269,23 +272,27 @@ function FloatingPillBottomNav({
                   if (playMenuOpen) return
                   onTabChange(id)
                 }}
-                className={`ios-press bottom-nav-pill__tab relative z-[1] flex h-11 min-h-11 min-w-0 flex-1 items-center justify-center rounded-full px-0.5 transition-colors duration-150 motion-reduce:transition-none ${
-                  isActive ? 'text-[#FF0702]' : 'text-[#EBEBF5]'
+                className={`ios-press bottom-nav-pill__tab relative z-[1] flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-0.5 transition-colors duration-150 motion-reduce:transition-none ${
+                  isActive ? 'text-rg-white' : 'text-rg-muted'
                 }`}
                 aria-current={isActive ? 'page' : undefined}
                 aria-label={label}
                 data-nav-tab={id}
                 tabIndex={playMenuOpen ? -1 : undefined}
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full">
-                  <Icon className="h-[22px] w-[22px]" strokeWidth={isActive ? 2.35 : 1.75} aria-hidden="true" />
-                </span>
+                <Icon
+                  className="size-[22px]"
+                  strokeWidth={isActive ? 2.2 : 1.75}
+                  aria-hidden="true"
+                />
+                <span className={pillTabLabelClass}>{label}</span>
               </button>
             )
             return id === 'nutrition' ? (
               <div key="nutrition-group" className="contents">
                 <div
-                  className="h-11 min-h-11 min-w-11 flex-1"
+                  className="shrink-0"
+                  style={{ width: PILL_CENTER_SLOT_PX }}
                   aria-hidden="true"
                   data-nav-center-slot
                 />
@@ -296,20 +303,11 @@ function FloatingPillBottomNav({
         </div>
       </nav>
       <div
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-[70] px-1.5 pt-1.5"
-        style={{ paddingBottom: safeBottomPad }}
+        className="pointer-events-none fixed inset-x-rg-screen z-[70] h-16 p-1"
+        style={{ bottom: pillBottom }}
         data-bottom-nav-center-layer
       >
-        <div className="relative flex items-center justify-between gap-0">
-          <div className="h-11 min-h-11 min-w-0 flex-1" aria-hidden="true" />
-          <div className="h-11 min-h-11 min-w-0 flex-1" aria-hidden="true" />
-          <div className="pointer-events-auto flex h-11 min-h-11 min-w-11 flex-1 items-center justify-center">
-            {centralAction}
-          </div>
-          <div className="h-11 min-h-11 min-w-0 flex-1" aria-hidden="true" />
-          <div className="h-11 min-h-11 min-w-0 flex-1" aria-hidden="true" />
-          <div className="h-11 min-h-11 min-w-0 flex-1" aria-hidden="true" />
-        </div>
+        {centralAction}
       </div>
     </>
   )
