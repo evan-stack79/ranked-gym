@@ -3058,9 +3058,16 @@ select,
 }
 
 :root[data-cold-launch-landing='1'] [data-bottom-nav-host] {
-  opacity: 0;
-  transform: translate3d(0, 8px, 0);
-  animation: home-cold-group-in 220ms var(--ease-out) 120ms both;
+  animation: home-cold-nav-in 220ms var(--ease-out) 120ms both;
+}
+
+@keyframes home-cold-nav-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes home-cold-group-in {
