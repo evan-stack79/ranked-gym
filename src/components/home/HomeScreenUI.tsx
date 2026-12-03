@@ -481,16 +481,19 @@ function ProgramTile({
   program: HomeScreenData['program']
   onOpen?: () => void
 }) {
-  // Demi-cercle en haut : le chiffre vit dans l’arc, ROUTINES en dessous.
-  // viewBox paddé du demi-stroke pour que l’arc ne soit pas clipé par overflow-hidden.
-  const r = 20
-  const stroke = 3.5
-  const pad = stroke / 2 + 1
+  // Demi-cercle 180° ouvert vers le bas (∩) : 9 h → 3 h via le haut.
+  // En SVG (y↓), sweep=1 (horaire) de gauche à droite passe par le sommet.
+  // viewBox paddé du demi-stroke pour ne pas clipper les caps arrondis.
+  const r = 22
+  const stroke = 4
+  const pad = stroke / 2 + 0.5
   const cx = 33
   const cy = pad + r
+  const vbH = cy + pad
   const circ = Math.PI * r
   const progress = Math.min(1, Math.max(0, program.progress))
   const dash = `${circ * progress} ${circ}`
+  const arc = `M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`
 
   return (
     <button
@@ -501,21 +504,22 @@ function ProgramTile({
       data-tile="programme"
     >
       <div className={tileSheen} aria-hidden="true" />
-      <span
-        className={`${tileIconWrap} absolute left-1.5 top-1.5 z-20`}
-        aria-hidden="true"
-      >
-        <CalendarDays className="size-3 text-rg-white" strokeWidth={2} />
-      </span>
-      <div className="relative z-10 flex h-full flex-col items-center px-1 pb-2 pt-4">
-        <div className="relative flex h-[50px] w-full shrink-0 items-end justify-center">
+      <div className="relative z-10 flex h-full flex-col p-2">
+        <span className={tileIconWrap} aria-hidden="true">
+          <CalendarDays className="size-3 text-rg-white" strokeWidth={2} />
+        </span>
+        <span className={`mt-1 ${tileLabel}`}>PROGRAMME</span>
+        <div
+          className="relative -mx-1 mt-0.5 w-[calc(100%+8px)] shrink-0"
+          style={{ height: vbH }}
+        >
           <svg
-            viewBox={`0 0 66 ${cy + pad + 2}`}
-            className="pointer-events-none absolute inset-x-0 top-0 h-full w-full"
+            viewBox={`0 0 66 ${vbH}`}
+            className="pointer-events-none absolute inset-0 h-full w-full"
             aria-hidden="true"
           >
             <path
-              d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`}
+              d={arc}
               fill="none"
               stroke="rgba(255,255,255,0.10)"
               strokeWidth={stroke}
@@ -523,7 +527,7 @@ function ProgramTile({
             />
             {progress > 0 ? (
               <path
-                d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`}
+                d={arc}
                 fill="none"
                 stroke="var(--color-rg-red, #ff0702)"
                 strokeWidth={stroke}
@@ -532,12 +536,16 @@ function ProgramTile({
               />
             ) : null}
           </svg>
-          <span className={`relative z-10 pb-0.5 ${tileValue}`}>
+          {/* Chiffre sur la ligne des deux bouts, dans le creux, sans toucher le trait. */}
+          <span
+            className={`absolute left-1/2 ${bebas} text-[15px] font-black uppercase leading-none tracking-[0.02em] text-rg-white`}
+            style={{ top: cy, transform: 'translate(-50%, -100%)' }}
+          >
             {program.fractionLabel}
           </span>
         </div>
         <span
-          className={`${condensed} mt-auto text-[8px] font-extrabold uppercase tracking-[0.12em] text-rg-white/55`}
+          className={`${condensed} mt-auto text-center text-[8px] font-extrabold uppercase tracking-[0.12em] text-rg-white/55`}
         >
           {program.fractionSublabel}
         </span>
