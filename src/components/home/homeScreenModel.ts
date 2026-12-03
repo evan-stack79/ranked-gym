@@ -26,6 +26,10 @@ import type {
   HomeWeek,
   HomeWeekBar,
 } from './homeScreen.mock'
+import {
+  homeSleepEmpty,
+  homeWeightEmpty,
+} from './homeScreen.mock'
 
 const DAY_NAMES = [
   'dimanche',
@@ -193,29 +197,62 @@ function buildWeek(state: TrainingState, now: Date): HomeWeek {
   if (totalMinutes > 0) parts.push(`${totalMinutes} min`)
   if (totalSets > 0) parts.push(`${totalSets} séries`)
 
+  const setsLabel = totalSets > 0 ? String(totalSets) : null
+
   return {
     count,
+    plannedCount: null,
     totalsLabel: parts.join(' · '),
     streakDays: computeTrainingStreakDays(state, now),
     bars,
+    activeTimeLabel: null,
+    setsLabel,
+    volumeLabel: null,
   }
 }
 
 function buildWater(waterMl: number, waterGoalMl: number | null): HomeWater {
-  const valuePart = formatWaterMl(waterMl)
-  const valueLabel =
-    waterGoalMl != null && waterGoalMl > 0
-      ? `${valuePart} / ${formatWaterMl(waterGoalMl)}`
-      : valuePart
-  const fillRatio =
-    waterGoalMl != null && waterGoalMl > 0
-      ? Math.min(1, waterMl / waterGoalMl)
-      : 0
-  return {
-    valueLabel,
-    fillRatio,
-    goalReached: waterGoalMl != null && waterMl >= waterGoalMl,
+  if (waterGoalMl == null || waterGoalMl <= 0) {
+    return {
+      valueLabel: '—',
+      amountLabel: '—',
+      goalLabel: null,
+      fillRatio: 0,
+      goalReached: false,
+    }
   }
+  const valuePart = formatWaterMl(waterMl)
+  const goalPart = formatWaterMl(waterGoalMl)
+  const amountLabel = valuePart.replace(/\s*(L|ml)$/i, '')
+  const goalLabel = goalPart
+  return {
+    valueLabel: `${valuePart} / ${goalPart}`,
+    amountLabel,
+    goalLabel,
+    fillRatio: Math.min(1, waterMl / waterGoalMl),
+    goalReached: waterMl >= waterGoalMl,
+  }
+}
+
+function programFraction(done: number, planned: number): {
+  fractionLabel: string
+  fractionSublabel: string
+} {
+  if (planned <= 0) {
+    return { fractionLabel: '—', fractionSublabel: 'ROUTINES' }
+  }
+  return {
+    fractionLabel: `${done}/${planned}`,
+    fractionSublabel: 'ROUTINES',
+  }
+}
+
+function initialsFromName(firstName: string): string {
+  const parts = firstName.trim().split(/\s+/).filter(Boolean)
+  if (parts.length >= 2) {
+    return `${parts[0]!.charAt(0)}${parts[1]!.charAt(0)}`.toUpperCase()
+  }
+  return firstName.trim().slice(0, 2).toUpperCase() || '?'
 }
 
 function buildSeries(state: TrainingState, now: Date): HomeSeries {
@@ -314,14 +351,23 @@ export function buildHomeScreenData(input: {
   waterGoalMl: number | null
   recentPhotos: string[]
   nextPhoto: string
+  heroPhoto: string
 }): {
   data: HomeScreenData
   heroRoutineId: string | null
   heroCanStart: boolean
   nextRoutineId: string | null
 } {
-  const { state, now, avatarSrc, waterMl, waterGoalMl, recentPhotos, nextPhoto } =
-    input
+  const {
+    state,
+    now,
+    avatarSrc,
+    waterMl,
+    waterGoalMl,
+    recentPhotos,
+    nextPhoto,
+    heroPhoto,
+  } = input
   const firstName = input.firstName.trim() || 'Champion'
   const { hero, preview, heroRoutineId, heroCanStart } = buildHeroAndPreview(
     state,
@@ -346,18 +392,38 @@ export function buildHomeScreenData(input: {
 
   const programModel = deriveProgramTileModel(state, now)
   const { nextSession, nextRoutineId } = buildNextSession(state, now, nextPhoto)
+  const fraction = programFraction(
+    programModel.doneSessions,
+    programModel.plannedSessions,
+  )
+  const week = buildWeek(state, now)
+  week.plannedCount =
+    programModel.plannedSessions > 0 ? programModel.plannedSessions : null
+
+  const previewFromNext =
+    nextSession.kind === 'planned'
+      ? {
+          title: nextSession.title,
+          meta: nextSession.countdownLabel,
+        }
+      : preview
 
   return {
     data: {
       firstName,
       avatarSrc,
+      avatarInitials: initialsFromName(firstName),
       subtitle: getHomeGreetingSubtitle(now),
       hero,
-      preview,
+      heroImageSrc: heroPhoto,
+      preview: previewFromNext,
+      previewImageSrc: nextPhoto,
       recentCount: deriveGalleryRecent(state, now, 50).length,
       recent,
-      week: buildWeek(state, now),
+      week,
       water: buildWater(waterMl, waterGoalMl),
+      sleep: homeSleepEmpty,
+      weight: homeWeightEmpty,
       series: buildSeries(state, now),
       nextSession,
       program: {
@@ -365,6 +431,8 @@ export function buildHomeScreenData(input: {
         percentLabel: `${programModel.percent} %`,
         progress: programModel.percent / 100,
         subline: programModel.label,
+        fractionLabel: fraction.fractionLabel,
+        fractionSublabel: fraction.fractionSublabel,
       },
     },
     heroRoutineId,
