@@ -69,6 +69,36 @@ export function AppLayout({
     }
   }, [floatingPillNav])
 
+  /**
+   * Accueil (HomeScreenContainer) ne clearait pas `data-cold-launch-landing`.
+   * Tant que l’attribut reste, l’animation fill sur [data-bottom-nav-host]
+   * piège le stacking de la nav fixed (pilule invisible / non cliquable sur iOS).
+   */
+  useEffect(() => {
+    const clearColdLandingNavLock = () => {
+      delete document.documentElement.dataset.coldLaunchLanding
+    }
+
+    if (
+      document.documentElement.dataset.coldLaunchLanding === '1' &&
+      document.documentElement.dataset.coldLaunchPlayed === '1'
+    ) {
+      clearColdLandingNavLock()
+    }
+
+    let clearTimer: number | undefined
+    const onColdLanding = () => {
+      window.clearTimeout(clearTimer)
+      // delay 120ms + duration 220ms — puis retirer le sélecteur CSS.
+      clearTimer = window.setTimeout(clearColdLandingNavLock, 360)
+    }
+    window.addEventListener('ranked-gym:cold-launch-landing', onColdLanding)
+    return () => {
+      window.clearTimeout(clearTimer)
+      window.removeEventListener('ranked-gym:cold-launch-landing', onColdLanding)
+    }
+  }, [])
+
   useEffect(() => {
     if (!showBottomNav || bottomNavObscured) setPlayMenuOpen(false)
   }, [showBottomNav, bottomNavObscured])

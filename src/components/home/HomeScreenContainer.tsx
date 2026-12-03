@@ -131,6 +131,10 @@ export function HomeScreenContainer({
   const [waterTick, setWaterTick] = useState(0)
   const [sleepTick, setSleepTick] = useState(0)
   const [addBusy, setAddBusy] = useState(false)
+  const [coldEntering, setColdEntering] = useState(() => {
+    if (typeof document === 'undefined') return false
+    return document.documentElement.dataset.coldLaunchLanding === '1'
+  })
 
   const launchRef = useRef<LaunchRefs>({
     heroRoutineId: null,
@@ -138,6 +142,19 @@ export function HomeScreenContainer({
     nextRoutineId: null,
   })
   const cancelledRef = useRef(false)
+
+  useEffect(() => {
+    const onColdLanding = () => setColdEntering(true)
+    window.addEventListener('ranked-gym:cold-launch-landing', onColdLanding)
+    return () => window.removeEventListener('ranked-gym:cold-launch-landing', onColdLanding)
+  }, [])
+
+  useEffect(() => {
+    if (!coldEntering) return
+    delete document.documentElement.dataset.coldLaunchLanding
+    const t = window.setTimeout(() => setColdEntering(false), 320)
+    return () => window.clearTimeout(t)
+  }, [coldEntering])
 
   const readAll = useCallback(async () => {
     let localMl: number | null = null
