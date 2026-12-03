@@ -68,4 +68,19 @@ describe('sessionClock', () => {
     expect(formatSessionClock(3_661_000)).toBe('1:01:01')
     expect(formatSessionClock(Number.NaN)).toBe('00:00')
   })
+
+  it('brouillon lancé il y a 17 jours → durée inconnue (0), 40 min reste 40', () => {
+    const runningSince = 1_000_000
+    const draft: ActiveWorkoutDraft = {
+      ...base,
+      elapsedActiveMs: 0,
+      runningSince,
+      paused: false,
+    }
+    const seventeenDaysLater = runningSince + 17 * 24 * 60 * 60 * 1000
+    expect(resolvedDurationMin(draft, seventeenDaysLater)).toBe(0)
+
+    const fortyMinLater = runningSince + 40 * 60_000
+    expect(resolvedDurationMin(draft, fortyMinLater)).toBe(40)
+  })
 })

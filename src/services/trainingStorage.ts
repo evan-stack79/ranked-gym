@@ -13,6 +13,7 @@ import { todayKey } from '../utils/calories'
 import { getCalorieProfile } from './nutritionStorage'
 import {
   computeStrengthSessionStats,
+  estimateSessionDurationMin,
   sessionIntensity,
   strengthSessionKcal,
 } from '../utils/strength'
@@ -21,6 +22,8 @@ import { sessionKindForSport } from '../utils/sessionMeta'
 import { getSportById } from '../data/sports'
 import {
   ensureDraftClock,
+  liveElapsedMin,
+  MAX_RESOLVED_DURATION_MIN,
   pauseDraftClock,
   resolvedDurationMin,
   resumeDraftClock,
@@ -701,6 +704,10 @@ export function saveWorkoutNote(
           ? resolvedDurationMin(activeDraft)
           : 0
     durationMin = liveMin > 0 ? liveMin : stats.durationMin
+    // Chrono mort / abandon (> 12 h) → estimation séries, jamais 17 jours.
+    if (durationMin > MAX_RESOLVED_DURATION_MIN) {
+      durationMin = estimateSessionDurationMin(note.exercises)
+    }
     totalVolumeKg = stats.volume
     estimatedKcal = strengthSessionKcal(
       bodyWeightKg,
@@ -711,6 +718,9 @@ export function saveWorkoutNote(
     // Les modules endurance/team fournissent leurs mesures réelles. Une valeur
     // absente reste inconnue au lieu d'être déduite des répétitions de série.
     durationMin = note.durationMin && note.durationMin > 0 ? note.durationMin : 0
+    if (durationMin > MAX_RESOLVED_DURATION_MIN) {
+      durationMin = 0
+    }
     totalVolumeKg = 0
     estimatedKcal = note.estimatedKcal > 0 ? note.estimatedKcal : 0
   }
@@ -858,10 +868,20 @@ export function saveRoutineDraft(
     },
     liveSessionIdForDraft(prior, same),
   )
+  let activeWorkoutDraft = ensureDraftClock(baseDraft, now)
+  // Brouillon oublié : reset le chrono live absurde (> 12 h) pour éviter 417:00.
+  if (liveElapsedMin(activeWorkoutDraft, now) > MAX_RESOLVED_DURATION_MIN) {
+    activeWorkoutDraft = {
+      ...activeWorkoutDraft,
+      elapsedActiveMs: 0,
+      runningSince: now,
+      updatedAt: now,
+    }
+  }
   const next = {
     ...state,
     routines,
-    activeWorkoutDraft: ensureDraftClock(baseDraft, now),
+    activeWorkoutDraft,
   }
   write(next)
   return next

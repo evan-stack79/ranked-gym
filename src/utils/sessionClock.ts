@@ -4,6 +4,9 @@
  */
 import type { ActiveWorkoutDraft } from '../types/training'
 
+/** Au-delà : durée considérée inconnue (brouillon abandonné / chrono mort). */
+export const MAX_RESOLVED_DURATION_MIN = 720
+
 /** Présence d’au moins un champ clock → brouillon post-Train-V2. */
 export function hasDraftClockFields(draft: ActiveWorkoutDraft): boolean {
   return (
@@ -41,14 +44,18 @@ export function estimatedElapsedMin(
 /**
  * Durée à afficher / sauver : chronomètre réel prioritaire ;
  * sinon estimation legacy figée ; sinon 0 (pas d’invention).
+ * Au-delà de {@link MAX_RESOLVED_DURATION_MIN} → 0 (durée inconnue).
  */
 export function resolvedDurationMin(
   draft: ActiveWorkoutDraft | null | undefined,
   now = Date.now(),
 ): number {
   const live = liveElapsedMin(draft, now)
-  if (live > 0) return live
-  return estimatedElapsedMin(draft)
+  if (live > 0) {
+    return live > MAX_RESOLVED_DURATION_MIN ? 0 : live
+  }
+  const estimated = estimatedElapsedMin(draft)
+  return estimated > MAX_RESOLVED_DURATION_MIN ? 0 : estimated
 }
 
 export function formatSessionClock(ms: number): string {

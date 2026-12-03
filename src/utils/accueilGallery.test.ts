@@ -10,6 +10,7 @@ import {
   resolveGalleryCoverSrc,
 } from './accueilGallery'
 import type { TrainingState, WorkoutRoutine } from '../types/training'
+import { formatSessionSummary } from './trainHub'
 
 function routine(partial: Partial<WorkoutRoutine> & Pick<WorkoutRoutine, 'id' | 'label'>): WorkoutRoutine {
   return {
@@ -226,5 +227,40 @@ describe('accueilGallery progress', () => {
     })
     expect(line).toBe('Hier · 4 exos · 12 séries · 45 min')
     expect(line).not.toMatch(/kcal|kg/i)
+  })
+
+  it('SQUAT durationMin 25040 → meta avec 15 min, pas 25040', () => {
+    const squatNote = {
+      id: 'squat-1',
+      title: 'SQUAT',
+      dateKey: '2026-11-25',
+      createdAt: Date.parse('2026-11-25T18:00:00'),
+      estimatedKcal: 200,
+      durationMin: 25_040,
+      sessionKind: 'strength' as const,
+      sportId: 'musculation',
+      exercises: [
+        {
+          id: 'a',
+          name: 'Squat',
+          sets: [
+            { reps: 5, weightKg: 100 },
+            { reps: 5, weightKg: 100 },
+            { reps: 5, weightKg: 100 },
+          ],
+        },
+      ],
+    }
+    const summary = formatSessionSummary(squatNote)
+    const line = formatGalleryRecentMeta({
+      id: squatNote.id,
+      title: squatNote.title,
+      sportLabel: 'Musculation',
+      dateLabel: '25 nov.',
+      summary,
+      note: squatNote,
+    })
+    expect(line).toBe('25 nov. · 1 exo · 3 séries · 15 min')
+    expect(line).not.toContain('25040')
   })
 })

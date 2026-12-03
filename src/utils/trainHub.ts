@@ -10,6 +10,8 @@ import { todayKey } from './calories'
 import { getTodayWorkout } from './todayWorkout'
 import { paceSecPerKmFromDuration, sessionKindForSport } from './sessionMeta'
 import { getLocalWeekBounds, isTimestampInLocalWeek, workoutValidationMs } from './weekBounds'
+import { MAX_RESOLVED_DURATION_MIN } from './sessionClock'
+import { estimateSessionDurationMin } from './strength'
 import { dedupeWorkoutNotes, noteDurationMin } from './workoutHistory'
 import { deriveSessionDisplayTitle } from './sessionDisplayTitle'
 
@@ -189,7 +191,11 @@ export function hubActiveMinutes(note: WorkoutNote): number {
     const played = note.details.minutesPlayed
     if (isFinitePositive(played)) return played
   }
-  if (note.durationMin != null && isFinitePositive(note.durationMin)) {
+  if (
+    note.durationMin != null &&
+    isFinitePositive(note.durationMin) &&
+    note.durationMin <= MAX_RESOLVED_DURATION_MIN
+  ) {
     return note.durationMin
   }
   const kind = resolveSessionKind(note)
@@ -205,9 +211,16 @@ export function hubActiveMinutes(note: WorkoutNote): number {
  */
 export function formatSessionSummary(note: WorkoutNote): string {
   const kind = resolveSessionKind(note)
-  const duration = note.durationMin != null && isFinitePositive(note.durationMin)
-    ? Math.round(note.durationMin)
-    : null
+  const rawDuration =
+    note.durationMin != null && isFinitePositive(note.durationMin)
+      ? Math.round(note.durationMin)
+      : null
+  const duration =
+    rawDuration != null && rawDuration > MAX_RESOLVED_DURATION_MIN
+      ? kind === 'strength'
+        ? estimateSessionDurationMin(note.exercises ?? [])
+        : null
+      : rawDuration
 
   if (kind === 'strength') {
     const exercises = note.exercises?.filter((e) => e.sets?.length > 0) ?? []
