@@ -482,10 +482,12 @@ function ProgramTile({
   onOpen?: () => void
 }) {
   // Demi-cercle en haut : le chiffre vit dans l’arc, ROUTINES en dessous.
-  const r = 22
+  // viewBox paddé du demi-stroke pour que l’arc ne soit pas clipé par overflow-hidden.
+  const r = 20
   const stroke = 3.5
+  const pad = stroke / 2 + 1
   const cx = 33
-  const cy = 28
+  const cy = pad + r
   const circ = Math.PI * r
   const progress = Math.min(1, Math.max(0, program.progress))
   const dash = `${circ * progress} ${circ}`
@@ -505,11 +507,11 @@ function ProgramTile({
       >
         <CalendarDays className="size-3 text-rg-white" strokeWidth={2} />
       </span>
-      <div className="relative z-10 flex h-full flex-col items-center px-1 pb-2 pt-3">
-        <div className="relative flex h-[52px] w-full items-end justify-center">
+      <div className="relative z-10 flex h-full flex-col items-center px-1 pb-2 pt-4">
+        <div className="relative flex h-[50px] w-full shrink-0 items-end justify-center">
           <svg
-            viewBox="0 0 66 36"
-            className="pointer-events-none absolute inset-x-0 top-0 h-[52px] w-full"
+            viewBox={`0 0 66 ${cy + pad + 2}`}
+            className="pointer-events-none absolute inset-x-0 top-0 h-full w-full"
             aria-hidden="true"
           >
             <path
@@ -700,9 +702,9 @@ export function HomeScreenUI({
             </div>
             <div className={`h-[322px] w-[322px] shrink-0 ${ghostCase}`} />
           </div>
-          <div className="flex justify-between">
+          <div className="flex gap-[7px]">
             {Array.from({ length: 5 }, (_, i) => (
-              <div key={`tile-load-${i}`} className={`h-[92px] w-[66px] ${ghostCase}`} />
+              <div key={`tile-load-${i}`} className={`h-[92px] w-[66px] shrink-0 ${ghostCase}`} />
             ))}
           </div>
           <div>
@@ -903,8 +905,8 @@ export function HomeScreenUI({
             actionAria="Modifier les raccourcis"
             onAction={onEditShortcuts ?? onEdit}
           />
-          {/* 390 − 2×16 = 358 ; 5×66 + 4×7.5 = 360 → justify-between pour tenir sans scroll. */}
-          <div className="mt-3 flex justify-between">
+          {/* 390 − 2×16 = 358 ; 5×66 + 4×7 = 358 — tient sans scroll ni tuile coupée. */}
+          <div className="mt-3 flex gap-[7px]">
             <WaterTile
               water={water}
               status={waterStatus}
