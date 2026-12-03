@@ -56,7 +56,7 @@ export function AppLayout({
   const floatingPillNav = isAccueilGalleryEnabled()
   const sleepTab = activeTab === 'sleep'
   /** Train hub (TrainScreenUI) + Mon créneau full-bleed + immersive chrome. */
-  const edgeToEdge = chromeHidden || contentFullBleed || activeTab === 'training'
+  const edgeToEdge = chromeHidden || contentFullBleed || activeTab === 'training' || activeTab === 'home'
 
   useEffect(() => {
     if (floatingPillNav) {

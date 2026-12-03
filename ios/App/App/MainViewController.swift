@@ -17,7 +17,6 @@ class MainViewController: CAPBridgeViewController {
             scrollView.contentInsetAdjustmentBehavior = .never
             scrollView.bounces = false
             scrollView.alwaysBounceVertical = false
-            scrollView.isScrollEnabled = false
         }
         view.backgroundColor = RankedPalette.background
         webView?.isOpaque = false
