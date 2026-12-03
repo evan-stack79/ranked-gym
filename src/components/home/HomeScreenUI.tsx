@@ -1,14 +1,14 @@
 import { useState, type ReactNode } from 'react'
 import {
-  ChevronRight,
-  NotebookPen,
-  Pencil,
-  Settings2,
+  Bell,
+  CalendarDays,
+  Droplets,
+  Moon,
+  Plus,
+  Scale,
+  SquarePen,
   WifiOff,
 } from 'lucide-react'
-import heroPhoto from '../../assets/photos/train/photo-bench-thumb.jpg'
-import previewPhoto from '../../assets/photos/train/photo-creneau-thumb.jpg'
-import { RgArcGauge } from '../ui/RgArcGauge'
 import {
   homeScreenActive,
   type HomeScreenData,
@@ -16,6 +16,12 @@ import {
 } from './homeScreen.mock'
 
 const condensed = "font-['Barlow_Condensed']"
+const bebas = "font-['Barlow_Condensed']"
+
+/** DA exception (Evan) : bleu uniquement sur le remplissage EAU. */
+const WATER_FILL =
+  'linear-gradient(180deg, #4fb3ff 0%, #1e7bd6 100%)'
+const WATER_CREST = '#b8e4ff'
 
 export type HomeWidgetId =
   | 'seance'
@@ -26,17 +32,6 @@ export type HomeWidgetId =
   | 'prochaine_seance'
   | 'programme'
   | 'sommeil'
-
-const DEFAULT_WIDGETS: HomeWidgetId[] = [
-  'seance',
-  'recent',
-  'seances_semaine',
-  'eau',
-  'series_jour',
-  'prochaine_seance',
-  'programme',
-  'sommeil',
-]
 
 export type HomeScreenUIProps = {
   embedded?: boolean
@@ -60,8 +55,12 @@ export type HomeScreenUIProps = {
   onOpenRecent?: () => void
   onOpenWater?: () => void
   onAddWater?: () => void
+  onOpenSleep?: () => void
+  onOpenWeight?: () => void
   onOpenSessions?: () => void
   onOpenProgram?: () => void
+  onEditShortcuts?: () => void
+  onAddShortcut?: () => void
   onRetry?: () => void
   onRetryWidget?: (id: 'week' | 'water' | 'nextSession') => void
 }
@@ -70,6 +69,15 @@ const ghostCase =
   'rounded-rg-card border border-rg-white/5 bg-rg-white/[0.04] rg-ghost-sheen'
 const ghostLine =
   'border border-rg-white/5 bg-rg-white/[0.04] rg-ghost-sheen'
+
+const tileShell =
+  'relative h-[92px] w-[66px] shrink-0 overflow-hidden rounded-[18px] bg-rg-card text-left'
+const tileSheen =
+  'pointer-events-none absolute inset-x-0 top-0 h-[15%] bg-gradient-to-b from-rg-white/15 to-transparent'
+const tileIconWrap =
+  'flex size-5 items-center justify-center rounded-full bg-rg-white/[0.06]'
+const tileLabel = `${condensed} text-[9px] font-extrabold uppercase leading-none tracking-[0.12em] text-rg-white`
+const tileValue = `${bebas} text-[21px] font-black uppercase leading-none tracking-[0.02em] text-rg-white`
 
 function BlurRevealImage({
   src,
@@ -91,14 +99,86 @@ function BlurRevealImage({
   )
 }
 
-function WeekBars({
-  bars,
+function SectionHeader({
+  id,
+  title,
+  actionLabel,
+  onAction,
+  actionAria,
 }: {
-  bars: HomeScreenData['week']['bars']
+  id: string
+  title: string
+  actionLabel: string
+  onAction?: () => void
+  actionAria: string
 }) {
   return (
+    <div className="flex items-end justify-between gap-rg-stack">
+      <h2
+        id={id}
+        className={`${bebas} text-[26px] font-black uppercase leading-none tracking-[0.02em] text-rg-white`}
+      >
+        {title}
+      </h2>
+      <button
+        type="button"
+        onClick={onAction}
+        className={`${condensed} inline-flex min-h-11 items-center text-[11px] font-extrabold uppercase tracking-[0.08em] text-rg-white/55`}
+        aria-label={actionAria}
+      >
+        {actionLabel}
+      </button>
+    </div>
+  )
+}
+
+function WeekStrip({ bars }: { bars: HomeScreenData['week']['bars'] }) {
+  return (
     <div
-      className="flex items-end gap-rg-day"
+      className="flex items-start justify-between px-0.5"
+      role="list"
+      aria-label="Semaine"
+    >
+      {bars.map((bar) => {
+        const done = bar.status === 'done'
+        // Point rouge = séance déjà faite (pas le jour courant vide).
+        const showDot = bar.status === 'done'
+        return (
+          <div
+            key={bar.id}
+            role="listitem"
+            className="flex w-8 flex-col items-center gap-1.5"
+            aria-label={`${bar.dayName}${bar.status === 'today' ? ", aujourd'hui" : ''}${done ? ', séance faite' : ''}`}
+          >
+            <span
+              className={
+                bar.status === 'today'
+                  ? `${condensed} flex size-7 items-center justify-center rounded-full bg-rg-white text-[13px] font-extrabold uppercase leading-none text-rg-black`
+                  : `${condensed} flex size-7 items-center justify-center text-[13px] font-extrabold uppercase leading-none text-rg-white/55`
+              }
+              aria-hidden="true"
+            >
+              {bar.dayLetter}
+            </span>
+            <span
+              className={
+                showDot
+                  ? 'size-1.5 rounded-full bg-rg-red'
+                  : 'size-1.5 rounded-full bg-transparent'
+              }
+              aria-hidden="true"
+            />
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+function WeekBars({ bars }: { bars: HomeScreenData['week']['bars'] }) {
+  return (
+    <div
+      className="flex h-[72px] items-end gap-[7.5px]"
       role="list"
       aria-label="Répartition de la semaine"
     >
@@ -109,55 +189,34 @@ function WeekBars({
             : bar.status === 'done'
               ? 'faite'
               : 'vide'
-        const barHeight = `${Math.max(0.5, bar.heightRatio) * 100}%`
-        const ariaLabel = bar.splitLabel
-          ? `${bar.dayName}, ${statusLabel}, ${bar.splitLabel.toLowerCase()}`
-          : `${bar.dayName}, ${statusLabel}`
+        const barHeight = `${Math.max(0.18, bar.heightRatio) * 100}%`
         return (
           <div
             key={bar.id}
             role="listitem"
-            className="flex flex-1 flex-col items-center gap-rg-day"
-            aria-label={ariaLabel}
+            className="flex h-full flex-1 flex-col items-center justify-end"
+            aria-label={`${bar.dayName}, ${statusLabel}`}
           >
-            {bar.splitLabel ? (
+            {bar.status === 'empty' ? (
               <span
-                className="text-[10px] uppercase text-rg-muted"
+                className="mb-1 size-1.5 rounded-full bg-rg-white/20"
                 aria-hidden="true"
-              >
-                {bar.splitLabel}
-              </span>
+              />
             ) : (
-              <span className="text-[10px]" aria-hidden="true">
-                &nbsp;
-              </span>
+              <div
+                className={
+                  bar.status === 'today'
+                    ? 'w-[7px] rounded-full bg-rg-red'
+                    : 'w-[7px] rounded-full bg-rg-white/70'
+                }
+                style={{ height: barHeight }}
+                aria-hidden="true"
+              />
             )}
-            <div className="flex h-16 w-full items-end justify-center">
-              {bar.status === 'today' ? (
-                <div
-                  className="w-2/3 rounded-full bg-rg-red shadow-[inset_0_0_24px_0] shadow-rg-red/30"
-                  style={{ height: barHeight }}
-                  aria-hidden="true"
-                />
-              ) : bar.status === 'done' ? (
-                <div
-                  className="w-2/3 rounded-full bg-rg-white/70"
-                  style={{ height: barHeight }}
-                  aria-hidden="true"
-                />
-              ) : (
-                <div
-                  className="h-2 w-2/3 rounded-full border border-rg-white/20 bg-transparent"
-                  aria-hidden="true"
-                />
-              )}
-            </div>
             <span
-              className={
-                bar.status === 'today'
-                  ? 'text-xs font-bold text-rg-white'
-                  : 'text-xs text-rg-muted'
-              }
+              className={`${condensed} mt-2 text-[10px] font-extrabold uppercase tracking-[0.08em] ${
+                bar.status === 'today' ? 'text-rg-white' : 'text-rg-white/55'
+              }`}
               aria-hidden="true"
             >
               {bar.dayLetter}
@@ -193,13 +252,313 @@ function WidgetRetry({
   )
 }
 
+function WaterTile({
+  water,
+  status,
+  onOpen,
+  onRetry,
+}: {
+  water: HomeScreenData['water']
+  status: HomeWidgetStatus
+  onOpen?: () => void
+  onRetry?: () => void
+}) {
+  if (status === 'loading') {
+    return (
+      <div className={tileShell} aria-busy="true">
+        <div className={tileSheen} aria-hidden="true" />
+        <div className={`m-2 h-3 w-8 rounded-full ${ghostLine}`} />
+        <div className={`mx-auto mt-4 h-8 w-10 ${ghostCase}`} />
+      </div>
+    )
+  }
+  if (status === 'error') {
+    return (
+      <div className={`${tileShell} p-2`}>
+        <WidgetRetry label="Eau indisponible." onRetry={onRetry} />
+      </div>
+    )
+  }
+
+  const showFill = water.goalLabel != null && water.fillRatio > 0
+  // Cap fill under the header band so « EAU » stays above the crest.
+  const fillPct = Math.round(
+    Math.min(0.62, Math.max(0, water.fillRatio)) * 100,
+  )
+
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className={tileShell}
+      aria-label={`Eau, ${water.valueLabel}`}
+      data-tile="eau"
+    >
+      <div className={tileSheen} aria-hidden="true" />
+      {showFill ? (
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 opacity-[0.85]"
+          style={{ height: `${fillPct}%` }}
+          aria-hidden="true"
+        >
+          <div className="absolute inset-0" style={{ background: WATER_FILL }} />
+          <svg
+            viewBox="0 0 66 8"
+            preserveAspectRatio="none"
+            className="absolute inset-x-0 -top-[3px] h-2 w-full"
+            aria-hidden="true"
+          >
+            <path
+              d="M0 5 C8 1 14 7 22 4 C30 1 36 7 44 4 C52 1 58 6 66 3 V8 H0 Z"
+              fill={WATER_CREST}
+            />
+          </svg>
+        </div>
+      ) : null}
+      <div className="relative z-10 flex h-full flex-col p-2">
+        <span className={tileIconWrap} aria-hidden="true">
+          <Droplets className="size-3 text-rg-white" strokeWidth={2} />
+        </span>
+        <span className={`mt-1 ${tileLabel}`}>EAU</span>
+        <span className={`mt-auto flex items-baseline gap-0.5 pb-0.5 ${tileValue}`}>
+          <span>{water.amountLabel}</span>
+          {water.goalLabel ? (
+            <span className={`${condensed} text-[9px] font-bold tracking-[0.04em] text-rg-white/80`}>
+              / {water.goalLabel}
+            </span>
+          ) : null}
+        </span>
+      </div>
+    </button>
+  )
+}
+
+function SleepTile({
+  sleep,
+  onOpen,
+}: {
+  sleep: HomeScreenData['sleep']
+  onOpen?: () => void
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className={tileShell}
+      aria-label={`Sommeil, ${sleep.valueLabel}`}
+      data-tile="sommeil"
+    >
+      <div className={tileSheen} aria-hidden="true" />
+      <div className="relative z-10 flex h-full flex-col p-2">
+        <span className={tileIconWrap} aria-hidden="true">
+          <Moon className="size-3 text-rg-white" strokeWidth={2} />
+        </span>
+        <span className={`mt-1.5 ${tileLabel}`}>SOMMEIL</span>
+        <span className={`mt-1 ${tileValue}`}>{sleep.valueLabel}</span>
+        <div
+          className="relative mt-auto flex h-5 items-end gap-[2px]"
+          aria-hidden="true"
+        >
+          <span className="absolute inset-x-0 top-0 border-t border-dotted border-rg-white/35" />
+          {sleep.bars.map((bar) => (
+            <span
+              key={bar.id}
+              className={
+                bar.isLatest && bar.ratio > 0
+                  ? 'w-[3px] rounded-sm bg-rg-red'
+                  : bar.ratio > 0
+                    ? 'w-[3px] rounded-sm bg-rg-white/35'
+                    : 'w-[3px] rounded-sm bg-rg-white/12'
+              }
+              style={{
+                height: `${Math.max(bar.ratio > 0 ? 0.25 : 0.12, bar.ratio) * 100}%`,
+              }}
+            />
+          ))}
+        </div>
+      </div>
+    </button>
+  )
+}
+
+function WeightTile({
+  weight,
+  onOpen,
+}: {
+  weight: HomeScreenData['weight']
+  onOpen?: () => void
+}) {
+  const empty = weight.valueLabel == null
+  const points = weight.points
+  const w = 50
+  const h = 18
+  let path = ''
+  if (points.length >= 2) {
+    path = points
+      .map((p, i) => {
+        const x = (i / (points.length - 1)) * w
+        const y = h - p * (h - 2) - 1
+        return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`
+      })
+      .join(' ')
+  }
+  const last = points.length > 0 ? points[points.length - 1]! : null
+
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className={tileShell}
+      aria-label={empty ? 'Poids, non renseigné' : `Poids, ${weight.valueLabel} kg`}
+      data-tile="poids"
+    >
+      <div className={tileSheen} aria-hidden="true" />
+      {weight.deltaLabel ? (
+        <span
+          className={`${condensed} absolute right-1.5 top-1.5 z-10 rounded-full bg-rg-black/60 px-1.5 py-0.5 text-[8px] font-extrabold uppercase tracking-[0.06em] text-rg-white`}
+        >
+          {weight.deltaLabel}
+        </span>
+      ) : null}
+      <div className="relative z-10 flex h-full flex-col p-2">
+        <span className={tileIconWrap} aria-hidden="true">
+          <Scale className="size-3 text-rg-white" strokeWidth={2} />
+        </span>
+        <span className={`mt-1.5 ${tileLabel}`}>POIDS</span>
+        <span className={`mt-1 flex items-baseline gap-0.5 ${tileValue}`}>
+          <span>{empty ? '—' : weight.valueLabel}</span>
+          {!empty ? (
+            <span className={`${condensed} text-[9px] font-bold text-rg-white/55`}>
+              KG
+            </span>
+          ) : null}
+        </span>
+        <svg
+          viewBox={`0 0 ${w} ${h}`}
+          className="mt-auto h-[18px] w-full"
+          aria-hidden="true"
+        >
+          {points.length >= 2 ? (
+            <>
+              <path
+                d={path}
+                fill="none"
+                stroke="rgba(255,255,255,0.85)"
+                strokeWidth="1.25"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              {last != null ? (
+                <circle
+                  cx={w}
+                  cy={h - last * (h - 2) - 1}
+                  r="2.2"
+                  fill="var(--color-rg-red, #ff0702)"
+                />
+              ) : null}
+            </>
+          ) : (
+            <line
+              x1="0"
+              y1={h / 2}
+              x2={w}
+              y2={h / 2}
+              stroke="rgba(255,255,255,0.35)"
+              strokeWidth="1"
+              strokeDasharray="2 3"
+            />
+          )}
+        </svg>
+      </div>
+    </button>
+  )
+}
+
+function ProgramTile({
+  program,
+  onOpen,
+}: {
+  program: HomeScreenData['program']
+  onOpen?: () => void
+}) {
+  const r = 22
+  const cx = 33
+  const cy = 26
+  const circ = Math.PI * r
+  const progress = Math.min(1, Math.max(0, program.progress))
+  const dash = `${circ * progress} ${circ}`
+
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className={tileShell}
+      aria-label={`${program.title}, ${program.fractionLabel} ${program.fractionSublabel}`}
+      data-tile="programme"
+    >
+      <div className={tileSheen} aria-hidden="true" />
+      <div className="relative z-10 flex h-full flex-col p-2">
+        <span className={tileIconWrap} aria-hidden="true">
+          <CalendarDays className="size-3 text-rg-white" strokeWidth={2} />
+        </span>
+        <span className={`mt-1 ${tileLabel}`}>PROGRAMME</span>
+        <span className={`mt-0.5 ${tileValue}`}>{program.fractionLabel}</span>
+        <span
+          className={`${condensed} text-[8px] font-extrabold uppercase tracking-[0.12em] text-rg-white/55`}
+        >
+          {program.fractionSublabel}
+        </span>
+        <svg
+          viewBox="0 0 66 30"
+          className="mt-auto mb-0.5 h-[26px] w-full overflow-visible"
+          aria-hidden="true"
+        >
+          <path
+            d={`M ${cx - r} ${cy - 4} A ${r} ${r} 0 0 1 ${cx + r} ${cy - 4}`}
+            fill="none"
+            stroke="rgba(255,255,255,0.10)"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+          />
+          {progress > 0 ? (
+            <path
+              d={`M ${cx - r} ${cy - 4} A ${r} ${r} 0 0 1 ${cx + r} ${cy - 4}`}
+              fill="none"
+              stroke="var(--color-rg-red, #ff0702)"
+              strokeWidth="3.5"
+              strokeLinecap="round"
+              strokeDasharray={dash}
+            />
+          ) : null}
+        </svg>
+      </div>
+    </button>
+  )
+}
+
+function AddShortcutTile({ onAdd }: { onAdd?: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onAdd}
+      className="flex h-[92px] w-[66px] shrink-0 flex-col items-center justify-center gap-1 rounded-[18px] border border-dashed border-rg-white/35 bg-transparent text-rg-white"
+      aria-label="Ajouter un raccourci"
+      data-tile="ajouter"
+    >
+      <Plus className="size-5" strokeWidth={1.75} aria-hidden="true" />
+      <span className={`${condensed} text-[9px] font-extrabold uppercase tracking-[0.12em]`}>
+        AJOUTER
+      </span>
+    </button>
+  )
+}
+
 export function HomeScreenUI({
   embedded = false,
   data = homeScreenActive,
   status = 'ready',
   widgets,
-  visibleWidgets = DEFAULT_WIDGETS,
-  sleepCard,
+  sleepCard: _sleepCard,
   loadingRecentImages,
   onSettings,
   onEdit,
@@ -209,100 +568,90 @@ export function HomeScreenUI({
   onOpenPreview,
   onOpenRecent,
   onOpenWater,
-  onAddWater,
+  onOpenSleep,
+  onOpenWeight,
   onOpenSessions,
   onOpenProgram,
+  onEditShortcuts,
+  onAddShortcut,
   onRetry,
   onRetryWidget,
 }: HomeScreenUIProps) {
+  void _sleepCard
   const {
     firstName,
     avatarSrc,
-    subtitle,
+    avatarInitials,
     hero,
+    heroImageSrc,
     preview,
+    previewImageSrc,
     recent,
     week,
     water,
-    series,
-    nextSession,
+    sleep,
+    weight,
     program,
   } = data
-  const initial = firstName.trim().charAt(0).toUpperCase() || '?'
   const weekStatus = widgets?.week ?? 'ready'
   const waterStatus = widgets?.water ?? 'ready'
-  const seriesStatus = widgets?.series ?? 'ready'
-  const nextStatus = widgets?.nextSession ?? 'ready'
-  const show = (id: HomeWidgetId) => visibleWidgets.includes(id)
-
-  const header = (
-    <header className="flex items-center justify-between gap-rg-stack px-rg-screen pt-rg-screen pb-rg-stack">
-      <div className="flex min-w-0 flex-1 items-center gap-rg-stack">
-        <div className="size-12 shrink-0 overflow-hidden rounded-full bg-rg-card">
-          {avatarSrc ? (
-            <img
-              src={avatarSrc}
-              alt=""
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <span
-              className={`flex h-full w-full items-center justify-center ${condensed} font-black uppercase text-rg-white`}
-              aria-hidden="true"
-            >
-              {initial}
-            </span>
-          )}
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="text-xl text-rg-white/70">Salut,</p>
-          <h1
-            className={`${condensed} text-4xl font-black uppercase leading-none text-rg-white`}
-          >
-            {firstName}
-          </h1>
-          <p className="mt-rg-day text-sm text-rg-muted">{subtitle}</p>
-        </div>
-      </div>
-      <div className="flex shrink-0 items-center gap-rg-day">
-        {onEdit ? (
-          <button
-            type="button"
-            onClick={onEdit}
-            className="flex size-10 items-center justify-center rounded-full bg-rg-card text-rg-white"
-            aria-label="Modifier l'accueil"
-          >
-            <Pencil className="size-5" aria-hidden="true" />
-          </button>
-        ) : onSettings ? (
-          <button
-            type="button"
-            onClick={onSettings}
-            className="flex size-10 items-center justify-center rounded-full bg-rg-card text-rg-white"
-            aria-label="Réglages"
-          >
-            <Settings2 className="size-5" aria-hidden="true" />
-          </button>
-        ) : null}
-        {onNotes ? (
-          <button
-            type="button"
-            onClick={onNotes}
-            className="flex size-10 items-center justify-center rounded-full bg-rg-card text-rg-white"
-            aria-label="Voir mes séances"
-          >
-            <NotebookPen className="size-5" aria-hidden="true" />
-          </button>
-        ) : null}
-      </div>
-    </header>
-  )
+  const initials =
+    avatarInitials.trim() ||
+    firstName.trim().slice(0, 2).toUpperCase() ||
+    '?'
 
   const mainPad = {
     paddingBottom: embedded
       ? 'calc(var(--app-bottom-nav, 5.5rem) + env(safe-area-inset-bottom, 0px) + 1rem)'
       : 'calc(2rem + env(safe-area-inset-bottom, 0px))',
   }
+
+  const header = (
+    <header className="flex items-start justify-between gap-rg-stack px-rg-screen pt-rg-screen">
+      <div className="min-w-0 flex-1">
+        <p className="text-[15px] leading-none text-rg-white/55">Salut,</p>
+        <h1
+          className={`${bebas} mt-1 truncate text-[52px] font-black uppercase leading-none tracking-[0.02em] text-rg-white`}
+        >
+          {firstName}
+        </h1>
+      </div>
+      <div className="flex shrink-0 items-center gap-2 pt-1">
+        {onEdit || onSettings ? (
+          <button
+            type="button"
+            onClick={onEdit ?? onSettings}
+            className="flex size-9 items-center justify-center rounded-full bg-rg-card text-rg-white"
+            aria-label="Modifier l'accueil"
+          >
+            <SquarePen className="size-[18px]" aria-hidden="true" />
+          </button>
+        ) : null}
+        {onNotes ? (
+          <button
+            type="button"
+            onClick={onNotes}
+            className="flex size-9 items-center justify-center rounded-full bg-rg-card text-rg-white"
+            aria-label="Notifications"
+          >
+            <Bell className="size-[18px]" aria-hidden="true" />
+          </button>
+        ) : null}
+        <div className="flex size-9 items-center justify-center overflow-hidden rounded-full bg-rg-card">
+          {avatarSrc ? (
+            <img src={avatarSrc} alt="" className="h-full w-full object-cover" />
+          ) : (
+            <span
+              className={`${condensed} text-[12px] font-extrabold uppercase tracking-[0.06em] text-rg-white`}
+              aria-hidden="true"
+            >
+              {initials}
+            </span>
+          )}
+        </div>
+      </div>
+    </header>
+  )
 
   if (status === 'loading') {
     const recentImages = loadingRecentImages ?? []
@@ -316,48 +665,44 @@ export function HomeScreenUI({
           aria-hidden="true"
         />
         {header}
-        <main
-          className="flex flex-col gap-rg-stack px-rg-screen"
-          style={mainPad}
-          aria-busy="true"
-        >
+        <main className="flex flex-col gap-5 px-rg-screen pt-3" style={mainPad} aria-busy="true">
           <span className="sr-only">Chargement de l&apos;accueil</span>
           <div className="relative h-0.5 w-full overflow-hidden">
             <div className="h-0.5 w-1/3 bg-rg-red rg-load-bar" />
           </div>
-          <div className="-mx-rg-screen flex gap-rg-stack overflow-hidden px-rg-screen">
-            <div className="w-2/3 shrink-0">
-              <div className="aspect-[3/4] overflow-hidden rounded-rg-card">
-                <BlurRevealImage
-                  src={heroPhoto}
-                  className="h-full w-full object-cover"
-                />
-              </div>
-              <div className="mt-rg-stack space-y-2">
-                <div className={`h-3 w-2/3 rounded-full ${ghostLine}`} />
+          <div className={`h-8 w-full rounded-full ${ghostLine}`} />
+          <div className="-mx-rg-screen flex gap-3 overflow-hidden px-rg-screen">
+            <div className="h-[322px] w-[322px] shrink-0 overflow-hidden rounded-rg-card">
+              <BlurRevealImage
+                src={heroImageSrc}
+                className="h-[210px] w-full object-cover"
+              />
+              <div className="space-y-2 p-rg-card">
                 <div className={`h-3 w-1/3 rounded-full ${ghostLine}`} />
+                <div className={`h-6 w-2/3 rounded-full ${ghostLine}`} />
               </div>
             </div>
-            <div className={`aspect-[3/4] w-2/3 shrink-0 ${ghostCase}`} />
+            <div className={`h-[322px] w-[322px] shrink-0 ${ghostCase}`} />
+          </div>
+          <div className="flex gap-[7.5px]">
+            {Array.from({ length: 5 }, (_, i) => (
+              <div key={`tile-load-${i}`} className={`h-[92px] w-[66px] ${ghostCase}`} />
+            ))}
           </div>
           <div>
-            <div className={`mb-rg-stack h-4 w-32 rounded-full ${ghostLine}`} />
-            <div className="-mx-rg-screen flex gap-rg-stack overflow-hidden px-rg-screen">
+            <div className={`mb-3 h-5 w-40 rounded-full ${ghostLine}`} />
+            <div className="-mx-rg-screen flex gap-3 overflow-hidden px-rg-screen">
               {Array.from({ length: 3 }, (_, index) => {
                 const src = recentImages[index]
                 return (
-                  <div key={`recent-load-${index}`} className="w-32 shrink-0">
+                  <div key={`recent-load-${index}`} className="h-[200px] w-[164px] shrink-0">
                     {src ? (
-                      <div className="aspect-[3/4] overflow-hidden rounded-rg-card">
-                        <BlurRevealImage
-                          src={src}
-                          className="h-full w-full object-cover"
-                        />
+                      <div className="h-full w-full overflow-hidden rounded-rg-card">
+                        <BlurRevealImage src={src} className="h-full w-full object-cover" />
                       </div>
                     ) : (
-                      <div className={`aspect-[3/4] w-full ${ghostCase}`} />
+                      <div className={`h-full w-full ${ghostCase}`} />
                     )}
-                    <div className={`mt-rg-day h-3 w-2/3 rounded-full ${ghostLine}`} />
                   </div>
                 )
               })}
@@ -379,9 +724,7 @@ export function HomeScreenUI({
         }}
       >
         <WifiOff className="size-10 text-rg-muted" aria-hidden="true" />
-        <p
-          className={`${condensed} mt-rg-stack text-2xl font-black uppercase text-rg-white`}
-        >
+        <p className={`${bebas} mt-rg-stack text-2xl font-black uppercase text-rg-white`}>
           PAS DE CONNEXION
         </p>
         <p className="mt-rg-day text-sm text-rg-muted">
@@ -398,539 +741,10 @@ export function HomeScreenUI({
     )
   }
 
-  const seanceBlock = (
-    <section>
-      <h2 className="sr-only">Séance du jour</h2>
-      <div
-        className="-mx-rg-screen flex gap-rg-stack overflow-x-auto snap-x snap-mandatory px-rg-screen [scrollbar-width:none]"
-        aria-label="Séance du jour"
-      >
-        <article className="relative aspect-[3/4] w-2/3 shrink-0 snap-start overflow-hidden rounded-rg-card">
-          {hero.kind === 'active' ? (
-            <>
-              <button
-                type="button"
-                onClick={onOpenHero}
-                className="absolute inset-0 z-0"
-                aria-label={`${hero.title}, ${hero.meta}`}
-              />
-              <img
-                src={heroPhoto}
-                alt=""
-                className="pointer-events-none absolute inset-0 h-full w-full object-cover"
-              />
-              <div
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-rg-black to-transparent"
-                aria-hidden="true"
-              />
-              <div className="pointer-events-none absolute left-rg-card top-rg-card z-10">
-                <span
-                  className={`rounded-rg-btn bg-rg-red px-rg-card py-1 text-rg-label ${condensed} font-black uppercase text-rg-white`}
-                >
-                  {hero.badge}
-                </span>
-              </div>
-              <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col gap-rg-stack p-rg-card">
-                <div className="flex items-center gap-rg-stack">
-                  <div className="size-12 shrink-0 overflow-hidden rounded-rg-nav">
-                    <img
-                      src={heroPhoto}
-                      alt=""
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p
-                      className={`${condensed} line-clamp-2 text-rg-num font-black uppercase leading-none text-rg-white`}
-                    >
-                      {hero.title}
-                    </p>
-                    <p className="text-rg-micro text-rg-muted">{hero.meta}</p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={(event) => {
-                    event.stopPropagation()
-                    onLaunch?.()
-                  }}
-                  className={`relative z-10 inline-flex min-h-11 items-center justify-center gap-1 self-start rounded-rg-btn bg-rg-red px-5 ${condensed} font-black uppercase text-rg-white`}
-                  aria-label={hero.ctaLabel}
-                >
-                  {hero.ctaLabel}
-                  <ChevronRight className="size-4" aria-hidden="true" />
-                </button>
-              </div>
-            </>
-          ) : (
-            <>
-              <button
-                type="button"
-                onClick={onOpenHero}
-                className="absolute inset-0 z-0"
-                aria-label={`${hero.title}, ${hero.subline}`}
-              />
-              <img
-                src={heroPhoto}
-                alt=""
-                className="pointer-events-none absolute inset-0 h-full w-full object-cover"
-              />
-              <div
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-rg-black to-transparent"
-                aria-hidden="true"
-              />
-              <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col gap-rg-day p-rg-card">
-                <p
-                  className={`${condensed} text-rg-hero font-black uppercase leading-none text-rg-white`}
-                >
-                  {hero.title}
-                </p>
-                <p className="text-rg-muted">{hero.subline}</p>
-              </div>
-            </>
-          )}
-        </article>
-
-        <button
-          type="button"
-          onClick={onOpenPreview}
-          className="relative aspect-[3/4] w-2/3 shrink-0 snap-start overflow-hidden rounded-rg-card text-left"
-          aria-label={`${preview.title}, ${preview.meta}`}
-        >
-          <img
-            src={previewPhoto}
-            alt=""
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-          <div
-            className="absolute inset-0 bg-rg-black/40"
-            aria-hidden="true"
-          />
-          <div
-            className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-rg-black to-transparent"
-            aria-hidden="true"
-          />
-          <div className="absolute inset-x-0 bottom-0 flex flex-col gap-rg-stack p-rg-card">
-            <div className="flex items-center gap-rg-stack">
-              <div className="size-12 shrink-0 overflow-hidden rounded-rg-nav">
-                <img
-                  src={previewPhoto}
-                  alt=""
-                  className="h-full w-full object-cover"
-                />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p
-                  className={`${condensed} line-clamp-2 text-rg-num font-black uppercase leading-none text-rg-white`}
-                >
-                  {preview.title}
-                </p>
-                <p className="text-rg-micro text-rg-muted">{preview.meta}</p>
-              </div>
-            </div>
-          </div>
-        </button>
-      </div>
-    </section>
-  )
-
-  const recentBlock = (
-    <section aria-labelledby="home-recent-title">
-      <div className="flex items-center justify-between gap-rg-stack">
-        <h2
-          id="home-recent-title"
-          className="text-rg-label uppercase text-rg-muted"
-        >
-          Récent
-        </h2>
-        <button
-          type="button"
-          onClick={onOpenRecent}
-          className="inline-flex min-h-11 items-center gap-1 text-rg-label tabular-nums text-rg-muted"
-          aria-label={`Voir l'historique, ${data.recentCount} séances`}
-        >
-          {data.recentCount} ›
-        </button>
-      </div>
-      {recent.length === 0 ? (
-        <p className="mt-rg-stack text-rg-muted">Aucune séance pour l&apos;instant</p>
-      ) : (
-        <div className="-mx-rg-screen mt-rg-stack flex gap-rg-stack overflow-x-auto px-rg-screen [scrollbar-width:none]">
-          {recent.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={onOpenRecent}
-              className="w-32 shrink-0 text-left"
-              aria-label={`${item.title}, ${item.meta}`}
-            >
-              <div className="aspect-[3/4] w-full overflow-hidden rounded-rg-card">
-                <img
-                  src={item.imageSrc}
-                  alt=""
-                  className="h-full w-full object-cover"
-                />
-              </div>
-              <p
-                className={`mt-rg-day ${condensed} line-clamp-2 text-rg-label font-black uppercase text-rg-white`}
-              >
-                {item.title}
-              </p>
-              <p className="line-clamp-2 text-rg-micro text-rg-muted">
-                {item.meta}
-              </p>
-            </button>
-          ))}
-        </div>
-      )}
-    </section>
-  )
-
-  const weekBlock =
-    weekStatus === 'loading' ? (
-      <section
-        className="rounded-rg-card border border-rg-white/10 bg-gradient-to-b from-rg-card to-rg-black p-rg-card"
-        aria-busy="true"
-      >
-        <p className="mb-3 text-rg-label uppercase tracking-widest text-rg-muted">
-          Séances de la semaine
-        </p>
-        <div className="flex items-end gap-rg-day">
-          {Array.from({ length: 7 }, (_, index) => (
-            <div
-              key={`week-load-${index}`}
-              className="flex flex-1 flex-col items-center gap-rg-day"
-            >
-              <div className={`h-8 w-2/3 ${ghostCase}`} />
-              <div className={`h-2 w-2 rounded-full ${ghostLine}`} />
-            </div>
-          ))}
-        </div>
-      </section>
-    ) : weekStatus === 'error' ? (
-      <section className="flex min-h-[13rem] flex-col justify-between rounded-rg-card border border-rg-white/10 bg-gradient-to-b from-rg-card to-rg-black p-rg-card">
-        <p className="text-rg-label uppercase tracking-widest text-rg-muted">
-          Séances de la semaine
-        </p>
-        <WidgetRetry
-          label="Semaine indisponible."
-          onRetry={() => onRetryWidget?.('week')}
-        />
-      </section>
-    ) : (
-      <section
-        className="rounded-rg-card border border-rg-white/10 bg-gradient-to-b from-rg-card to-rg-black p-rg-card"
-        aria-labelledby="home-week-title"
-      >
-        <div className="mb-3 space-y-1">
-          <p
-            id="home-week-title"
-            className="text-rg-label uppercase tracking-widest text-rg-muted"
-          >
-            Séances de la semaine
-          </p>
-          {week.count === 0 ? (
-            <p className="text-rg-muted">Pas encore de séance cette semaine</p>
-          ) : (
-            <>
-              <p
-                className={`${condensed} text-rg-stat font-black uppercase tabular-nums text-rg-white`}
-              >
-                {week.count}
-              </p>
-              <p className="mt-1 text-rg-micro text-rg-muted">
-                {week.totalsLabel}
-              </p>
-              {week.streakDays > 0 ? (
-                <p
-                  className={`${condensed} text-rg-label font-black uppercase text-rg-white`}
-                >
-                  {week.streakDays} JOURS D&apos;AFFILÉE
-                </p>
-              ) : null}
-            </>
-          )}
-        </div>
-        <WeekBars bars={week.bars} />
-      </section>
-    )
-
-  const waterBlock =
-    waterStatus === 'loading' ? (
-      <article className="relative flex flex-col items-center justify-center gap-rg-stack rounded-rg-card border border-rg-white/10 p-rg-card">
-        <p
-          className={`${condensed} self-start text-rg-num font-black uppercase tabular-nums text-rg-white`}
-        >
-          Eau
-        </p>
-        <div className="flex flex-col items-center" aria-hidden="true">
-          <div className={`mx-auto h-3 w-6 rounded-t-rg-nav ${ghostLine}`} />
-          <div className={`h-28 w-16 rounded-rg-nav ${ghostCase}`} />
-        </div>
-      </article>
-    ) : waterStatus === 'error' ? (
-      <article className="relative flex min-h-[17rem] flex-col justify-between gap-rg-stack rounded-rg-card border border-rg-white/10 p-rg-card">
-        <p
-          className={`${condensed} text-rg-num font-black uppercase tabular-nums text-rg-white`}
-        >
-          Eau
-        </p>
-        <WidgetRetry
-          label="Eau indisponible."
-          onRetry={() => onRetryWidget?.('water')}
-        />
-      </article>
-    ) : (
-      <article className="relative flex flex-col justify-between gap-rg-stack rounded-rg-card border border-rg-white/10 p-rg-card">
-        <button
-          type="button"
-          onClick={onOpenWater}
-          className="absolute inset-0 z-0"
-          aria-label={`Eau, ${water.valueLabel}`}
-        />
-        {water.goalReached ? (
-          <span
-            className={`absolute right-rg-card top-rg-card z-10 rounded-rg-btn bg-rg-red px-rg-card py-1 text-rg-label ${condensed} font-black uppercase text-rg-white`}
-          >
-            OBJECTIF
-          </span>
-        ) : null}
-        <div className="relative z-10">
-          <p
-            className={`${condensed} text-rg-num font-black uppercase tabular-nums text-rg-white`}
-          >
-            Eau
-          </p>
-          <p
-            className={`${condensed} text-rg-num font-black uppercase tabular-nums text-rg-white`}
-          >
-            {water.valueLabel}
-          </p>
-        </div>
-        <div className="relative z-10" aria-hidden="true">
-          <div className="mx-auto h-3 w-6 rounded-t-rg-nav bg-rg-card" />
-          <div className="relative mx-auto h-28 w-16 overflow-hidden rounded-rg-nav bg-rg-card">
-            <div
-              className="absolute inset-x-0 bottom-0 bg-rg-white/80 transition-[height] duration-500 ease-out motion-reduce:transition-none"
-              style={{ height: `${water.fillRatio * 100}%` }}
-            >
-              <svg
-                viewBox="0 0 64 8"
-                preserveAspectRatio="none"
-                className="absolute inset-x-0 -top-2 h-2 w-full text-rg-white/80"
-                aria-hidden="true"
-              >
-                <path
-                  d="M0 4 C8 0 8 8 16 4 C24 0 24 8 32 4 C40 0 40 8 48 4 C56 0 56 8 64 4 V8 H0 Z"
-                  fill="currentColor"
-                />
-              </svg>
-            </div>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={(event) => {
-            event.stopPropagation()
-            onAddWater?.()
-          }}
-          className={`relative z-10 inline-flex min-h-11 items-center justify-center self-center rounded-rg-btn bg-rg-white px-rg-card text-rg-label ${condensed} font-black uppercase text-rg-black`}
-          aria-label="Ajouter 250 ml d'eau"
-        >
-          +250 ML
-        </button>
-      </article>
-    )
-
-  const seriesBlock =
-    seriesStatus === 'loading' ? (
-      <div className="flex flex-col items-center justify-center rounded-rg-card bg-rg-card p-rg-card">
-        <p className={`${condensed} self-start font-black uppercase text-rg-white`}>
-          Séries du jour
-        </p>
-        <div
-          className={`size-28 rounded-full border border-rg-white/5 bg-rg-white/[0.04] rg-ghost-sheen`}
-          aria-hidden="true"
-        />
-      </div>
-    ) : series.kind === 'empty' ? (
-      <div className="flex flex-col justify-between rounded-rg-card bg-rg-card p-rg-card">
-        <p className={`${condensed} font-black uppercase text-rg-white`}>
-          Séries du jour
-        </p>
-        <RgArcGauge progress={0} label="" tone="muted" />
-        <p className="text-center text-rg-micro text-rg-muted">{series.subline}</p>
-      </div>
-    ) : (
-      <div className="flex flex-col justify-between rounded-rg-card bg-rg-card p-rg-card">
-        <p className={`${condensed} font-black uppercase text-rg-white`}>
-          Séries du jour
-        </p>
-        <RgArcGauge
-          progress={series.progress}
-          label={series.valueLabel}
-          tone="active"
-        />
-        <p className="text-center text-rg-micro text-rg-muted">
-          {series.subline}
-        </p>
-      </div>
-    )
-
-  const nextBlock =
-    nextStatus === 'loading' ? (
-      <div className={`min-h-56 ${ghostCase}`} aria-busy="true" />
-    ) : nextStatus === 'error' ? (
-      <article className="relative flex min-h-56 flex-col justify-between rounded-rg-card border border-rg-white/10 p-rg-card">
-        <p className="text-rg-label uppercase tracking-widest text-rg-muted">
-          Prochaine séance
-        </p>
-        <WidgetRetry
-          label="Séance indisponible."
-          onRetry={() => onRetryWidget?.('nextSession')}
-        />
-      </article>
-    ) : nextSession.kind === 'none' ? (
-      <button
-        type="button"
-        onClick={onOpenSessions}
-        className="relative rounded-rg-card border border-rg-white/10 p-rg-card text-left"
-        aria-label={`Prochaine séance, ${nextSession.title}`}
-      >
-        <p className="text-rg-label uppercase tracking-widest text-rg-muted">
-          Prochaine séance
-        </p>
-        <p className="mt-rg-day text-rg-muted">{nextSession.title}</p>
-      </button>
-    ) : (
-      <article className="relative min-h-56 overflow-hidden rounded-rg-card">
-        <button
-          type="button"
-          onClick={onOpenSessions}
-          className="absolute inset-0 z-0"
-          aria-label={`Prochaine séance, ${nextSession.title}, ${nextSession.countdownLabel}`}
-        />
-        <img
-          src={nextSession.imageSrc}
-          alt=""
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover"
-        />
-        <div
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-rg-black via-rg-black/40 to-transparent"
-          aria-hidden="true"
-        />
-        <div className="relative z-10 flex h-full min-h-56 flex-col justify-end gap-rg-day p-rg-card">
-          <p className="text-rg-label uppercase tracking-widest text-rg-muted">
-            Prochaine séance
-          </p>
-          <p
-            className={`${condensed} text-rg-stat font-black uppercase leading-none text-rg-white`}
-          >
-            {nextSession.countdownLabel}
-          </p>
-          <p
-            className={`${condensed} text-rg-title font-black uppercase leading-none text-rg-white`}
-          >
-            {nextSession.title}
-          </p>
-          <p className="text-rg-micro text-rg-muted">{nextSession.meta}</p>
-          {nextSession.isToday ? (
-            <button
-              type="button"
-              onClick={(event) => {
-                event.stopPropagation()
-                onLaunch?.()
-              }}
-              className={`inline-flex min-h-11 items-center gap-1 self-start rounded-rg-btn bg-rg-red px-5 ${condensed} font-black uppercase text-rg-white`}
-              aria-label="Lancer"
-            >
-              LANCER
-              <ChevronRight className="size-4" aria-hidden="true" />
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={(event) => {
-                event.stopPropagation()
-                onOpenSessions?.()
-              }}
-              className={`inline-flex min-h-11 items-center self-start rounded-rg-btn bg-rg-white px-5 ${condensed} font-black uppercase text-rg-black`}
-              aria-label="Voir la séance"
-            >
-              VOIR
-            </button>
-          )}
-        </div>
-      </article>
-    )
-
-  const programBlock = (
-    <button
-      type="button"
-      onClick={onOpenProgram}
-      className="flex items-center justify-between gap-rg-stack rounded-rg-card bg-rg-card p-rg-card text-left"
-      aria-label={`${program.title}, ${program.percentLabel}`}
-    >
-      <div className="min-w-0 flex-1">
-        <p
-          className={`${condensed} text-rg-num font-black uppercase text-rg-white`}
-        >
-          {program.title}
-        </p>
-        <p className="text-rg-muted">{program.subline}</p>
-      </div>
-      <RgArcGauge
-        progress={program.progress}
-        label={program.percentLabel}
-        tone="active"
-      />
-    </button>
-  )
-
-  const rendered: ReactNode[] = []
-  let eauSeriesDone = false
-  let bottomIndex = 0
-  const rise = (key: string, node: ReactNode) => {
-    const delay = bottomIndex * 60
-    bottomIndex += 1
-    return (
-      <div
-        key={key}
-        className="rg-rise-in"
-        style={{ animationDelay: `${delay}ms` }}
-      >
-        {node}
-      </div>
-    )
-  }
-  for (const id of visibleWidgets) {
-    if (id === 'seance' && show('seance'))
-      rendered.push(<div key="seance">{seanceBlock}</div>)
-    if (id === 'recent' && show('recent'))
-      rendered.push(<div key="recent">{recentBlock}</div>)
-    if (id === 'seances_semaine' && show('seances_semaine'))
-      rendered.push(rise('week', weekBlock))
-    if ((id === 'eau' || id === 'series_jour') && !eauSeriesDone) {
-      if (!show('eau') && !show('series_jour')) continue
-      eauSeriesDone = true
-      const both = show('eau') && show('series_jour')
-      rendered.push(
-        rise(
-          'eau-series',
-          <div className={both ? 'grid grid-cols-2 gap-rg-stack' : undefined}>
-            {show('eau') ? waterBlock : null}
-            {show('series_jour') ? seriesBlock : null}
-          </div>,
-        ),
-      )
-    }
-    if (id === 'prochaine_seance' && show('prochaine_seance'))
-      rendered.push(rise('next', nextBlock))
-    if (id === 'programme' && show('programme'))
-      rendered.push(rise('program', programBlock))
-    if (id === 'sommeil' && show('sommeil') && sleepCard)
-      rendered.push(rise('sleep', sleepCard))
-  }
+  const sessionsLabel =
+    week.plannedCount != null && week.plannedCount > 0
+      ? `${week.count} / ${week.plannedCount}`
+      : String(week.count)
 
   return (
     <div
@@ -942,8 +756,270 @@ export function HomeScreenUI({
         aria-hidden="true"
       />
       {header}
-      <main className="flex flex-col gap-rg-stack px-rg-screen" style={mainPad}>
-        {rendered}
+
+      <main className="flex flex-col gap-5 px-rg-screen pt-3" style={mainPad}>
+        <WeekStrip bars={week.bars} />
+
+        <section>
+          <h2 className="sr-only">Séance du jour</h2>
+          <div
+            className="-mx-rg-screen flex gap-3 overflow-x-auto snap-x snap-mandatory px-rg-screen [scrollbar-width:none] [scroll-padding-inline:var(--spacing-rg-screen,16px)]"
+            aria-label="Séance du jour"
+          >
+            <article className="relative flex min-h-[388px] w-[322px] shrink-0 snap-start flex-col overflow-hidden rounded-rg-card bg-rg-card">
+              {hero.kind === 'active' ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={onOpenHero}
+                    className="absolute inset-0 z-0"
+                    aria-label={`${hero.title}, ${hero.meta}`}
+                  />
+                  <div className="relative h-[210px] w-full shrink-0">
+                    <img
+                      src={heroImageSrc}
+                      alt=""
+                      className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+                    />
+                    <div
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-rg-card via-rg-card/80 to-transparent"
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <div className="relative z-10 flex flex-1 flex-col gap-1.5 px-rg-card pb-rg-card pt-1">
+                    <p
+                      className={`${condensed} text-[11px] font-extrabold uppercase tracking-[0.12em] text-rg-red`}
+                    >
+                      {hero.badge}
+                    </p>
+                    <p
+                      className={`${bebas} text-[46px] font-black uppercase leading-none tracking-[0.02em] text-rg-white`}
+                    >
+                      {hero.title}
+                    </p>
+                    <p className="text-[13px] leading-snug text-rg-white/55">{hero.meta}</p>
+                    <button
+                      type="button"
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        onLaunch?.()
+                      }}
+                      className={`relative z-10 mt-auto flex h-[54px] w-full items-center justify-center rounded-[14px] bg-rg-red ${condensed} text-[16px] font-black uppercase tracking-[0.08em] text-rg-white`}
+                      aria-label={hero.ctaLabel}
+                    >
+                      {hero.ctaLabel}
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={onOpenHero}
+                    className="absolute inset-0 z-0"
+                    aria-label={`${hero.title}, ${hero.subline}`}
+                  />
+                  <div className="relative h-[210px] w-full shrink-0">
+                    <img
+                      src={heroImageSrc}
+                      alt=""
+                      className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+                    />
+                    <div
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-rg-card via-rg-card/80 to-transparent"
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <div className="relative z-10 flex flex-1 flex-col gap-1.5 px-rg-card pb-rg-card pt-1">
+                    <p
+                      className={`${bebas} text-[46px] font-black uppercase leading-none text-rg-white`}
+                    >
+                      {hero.title}
+                    </p>
+                    <p className="text-rg-white/55">{hero.subline}</p>
+                  </div>
+                </>
+              )}
+            </article>
+
+            <button
+              type="button"
+              onClick={onOpenPreview}
+              className="relative flex min-h-[388px] w-[322px] shrink-0 snap-start flex-col overflow-hidden rounded-rg-card bg-rg-card text-left"
+              aria-label={`${preview.title}, ${preview.meta}`}
+            >
+              <div className="relative h-[210px] w-full shrink-0">
+                <img
+                  src={previewImageSrc}
+                  alt=""
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+                <div
+                  className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-rg-card via-rg-card/80 to-transparent"
+                  aria-hidden="true"
+                />
+              </div>
+              <div className="relative z-10 flex flex-col gap-1.5 px-rg-card pb-rg-card pt-1">
+                <p
+                  className={`${condensed} text-[11px] font-extrabold uppercase tracking-[0.12em] text-rg-white/55`}
+                >
+                  {preview.meta}
+                </p>
+                <p
+                  className={`${bebas} text-[46px] font-black uppercase leading-none tracking-[0.02em] text-rg-white`}
+                >
+                  {preview.title}
+                </p>
+              </div>
+            </button>
+          </div>
+        </section>
+
+        <section aria-labelledby="home-shortcuts-title">
+          <SectionHeader
+            id="home-shortcuts-title"
+            title="RACCOURCIS"
+            actionLabel="MODIFIER ›"
+            actionAria="Modifier les raccourcis"
+            onAction={onEditShortcuts ?? onEdit}
+          />
+          <div className="-mx-rg-screen mt-3 flex gap-[7.5px] overflow-x-auto px-rg-screen [scrollbar-width:none]">
+            <WaterTile
+              water={water}
+              status={waterStatus}
+              onOpen={onOpenWater}
+              onRetry={() => onRetryWidget?.('water')}
+            />
+            <SleepTile sleep={sleep} onOpen={onOpenSleep ?? onOpenSessions} />
+            <WeightTile weight={weight} onOpen={onOpenWeight} />
+            <ProgramTile program={program} onOpen={onOpenProgram} />
+            <AddShortcutTile onAdd={onAddShortcut ?? onEdit} />
+            <span className="w-px shrink-0" aria-hidden="true" />
+          </div>
+        </section>
+
+        {weekStatus === 'loading' ? (
+          <section className="rounded-rg-card bg-rg-card p-rg-card" aria-busy="true">
+            <div className={`mb-3 h-5 w-40 rounded-full ${ghostLine}`} />
+            <div className={`h-20 w-full ${ghostCase}`} />
+          </section>
+        ) : weekStatus === 'error' ? (
+          <section className="rounded-rg-card bg-rg-card p-rg-card">
+            <p className={`${bebas} text-[26px] font-black uppercase text-rg-white`}>
+              CETTE SEMAINE
+            </p>
+            <WidgetRetry
+              label="Semaine indisponible."
+              onRetry={() => onRetryWidget?.('week')}
+            />
+          </section>
+        ) : (
+          <section aria-labelledby="home-week-title">
+            <SectionHeader
+              id="home-week-title"
+              title="CETTE SEMAINE"
+              actionLabel="VOIR TOUT ›"
+              actionAria="Voir toute la semaine"
+              onAction={onOpenSessions}
+            />
+            <div className="mt-3 rounded-rg-card bg-rg-card p-rg-card">
+              <div className="flex items-start justify-between gap-rg-stack">
+                <div>
+                  <p
+                    className={`${bebas} text-[72px] font-black uppercase leading-none tracking-[0.02em] tabular-nums text-rg-white`}
+                  >
+                    {sessionsLabel}
+                  </p>
+                  <p
+                    className={`${condensed} mt-1 text-[11px] font-extrabold uppercase tracking-[0.12em] text-rg-white/55`}
+                  >
+                    SÉANCES
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p
+                    className={`${bebas} text-[28px] font-black uppercase leading-none tabular-nums text-rg-white`}
+                  >
+                    {week.streakDays > 0 ? `${week.streakDays} J` : '—'}
+                  </p>
+                  <p
+                    className={`${condensed} mt-1 text-[11px] font-extrabold uppercase tracking-[0.12em] text-rg-white/55`}
+                  >
+                    SÉRIE
+                  </p>
+                </div>
+              </div>
+              <div className="mt-4">
+                <WeekBars bars={week.bars} />
+              </div>
+              <div className="mt-4 grid grid-cols-3 gap-rg-stack border-t border-rg-white/8 pt-3">
+                {(
+                  [
+                    ['TEMPS ACTIF', week.activeTimeLabel],
+                    ['SÉRIES', week.setsLabel],
+                    ['VOLUME', week.volumeLabel],
+                  ] as const
+                ).map(([label, value]) => (
+                  <div key={label} className="min-w-0">
+                    <p
+                      className={`${bebas} text-[22px] font-black uppercase leading-none tabular-nums text-rg-white`}
+                    >
+                      {value ?? '—'}
+                    </p>
+                    <p
+                      className={`${condensed} mt-1 text-[9px] font-extrabold uppercase tracking-[0.12em] text-rg-white/55`}
+                    >
+                      {label}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        <section aria-labelledby="home-recent-title">
+          <SectionHeader
+            id="home-recent-title"
+            title="RÉCENT"
+            actionLabel="VOIR TOUT ›"
+            actionAria={`Voir l'historique, ${data.recentCount} séances`}
+            onAction={onOpenRecent}
+          />
+          {recent.length === 0 ? (
+            <p className="mt-3 text-rg-muted">Aucune séance pour l&apos;instant</p>
+          ) : (
+            <div className="-mx-rg-screen mt-3 flex gap-3 overflow-x-auto px-rg-screen [scrollbar-width:none]">
+              {recent.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={onOpenRecent}
+                  className="relative h-[200px] w-[164px] shrink-0 overflow-hidden rounded-rg-card text-left"
+                  aria-label={`${item.title}, ${item.meta}`}
+                >
+                  <img
+                    src={item.imageSrc}
+                    alt=""
+                    className="absolute inset-0 h-full w-full object-cover"
+                  />
+                  <div
+                    className="absolute inset-0 bg-gradient-to-t from-rg-black via-rg-black/30 to-transparent"
+                    aria-hidden="true"
+                  />
+                  <div className="absolute inset-x-0 bottom-0 p-3">
+                    <p
+                      className={`${bebas} text-[18px] font-black uppercase leading-none tracking-[0.02em] text-rg-white`}
+                    >
+                      {item.title}
+                    </p>
+                    <p className="mt-1 text-[12px] text-rg-white/55">{item.meta}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
       </main>
     </div>
   )

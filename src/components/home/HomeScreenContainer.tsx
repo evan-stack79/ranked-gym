@@ -5,10 +5,11 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import hero01 from '../../assets/photos/creneau/v9/hero-01.jpg'
-import hero03 from '../../assets/photos/creneau/v9/hero-03.jpg'
-import hero05 from '../../assets/photos/creneau/v9/hero-05.jpg'
-import hero07 from '../../assets/photos/creneau/v9/hero-07.jpg'
+import heroJour from '../../assets/photos/accueil/seance-jour.jpg'
+import heroSuivante from '../../assets/photos/accueil/seance-suivante.jpg'
+import recent1 from '../../assets/photos/accueil/recent-1.jpg'
+import recent2 from '../../assets/photos/accueil/recent-2.jpg'
+import recent3 from '../../assets/photos/accueil/recent-3.jpg'
 import { useAuth } from '../../context/AuthContext'
 import { getTodayWaterMl } from '../../services/nutritionStorage'
 import {
@@ -16,6 +17,14 @@ import {
   fetchHydrationToday,
   HYDRATION_CHANGED_EVENT,
 } from '../../services/hydration/hydrationService'
+import {
+  formatTstHoursLabel,
+} from '../../services/sleepEngineAdapter'
+import {
+  getRecentSleepNights,
+  getSleepGoalHours,
+  SLEEP_CHANGED_EVENT,
+} from '../../services/sleepStorage'
 import { getTrainingState } from '../../services/trainingStorage'
 import { localDayKey } from '../../shared/hydration'
 import {
@@ -29,11 +38,19 @@ import {
 } from '../../utils/userWaterGoal'
 import { HomeScreenUI } from './HomeScreenUI'
 import { WaterGoalSheet } from './WaterGoalSheet'
-import { homeScreenRepos, type HomeScreenData, type HomeWidgetStatus } from './homeScreen.mock'
+import {
+  homeScreenRepos,
+  homeSleepEmpty,
+  homeWeightEmpty,
+  type HomeScreenData,
+  type HomeSleepTile,
+  type HomeWidgetStatus,
+} from './homeScreen.mock'
 import { buildHomeScreenData } from './homeScreenModel'
 
-const RECENT_PHOTOS = [hero03, hero01, hero07]
-const NEXT_PHOTO = hero05
+const RECENT_PHOTOS = [recent1, recent2, recent3]
+const NEXT_PHOTO = heroSuivante
+const HERO_PHOTO = heroJour
 
 type ScreenStatus = 'ready' | 'loading' | 'error'
 
@@ -43,12 +60,43 @@ type LaunchRefs = {
   nextRoutineId: string | null
 }
 
+function buildSleepTile(): HomeSleepTile {
+  const nights = getRecentSleepNights(7)
+  const goal = getSleepGoalHours()
+  const goalSafe = goal > 0 ? goal : 8
+
+  if (nights.length === 0) return homeSleepEmpty
+
+  // Chronologique ancien → récent pour les 7 barres (pad à gauche).
+  const ordered = [...nights].reverse()
+  const bars = Array.from({ length: 7 }, (_, index) => {
+    const offset = 7 - ordered.length
+    const night = index >= offset ? ordered[index - offset] : null
+    const tst = night?.tstHours ?? null
+    const isLatest = index === 6 && night != null
+    return {
+      id: night?.id ?? `empty-${index}`,
+      ratio: tst != null && tst > 0 ? Math.min(1, tst / goalSafe) : 0,
+      isLatest,
+    }
+  })
+
+  const latest = nights[0]
+  const valueLabel =
+    latest?.tstHours != null ? formatTstHoursLabel(latest.tstHours).toUpperCase() : '—'
+
+  return { valueLabel, bars }
+}
+
 function fallbackData(firstName: string, avatarSrc: string | null): HomeScreenData {
   return {
     ...homeScreenRepos,
     firstName: firstName || 'Champion',
     avatarSrc,
+    avatarInitials: firstName.trim().slice(0, 2).toUpperCase() || '?',
     subtitle: getHomeGreetingSubtitle(new Date()),
+    weight: homeWeightEmpty,
+    sleep: homeSleepEmpty,
   }
 }
 
@@ -81,6 +129,7 @@ export function HomeScreenContainer({
   const [waterGoalOpen, setWaterGoalOpen] = useState(false)
   const [trainingTick, setTrainingTick] = useState(0)
   const [waterTick, setWaterTick] = useState(0)
+  const [sleepTick, setSleepTick] = useState(0)
   const [addBusy, setAddBusy] = useState(false)
 
   const launchRef = useRef<LaunchRefs>({
@@ -128,6 +177,14 @@ export function HomeScreenContainer({
     const userGoal = getUserWaterGoalMl()
     const waterGoalMl = userGoal ?? hydrationGoal
 
+    let sleepTile = homeSleepEmpty
+    try {
+      sleepTile = buildSleepTile()
+    } catch (err) {
+      safeWarn('homeScreen', err)
+      sleepTile = homeSleepEmpty
+    }
+
     try {
       const state = getTrainingState()
       const built = buildHomeScreenData({
@@ -139,6 +196,7 @@ export function HomeScreenContainer({
         waterGoalMl,
         recentPhotos: RECENT_PHOTOS,
         nextPhoto: NEXT_PHOTO,
+        heroPhoto: HERO_PHOTO,
       })
       if (cancelledRef.current) return
       launchRef.current = {
@@ -146,7 +204,11 @@ export function HomeScreenContainer({
         heroCanStart: built.heroCanStart,
         nextRoutineId: built.nextRoutineId,
       }
-      setData(built.data)
+      setData({
+        ...built.data,
+        sleep: sleepTile,
+        weight: homeWeightEmpty,
+      })
       setStatus('ready')
     } catch (err) {
       safeWarn('homeScreen', err)
@@ -182,12 +244,20 @@ export function HomeScreenContainer({
   }, [])
 
   useEffect(() => {
+    const sync = () => setSleepTick((n) => n + 1)
+    window.addEventListener(SLEEP_CHANGED_EVENT, sync)
+    return () => {
+      window.removeEventListener(SLEEP_CHANGED_EVENT, sync)
+    }
+  }, [])
+
+  useEffect(() => {
     cancelledRef.current = false
     void readAll()
     return () => {
       cancelledRef.current = true
     }
-  }, [readAll, trainingTick, waterTick])
+  }, [readAll, trainingTick, waterTick, sleepTick])
 
   const handleLaunchOrHero = useCallback(() => {
     const { heroCanStart, heroRoutineId } = launchRef.current
@@ -203,6 +273,7 @@ export function HomeScreenContainer({
     setWaterWidget('loading')
     setTrainingTick((n) => n + 1)
     setWaterTick((n) => n + 1)
+    setSleepTick((n) => n + 1)
   }, [])
 
   const handleRetryWidget = useCallback((id: 'week' | 'water' | 'nextSession') => {
@@ -257,6 +328,9 @@ export function HomeScreenContainer({
         onOpenProgram={onOpenTraining}
         onOpenRecent={onOpenHistory}
         onOpenWater={() => setWaterGoalOpen(true)}
+        onOpenSleep={onOpenTraining}
+        onEditShortcuts={onEdit}
+        onAddShortcut={onEdit}
       />
       <WaterGoalSheet
         open={waterGoalOpen}

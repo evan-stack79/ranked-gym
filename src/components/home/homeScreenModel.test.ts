@@ -102,6 +102,7 @@ function build(
     waterGoalMl: 2000,
     recentPhotos: ['p1', 'p2', 'p3'],
     nextPhoto: 'next',
+    heroPhoto: 'hero',
     ...overrides,
   })
 }
@@ -223,10 +224,12 @@ describe('buildHomeScreenData', () => {
     expect(data.water.fillRatio).toBe(1)
   })
 
-  it('pas d’objectif → fillRatio 0', () => {
+  it('pas d’objectif → fillRatio 0 et label vide', () => {
     const { data } = build(emptyState(), { waterMl: 1500, waterGoalMl: null })
     expect(data.water.fillRatio).toBe(0)
-    expect(data.water.valueLabel).toBe('1,5 L')
+    expect(data.water.valueLabel).toBe('—')
+    expect(data.water.amountLabel).toBe('—')
+    expect(data.water.goalLabel).toBeNull()
   })
 
   it('3 photos → au plus 3 vignettes, photos distinctes', () => {
