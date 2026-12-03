@@ -57,11 +57,14 @@ export function BottomNav({
 
   const labelClass = `text-[10px] leading-tight transition-opacity duration-180 motion-reduce:transition-none ${compact ? 'invisible absolute opacity-0' : 'opacity-100'}`
   const centerLabel = playMenuOpen ? 'Fermer' : hasActiveWorkout ? 'Reprendre' : 'Lancer'
+  const safeBottomPad =
+    'var(--app-safe-area-bottom, env(safe-area-inset-bottom, 0px))'
+  /** Hors du stacking context de la barre → au-dessus du voile PlayMenu (z-60). */
   const centralAction = (
     <button
       type="button"
       onClick={togglePlayMenu}
-      className="ios-press relative z-[70] flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1.5 text-[#ACB4BA] transition-colors duration-150"
+      className="ios-press flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1.5 text-[#ACB4BA] transition-colors duration-150"
       aria-label={centerLabel}
       aria-expanded={playMenuOpen}
       data-nav-center={playMenuOpen ? 'close' : hasActiveWorkout ? 'resume' : 'new'}
@@ -78,49 +81,75 @@ export function BottomNav({
   )
 
   return (
-    <nav
-      className={`fixed inset-x-0 bottom-0 border-t border-[#38383D] bg-[#171719] px-1 pt-1.5 transition-[padding] duration-180 ease-out motion-reduce:transition-none ${playMenuOpen ? 'z-[70]' : 'z-50'} ${compact ? '' : ''}`}
-      aria-label="Navigation principale"
-      data-bottom-nav-mode={compact ? 'compact' : 'expanded'}
-      data-bottom-nav-variant="dock"
-      data-bottom-nav-edge="flush"
-      data-play-menu-open={playMenuOpen ? 'true' : undefined}
-      style={{
-        /* Touche le bas de l’écran — un seul safe-area en padding interne (pas de bande noire). */
-        paddingBottom:
-          'var(--app-safe-area-bottom, env(safe-area-inset-bottom, 0px))',
-      }}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onExpand?.()
-      }}
-      onFocusCapture={onExpand}
-    >
-      <div className="flex items-end justify-between gap-0">
-        {tabs.map(({ id, label, icon: Icon }) => {
-          const isActive = activeTab === id
-          const item = (
-            <button
-              key={id}
-              type="button"
-              onClick={() => onTabChange(id)}
-              className={`ios-press flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1.5 transition-colors duration-150 ${isActive ? 'text-[#FF0702]' : 'text-[#ACB4BA]'}`}
-              aria-current={isActive ? 'page' : undefined}
-              aria-label={label}
-              data-nav-tab={id}
-            >
-              <Icon className="h-[20px] w-[20px]" strokeWidth={isActive ? 2.25 : 1.75} aria-hidden="true" />
-              <span className={labelClass}>{label}</span>
-            </button>
-          )
-          return id === 'nutrition' ? (
-            <div key="nutrition-group" className="contents">
-              {centralAction}
-              {item}
-            </div>
-          ) : item
-        })}
+    <>
+      <nav
+        className="fixed inset-x-0 bottom-0 z-50 border-t border-[#38383D] bg-[#171719] px-1 pt-1.5 transition-[padding] duration-180 ease-out motion-reduce:transition-none"
+        aria-label="Navigation principale"
+        data-bottom-nav-mode={compact ? 'compact' : 'expanded'}
+        data-bottom-nav-variant="dock"
+        data-bottom-nav-edge="flush"
+        data-play-menu-open={playMenuOpen ? 'true' : undefined}
+        style={{
+          /* Touche le bas de l’écran — un seul safe-area en padding interne (pas de bande noire). */
+          paddingBottom: safeBottomPad,
+          ...(playMenuOpen ? { pointerEvents: 'none' as const } : {}),
+        }}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) onExpand?.()
+        }}
+        onFocusCapture={onExpand}
+      >
+        <div className="flex items-end justify-between gap-0">
+          {tabs.map(({ id, label, icon: Icon }) => {
+            const isActive = activeTab === id
+            const item = (
+              <button
+                key={id}
+                type="button"
+                onClick={() => {
+                  if (playMenuOpen) return
+                  onTabChange(id)
+                }}
+                className={`ios-press flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1.5 transition-colors duration-150 ${isActive ? 'text-[#FF0702]' : 'text-[#ACB4BA]'}`}
+                aria-current={isActive ? 'page' : undefined}
+                aria-label={label}
+                data-nav-tab={id}
+                tabIndex={playMenuOpen ? -1 : undefined}
+              >
+                <Icon className="h-[20px] w-[20px]" strokeWidth={isActive ? 2.25 : 1.75} aria-hidden="true" />
+                <span className={labelClass}>{label}</span>
+              </button>
+            )
+            return id === 'nutrition' ? (
+              <div key="nutrition-group" className="contents">
+                <div
+                  className="min-h-11 min-w-0 flex-1"
+                  aria-hidden="true"
+                  data-nav-center-slot
+                />
+                {item}
+              </div>
+            ) : item
+          })}
+        </div>
+      </nav>
+      <div
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-[70] px-1 pt-1.5"
+        style={{ paddingBottom: safeBottomPad }}
+        data-bottom-nav-center-layer
+      >
+        <div className="flex items-end justify-between gap-0">
+          <div className="min-h-11 min-w-0 flex-1" aria-hidden="true" />
+          <div className="min-h-11 min-w-0 flex-1" aria-hidden="true" />
+          <div className="pointer-events-auto flex min-h-11 min-w-0 flex-1 items-end">
+            {centralAction}
+          </div>
+          <div className="min-h-11 min-w-0 flex-1" aria-hidden="true" />
+          <div className="min-h-11 min-w-0 flex-1" aria-hidden="true" />
+          <div className="min-h-11 min-w-0 flex-1" aria-hidden="true" />
+        </div>
       </div>
-    </nav>
+    </>
   )
 }
 
@@ -172,11 +201,17 @@ function FloatingPillBottomNav({
   }, [activeTab])
 
   const centerLabel = playMenuOpen ? 'Fermer' : hasActiveWorkout ? 'Reprendre' : 'Lancer'
+  const safeBottomPad =
+    'var(--app-safe-area-bottom, env(safe-area-inset-bottom, 0px))'
+  /**
+   * Bouton central hors de `.bottom-nav-pill` (isolation + backdrop-filter =
+   * stacking context) pour rester net au-dessus du voile PlayMenu (z-60).
+   */
   const centralAction = (
     <button
       type="button"
       onClick={onTogglePlayMenu}
-      className="ios-press bottom-nav-pill__center relative z-[70] flex h-11 min-h-11 min-w-11 flex-1 items-center justify-center rounded-full px-0.5"
+      className="ios-press bottom-nav-pill__center flex h-11 min-h-11 min-w-11 flex-1 items-center justify-center rounded-full px-0.5"
       aria-label={centerLabel}
       aria-expanded={playMenuOpen}
       data-nav-center={playMenuOpen ? 'close' : hasActiveWorkout ? 'resume' : 'new'}
@@ -192,64 +227,90 @@ function FloatingPillBottomNav({
   )
 
   return (
-    <nav
-      className={`bottom-nav-pill fixed inset-x-0 bottom-0 rounded-none rounded-t-[28px] px-1.5 pt-1.5 ${playMenuOpen ? 'z-[70]' : 'z-50'}`}
-      aria-label="Navigation principale"
-      data-bottom-nav-mode="pill"
-      data-bottom-nav-variant="floating-pill"
-      data-bottom-nav-edge="flush"
-      data-play-menu-open={playMenuOpen ? 'true' : undefined}
-      style={{
-        /*
-          IPA #131 (iPhone 17) : pill inset (vw minus side gutters) + bottom offset
-          safe-area créait ~20–24 px de bandes noires L/R et une bande sous la tab.
-          Flush bottom + full width ; safe-area une seule fois en padding interne.
-        */
-        paddingBottom:
-          'var(--app-safe-area-bottom, env(safe-area-inset-bottom, 0px))',
-      }}
-    >
-      <div ref={trackRef} className="bottom-nav-pill__track relative flex items-center justify-between gap-0">
-        <span
-          className="bottom-nav-pill__bubble"
-          aria-hidden="true"
-          data-nav-bubble
-          data-ready={bubbleReady ? 'true' : 'false'}
-          style={{
-            transform: `translate3d(${bubbleX}px, -50%, 0)`,
-            opacity: bubbleReady ? 1 : 0,
-          }}
-        />
-        {tabs.map(({ id, label, icon: Icon }) => {
-          const isActive = activeTab === id
-          const item = (
-            <button
-              key={id}
-              type="button"
-              ref={(el) => {
-                tabRefs.current[id] = el
-              }}
-              onClick={() => onTabChange(id)}
-              className={`ios-press bottom-nav-pill__tab relative z-[1] flex h-11 min-h-11 min-w-0 flex-1 items-center justify-center rounded-full px-0.5 transition-colors duration-150 motion-reduce:transition-none ${
-                isActive ? 'text-[#FF0702]' : 'text-[#EBEBF5]'
-              }`}
-              aria-current={isActive ? 'page' : undefined}
-              aria-label={label}
-              data-nav-tab={id}
-            >
-              <span className="flex h-9 w-9 items-center justify-center rounded-full">
-                <Icon className="h-[22px] w-[22px]" strokeWidth={isActive ? 2.35 : 1.75} aria-hidden="true" />
-              </span>
-            </button>
-          )
-          return id === 'nutrition' ? (
-            <div key="nutrition-group" className="contents">
-              {centralAction}
-              {item}
-            </div>
-          ) : item
-        })}
+    <>
+      <nav
+        className="bottom-nav-pill fixed inset-x-0 bottom-0 z-50 rounded-none rounded-t-[28px] px-1.5 pt-1.5"
+        aria-label="Navigation principale"
+        data-bottom-nav-mode="pill"
+        data-bottom-nav-variant="floating-pill"
+        data-bottom-nav-edge="flush"
+        data-play-menu-open={playMenuOpen ? 'true' : undefined}
+        style={{
+          /*
+            IPA #131 (iPhone 17) : pill inset (vw minus side gutters) + bottom offset
+            safe-area créait ~20–24 px de bandes noires L/R et une bande sous la tab.
+            Flush bottom + full width ; safe-area une seule fois en padding interne.
+          */
+          paddingBottom: safeBottomPad,
+          ...(playMenuOpen ? { pointerEvents: 'none' as const } : {}),
+        }}
+      >
+        <div ref={trackRef} className="bottom-nav-pill__track relative flex items-center justify-between gap-0">
+          <span
+            className="bottom-nav-pill__bubble"
+            aria-hidden="true"
+            data-nav-bubble
+            data-ready={bubbleReady ? 'true' : 'false'}
+            style={{
+              transform: `translate3d(${bubbleX}px, -50%, 0)`,
+              opacity: bubbleReady ? 1 : 0,
+            }}
+          />
+          {tabs.map(({ id, label, icon: Icon }) => {
+            const isActive = activeTab === id
+            const item = (
+              <button
+                key={id}
+                type="button"
+                ref={(el) => {
+                  tabRefs.current[id] = el
+                }}
+                onClick={() => {
+                  if (playMenuOpen) return
+                  onTabChange(id)
+                }}
+                className={`ios-press bottom-nav-pill__tab relative z-[1] flex h-11 min-h-11 min-w-0 flex-1 items-center justify-center rounded-full px-0.5 transition-colors duration-150 motion-reduce:transition-none ${
+                  isActive ? 'text-[#FF0702]' : 'text-[#EBEBF5]'
+                }`}
+                aria-current={isActive ? 'page' : undefined}
+                aria-label={label}
+                data-nav-tab={id}
+                tabIndex={playMenuOpen ? -1 : undefined}
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-full">
+                  <Icon className="h-[22px] w-[22px]" strokeWidth={isActive ? 2.35 : 1.75} aria-hidden="true" />
+                </span>
+              </button>
+            )
+            return id === 'nutrition' ? (
+              <div key="nutrition-group" className="contents">
+                <div
+                  className="h-11 min-h-11 min-w-11 flex-1"
+                  aria-hidden="true"
+                  data-nav-center-slot
+                />
+                {item}
+              </div>
+            ) : item
+          })}
+        </div>
+      </nav>
+      <div
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-[70] px-1.5 pt-1.5"
+        style={{ paddingBottom: safeBottomPad }}
+        data-bottom-nav-center-layer
+      >
+        <div className="relative flex items-center justify-between gap-0">
+          <div className="h-11 min-h-11 min-w-0 flex-1" aria-hidden="true" />
+          <div className="h-11 min-h-11 min-w-0 flex-1" aria-hidden="true" />
+          <div className="pointer-events-auto flex h-11 min-h-11 min-w-11 flex-1 items-center justify-center">
+            {centralAction}
+          </div>
+          <div className="h-11 min-h-11 min-w-0 flex-1" aria-hidden="true" />
+          <div className="h-11 min-h-11 min-w-0 flex-1" aria-hidden="true" />
+          <div className="h-11 min-h-11 min-w-0 flex-1" aria-hidden="true" />
+        </div>
       </div>
-    </nav>
+    </>
   )
 }
