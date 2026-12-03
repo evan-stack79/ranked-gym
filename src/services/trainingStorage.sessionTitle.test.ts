@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { computeStrengthSessionStats } from '../utils/strength'
+import { liveElapsedMin, resolvedDurationMin } from '../utils/sessionClock'
+import { computeStrengthSessionStats, estimateSessionDurationMin } from '../utils/strength'
 
 const store = new Map<string, string>()
 
@@ -37,7 +38,12 @@ vi.mock('./nutritionStorage', () => ({
   })),
 }))
 
-const { saveWorkoutNote, getTrainingState, saveTrainingState } = await import('./trainingStorage')
+const {
+  saveWorkoutNote,
+  saveRoutineDraft,
+  getTrainingState,
+  saveTrainingState,
+} = await import('./trainingStorage')
 
 const squatEx = {
   id: 'e-squat',
@@ -189,5 +195,61 @@ describe('saveWorkoutNote — titres de séance', () => {
     const notes = getTrainingState().workoutNotes
     expect(notes.some((n) => n.id === 'old' && n.title === 'Ancienne')).toBe(true)
     expect(notes.some((n) => n.title === 'Squat')).toBe(true)
+  })
+
+  it('durationMin > 720 → estimation séries (pas 25040)', () => {
+    const threeSets = {
+      ...squatEx,
+      sets: [
+        { reps: 5, weightKg: 100 },
+        { reps: 5, weightKg: 100 },
+        { reps: 5, weightKg: 100 },
+      ],
+    }
+    saveWorkoutNote({
+      title: 'SQUAT',
+      exercises: [threeSets],
+      estimatedKcal: 1,
+      durationMin: 25_040,
+      sessionKind: 'strength',
+      sportId: 'musculation',
+    })
+    const note = getTrainingState().workoutNotes[0]
+    expect(note.durationMin).toBe(estimateSessionDurationMin([threeSets]))
+    expect(note.durationMin).toBe(15)
+  })
+
+  it('saveRoutineDraft reset le chrono live > 12 h', () => {
+    const seventeenDaysAgo = Date.now() - 17 * 24 * 60 * 60 * 1000
+    saveTrainingState({
+      ...getTrainingState(),
+      routines: [
+        {
+          id: 'upper',
+          label: 'Upper',
+          subtitle: '',
+          accent: '#FF0702',
+          exercises: [squatEx],
+          updatedAt: 1,
+        },
+      ],
+      activeWorkoutDraft: {
+        routineId: 'upper',
+        sportId: 'musculation',
+        startedAt: seventeenDaysAgo,
+        updatedAt: seventeenDaysAgo,
+        elapsedActiveMs: 0,
+        runningSince: seventeenDaysAgo,
+        paused: false,
+      },
+    })
+    expect(resolvedDurationMin(getTrainingState().activeWorkoutDraft!)).toBe(0)
+    expect(liveElapsedMin(getTrainingState().activeWorkoutDraft!)).toBeGreaterThan(720)
+
+    saveRoutineDraft('upper', [squatEx], 'musculation')
+    const draft = getTrainingState().activeWorkoutDraft!
+    expect(draft.elapsedActiveMs).toBe(0)
+    expect(draft.runningSince).toBeGreaterThan(Date.now() - 5_000)
+    expect(liveElapsedMin(draft)).toBeLessThanOrEqual(1)
   })
 })

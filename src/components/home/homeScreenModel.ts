@@ -12,6 +12,7 @@ import {
 } from '../../utils/accueilWidgetTiles'
 import { todayKey } from '../../utils/calories'
 import { getHomeGreetingSubtitle } from '../../utils/homeGreeting'
+import { MAX_RESOLVED_DURATION_MIN } from '../../utils/sessionClock'
 import { getTodayWorkout } from '../../utils/todayWorkout'
 import { dedupeWorkoutNotes } from '../../utils/workoutHistory'
 import { formatWaterMl } from '../../utils/waterGoal'
@@ -61,7 +62,11 @@ function countSetsInNote(note: WorkoutNote): number {
 function dayVolume(notes: WorkoutNote[]): number {
   let minutes = 0
   for (const note of notes) {
-    if (note.durationMin != null && note.durationMin > 0) {
+    if (
+      note.durationMin != null &&
+      note.durationMin > 0 &&
+      note.durationMin <= MAX_RESOLVED_DURATION_MIN
+    ) {
       minutes += note.durationMin
     }
   }
@@ -157,7 +162,11 @@ function buildWeek(state: TrainingState, now: Date): HomeWeek {
   for (const bar of barsSource) {
     const dayNotes = notesForDay(notes, bar.dateKey)
     for (const note of dayNotes) {
-      if (note.durationMin != null && note.durationMin > 0) {
+      if (
+        note.durationMin != null &&
+        note.durationMin > 0 &&
+        note.durationMin <= MAX_RESOLVED_DURATION_MIN
+      ) {
         totalMinutes += note.durationMin
       }
       totalSets += countSetsInNote(note)
