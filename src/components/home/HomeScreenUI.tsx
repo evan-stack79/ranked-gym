@@ -135,7 +135,7 @@ function SectionHeader({
 function WeekStrip({ bars }: { bars: HomeScreenData['week']['bars'] }) {
   return (
     <div
-      className="flex items-start justify-between px-0.5"
+      className="mt-2.5 flex w-fit items-start gap-[5px]"
       role="list"
       aria-label="Semaine"
     >
@@ -147,14 +147,14 @@ function WeekStrip({ bars }: { bars: HomeScreenData['week']['bars'] }) {
           <div
             key={bar.id}
             role="listitem"
-            className="flex w-8 flex-col items-center gap-1.5"
+            className="flex w-[22px] flex-col items-center gap-1"
             aria-label={`${bar.dayName}${bar.status === 'today' ? ", aujourd'hui" : ''}${done ? ', séance faite' : ''}`}
           >
             <span
               className={
                 bar.status === 'today'
-                  ? `${condensed} flex size-7 items-center justify-center rounded-full bg-rg-white text-[13px] font-extrabold uppercase leading-none text-rg-black`
-                  : `${condensed} flex size-7 items-center justify-center text-[13px] font-extrabold uppercase leading-none text-rg-white/55`
+                  ? `${condensed} flex size-6 items-center justify-center rounded-full bg-rg-white text-[12px] font-extrabold uppercase leading-none text-rg-black`
+                  : `${condensed} flex size-6 items-center justify-center text-[12px] font-extrabold uppercase leading-none text-rg-white/55`
               }
               aria-hidden="true"
             >
@@ -481,9 +481,11 @@ function ProgramTile({
   program: HomeScreenData['program']
   onOpen?: () => void
 }) {
+  // Demi-cercle en haut : le chiffre vit dans l’arc, ROUTINES en dessous.
   const r = 22
+  const stroke = 3.5
   const cx = 33
-  const cy = 26
+  const cy = 28
   const circ = Math.PI * r
   const progress = Math.min(1, Math.max(0, program.progress))
   const dash = `${circ * progress} ${circ}`
@@ -497,40 +499,46 @@ function ProgramTile({
       data-tile="programme"
     >
       <div className={tileSheen} aria-hidden="true" />
-      <div className="relative z-10 flex h-full flex-col p-2">
-        <span className={tileIconWrap} aria-hidden="true">
-          <CalendarDays className="size-3 text-rg-white" strokeWidth={2} />
-        </span>
-        <span className={`mt-1 ${tileLabel}`}>PROGRAMME</span>
-        <span className={`mt-0.5 ${tileValue}`}>{program.fractionLabel}</span>
+      <span
+        className={`${tileIconWrap} absolute left-1.5 top-1.5 z-20`}
+        aria-hidden="true"
+      >
+        <CalendarDays className="size-3 text-rg-white" strokeWidth={2} />
+      </span>
+      <div className="relative z-10 flex h-full flex-col items-center px-1 pb-2 pt-3">
+        <div className="relative flex h-[52px] w-full items-end justify-center">
+          <svg
+            viewBox="0 0 66 36"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[52px] w-full"
+            aria-hidden="true"
+          >
+            <path
+              d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`}
+              fill="none"
+              stroke="rgba(255,255,255,0.10)"
+              strokeWidth={stroke}
+              strokeLinecap="round"
+            />
+            {progress > 0 ? (
+              <path
+                d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`}
+                fill="none"
+                stroke="var(--color-rg-red, #ff0702)"
+                strokeWidth={stroke}
+                strokeLinecap="round"
+                strokeDasharray={dash}
+              />
+            ) : null}
+          </svg>
+          <span className={`relative z-10 pb-0.5 ${tileValue}`}>
+            {program.fractionLabel}
+          </span>
+        </div>
         <span
-          className={`${condensed} text-[8px] font-extrabold uppercase tracking-[0.12em] text-rg-white/55`}
+          className={`${condensed} mt-auto text-[8px] font-extrabold uppercase tracking-[0.12em] text-rg-white/55`}
         >
           {program.fractionSublabel}
         </span>
-        <svg
-          viewBox="0 0 66 30"
-          className="mt-auto mb-0.5 h-[26px] w-full overflow-visible"
-          aria-hidden="true"
-        >
-          <path
-            d={`M ${cx - r} ${cy - 4} A ${r} ${r} 0 0 1 ${cx + r} ${cy - 4}`}
-            fill="none"
-            stroke="rgba(255,255,255,0.10)"
-            strokeWidth="3.5"
-            strokeLinecap="round"
-          />
-          {progress > 0 ? (
-            <path
-              d={`M ${cx - r} ${cy - 4} A ${r} ${r} 0 0 1 ${cx + r} ${cy - 4}`}
-              fill="none"
-              stroke="var(--color-rg-red, #ff0702)"
-              strokeWidth="3.5"
-              strokeLinecap="round"
-              strokeDasharray={dash}
-            />
-          ) : null}
-        </svg>
       </div>
     </button>
   )
@@ -606,6 +614,47 @@ export function HomeScreenUI({
       : 'calc(2rem + env(safe-area-inset-bottom, 0px))',
   }
 
+  const headerActions = (
+    <div className="flex shrink-0 items-center gap-2 pt-1">
+      {onEdit || onSettings || onNotes ? (
+        <div className="flex items-center rounded-full border border-rg-white/10 bg-rg-card/70">
+          {onEdit || onSettings ? (
+            <button
+              type="button"
+              onClick={onEdit ?? onSettings}
+              className="flex size-9 items-center justify-center text-rg-white"
+              aria-label="Modifier l'accueil"
+            >
+              <SquarePen className="size-[18px]" aria-hidden="true" />
+            </button>
+          ) : null}
+          {onNotes ? (
+            <button
+              type="button"
+              onClick={onNotes}
+              className="flex size-9 items-center justify-center text-rg-white"
+              aria-label="Notifications"
+            >
+              <Bell className="size-[18px]" aria-hidden="true" />
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+      <div className="flex size-9 items-center justify-center overflow-hidden rounded-full bg-rg-card">
+        {avatarSrc ? (
+          <img src={avatarSrc} alt="" className="h-full w-full object-cover" />
+        ) : (
+          <span
+            className={`${condensed} text-[12px] font-extrabold uppercase tracking-[0.06em] text-rg-white`}
+            aria-hidden="true"
+          >
+            {initials}
+          </span>
+        )}
+      </div>
+    </div>
+  )
+
   const header = (
     <header className="flex items-start justify-between gap-rg-stack px-rg-screen pt-rg-screen">
       <div className="min-w-0 flex-1">
@@ -616,40 +665,7 @@ export function HomeScreenUI({
           {firstName}
         </h1>
       </div>
-      <div className="flex shrink-0 items-center gap-2 pt-1">
-        {onEdit || onSettings ? (
-          <button
-            type="button"
-            onClick={onEdit ?? onSettings}
-            className="flex size-9 items-center justify-center rounded-full bg-rg-card text-rg-white"
-            aria-label="Modifier l'accueil"
-          >
-            <SquarePen className="size-[18px]" aria-hidden="true" />
-          </button>
-        ) : null}
-        {onNotes ? (
-          <button
-            type="button"
-            onClick={onNotes}
-            className="flex size-9 items-center justify-center rounded-full bg-rg-card text-rg-white"
-            aria-label="Notifications"
-          >
-            <Bell className="size-[18px]" aria-hidden="true" />
-          </button>
-        ) : null}
-        <div className="flex size-9 items-center justify-center overflow-hidden rounded-full bg-rg-card">
-          {avatarSrc ? (
-            <img src={avatarSrc} alt="" className="h-full w-full object-cover" />
-          ) : (
-            <span
-              className={`${condensed} text-[12px] font-extrabold uppercase tracking-[0.06em] text-rg-white`}
-              aria-hidden="true"
-            >
-              {initials}
-            </span>
-          )}
-        </div>
-      </div>
+      {headerActions}
     </header>
   )
 
@@ -684,7 +700,7 @@ export function HomeScreenUI({
             </div>
             <div className={`h-[322px] w-[322px] shrink-0 ${ghostCase}`} />
           </div>
-          <div className="flex gap-[7.5px]">
+          <div className="flex justify-between">
             {Array.from({ length: 5 }, (_, i) => (
               <div key={`tile-load-${i}`} className={`h-[92px] w-[66px] ${ghostCase}`} />
             ))}
@@ -741,11 +757,6 @@ export function HomeScreenUI({
     )
   }
 
-  const sessionsLabel =
-    week.plannedCount != null && week.plannedCount > 0
-      ? `${week.count} / ${week.plannedCount}`
-      : String(week.count)
-
   return (
     <div
       className={`${embedded ? 'min-h-full' : 'min-h-[100dvh]'} bg-rg-black text-rg-white`}
@@ -755,11 +766,20 @@ export function HomeScreenUI({
         style={{ height: 'env(safe-area-inset-top, 0px)' }}
         aria-hidden="true"
       />
-      {header}
+      <header className="flex items-start justify-between gap-rg-stack px-rg-screen pt-rg-screen">
+        <div className="min-w-0 flex-1">
+          <p className="text-[15px] leading-none text-rg-white/55">Salut,</p>
+          <h1
+            className={`${bebas} mt-1 truncate text-[52px] font-black uppercase leading-none tracking-[0.02em] text-rg-white`}
+          >
+            {firstName}
+          </h1>
+          <WeekStrip bars={week.bars} />
+        </div>
+        {headerActions}
+      </header>
 
       <main className="flex flex-col gap-5 px-rg-screen pt-3" style={mainPad}>
-        <WeekStrip bars={week.bars} />
-
         <section>
           <h2 className="sr-only">Séance du jour</h2>
           <div
@@ -883,7 +903,8 @@ export function HomeScreenUI({
             actionAria="Modifier les raccourcis"
             onAction={onEditShortcuts ?? onEdit}
           />
-          <div className="-mx-rg-screen mt-3 flex gap-[7.5px] overflow-x-auto px-rg-screen [scrollbar-width:none]">
+          {/* 390 − 2×16 = 358 ; 5×66 + 4×7.5 = 360 → justify-between pour tenir sans scroll. */}
+          <div className="mt-3 flex justify-between">
             <WaterTile
               water={water}
               status={waterStatus}
@@ -894,7 +915,6 @@ export function HomeScreenUI({
             <WeightTile weight={weight} onOpen={onOpenWeight} />
             <ProgramTile program={program} onOpen={onOpenProgram} />
             <AddShortcutTile onAdd={onAddShortcut ?? onEdit} />
-            <span className="w-px shrink-0" aria-hidden="true" />
           </div>
         </section>
 
@@ -925,10 +945,20 @@ export function HomeScreenUI({
             <div className="mt-3 rounded-rg-card bg-rg-card p-rg-card">
               <div className="flex items-start justify-between gap-rg-stack">
                 <div>
-                  <p
-                    className={`${bebas} text-[72px] font-black uppercase leading-none tracking-[0.02em] tabular-nums text-rg-white`}
-                  >
-                    {sessionsLabel}
+                  <p className="flex items-baseline tabular-nums">
+                    <span
+                      className={`${bebas} text-[72px] font-black uppercase leading-none tracking-[0.02em] text-rg-white`}
+                    >
+                      {week.count}
+                    </span>
+                    {week.plannedCount != null && week.plannedCount > 0 ? (
+                      <span
+                        className={`${bebas} text-[28px] font-black uppercase leading-none tracking-[0.02em] text-rg-white/55`}
+                      >
+                        {' '}
+                        / {week.plannedCount}
+                      </span>
+                    ) : null}
                   </p>
                   <p
                     className={`${condensed} mt-1 text-[11px] font-extrabold uppercase tracking-[0.12em] text-rg-white/55`}
@@ -955,9 +985,9 @@ export function HomeScreenUI({
               <div className="mt-4 grid grid-cols-3 gap-rg-stack border-t border-rg-white/8 pt-3">
                 {(
                   [
-                    ['TEMPS ACTIF', week.activeTimeLabel],
-                    ['SÉRIES', week.setsLabel],
-                    ['VOLUME', week.volumeLabel],
+                    ['temps actif', week.activeTimeLabel],
+                    ['séries', week.setsLabel],
+                    ['volume', week.volumeLabel],
                   ] as const
                 ).map(([label, value]) => (
                   <div key={label} className="min-w-0">
@@ -966,9 +996,7 @@ export function HomeScreenUI({
                     >
                       {value ?? '—'}
                     </p>
-                    <p
-                      className={`${condensed} mt-1 text-[9px] font-extrabold uppercase tracking-[0.12em] text-rg-white/55`}
-                    >
+                    <p className="mt-1 text-[11px] leading-none text-rg-white/55">
                       {label}
                     </p>
                   </div>
@@ -1004,7 +1032,7 @@ export function HomeScreenUI({
                     className="absolute inset-0 h-full w-full object-cover"
                   />
                   <div
-                    className="absolute inset-0 bg-gradient-to-t from-rg-black via-rg-black/30 to-transparent"
+                    className="absolute inset-0 bg-gradient-to-t from-rg-black via-rg-black/55 to-transparent"
                     aria-hidden="true"
                   />
                   <div className="absolute inset-x-0 bottom-0 p-3">
@@ -1013,7 +1041,9 @@ export function HomeScreenUI({
                     >
                       {item.title}
                     </p>
-                    <p className="mt-1 text-[12px] text-rg-white/55">{item.meta}</p>
+                    <p className="mt-1.5 text-[12px] leading-snug text-rg-white/70">
+                      {item.meta}
+                    </p>
                   </div>
                 </button>
               ))}
