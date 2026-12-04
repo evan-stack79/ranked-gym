@@ -69,6 +69,7 @@ import {
   resolveSessionKind,
 } from '../../utils/trainHub'
 import { TrainActivitySheet, type QuickActivityId } from './TrainActivitySheet'
+import { TrainExploreUI } from './TrainExploreUI'
 import { TrainScreenUI } from './TrainScreenUI'
 import { buildTrainScreenModel } from './trainScreenModel'
 import {
@@ -711,21 +712,27 @@ export function TrainingView({
 
       {panel === 'creneau' ? <CreneauFlow onBack={goHub} /> : null}
 
-      {panel === 'hub' ? (
-        <TrainScreenUI
-          embedded
-          days={trainScreenModel.days}
-          hero={trainScreenModel.hero}
-          stats={trainScreenModel.stats}
-          gauges={trainScreenModel.gauges}
-          sessions={trainScreenModel.sessions}
-          affluence={affluence}
-          onSelectDay={setSelectedDateKey}
-          onLaunch={handleTodayPrimary}
-          onSettings={() => setPanel('agenda')}
-          onPlayNav={handleTodayPrimary}
-        />
-      ) : null}
+      {panel === 'hub'
+        ? (() => {
+            const TRAIN_EXPLORE = true
+            if (TRAIN_EXPLORE) return <TrainExploreUI />
+            return (
+              <TrainScreenUI
+                embedded
+                days={trainScreenModel.days}
+                hero={trainScreenModel.hero}
+                stats={trainScreenModel.stats}
+                gauges={trainScreenModel.gauges}
+                sessions={trainScreenModel.sessions}
+                affluence={affluence}
+                onSelectDay={setSelectedDateKey}
+                onLaunch={handleTodayPrimary}
+                onSettings={() => setPanel('agenda')}
+                onPlayNav={handleTodayPrimary}
+              />
+            )
+          })()
+        : null}
 
       {panel === 'notebook' ? (
         showStrengthTools ? (

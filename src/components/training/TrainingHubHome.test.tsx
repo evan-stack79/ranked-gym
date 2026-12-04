@@ -198,7 +198,7 @@ describe('trainV2 helpers — états vides', () => {
   })
 })
 
-describe('TrainScreenUI hub — données live', () => {
+describe('TrainExploreUI hub', () => {
   beforeEach(() => {
     localStorage.clear()
     vi.useFakeTimers({ toFake: ['Date'] })
@@ -210,44 +210,28 @@ describe('TrainScreenUI hub — données live', () => {
     localStorage.clear()
   })
 
-  it('affiche héros UPPER, jours, stats et LANCER', async () => {
+  it('affiche TRAIN Explore : pills, activités, séances, programme', async () => {
     seedHub('planned')
     const { host, cleanup } = await renderHub()
-    expect(host.querySelector('#train-screen-title')?.textContent).toMatch(/TRAIN/i)
-    expect(host.textContent).toMatch(/UPPER/i)
-    expect(host.querySelector('[aria-label="Jours de la semaine"]')).toBeTruthy()
-    expect(host.querySelector('[aria-label="Statistiques"]')).toBeTruthy()
-    expect(host.textContent).toMatch(/SÉANCES|02|2/)
-    expect(host.querySelector('[aria-label="Réglages"]')).toBeTruthy()
-    const lancer = Array.from(host.querySelectorAll('button')).find((b) =>
-      /LANCER|REPRENDRE/i.test(b.textContent ?? ''),
-    )
-    expect(lancer).toBeTruthy()
-    expect(host.querySelector('[data-training-reco]')).toBeNull()
+    expect(host.textContent).toMatch(/TRAIN/)
+    expect(host.textContent).toMatch(/EXPLORER/)
+    expect(host.textContent).toMatch(/TYPES D'ACTIVITÉ/)
+    expect(host.textContent).toMatch(/MUSCU/)
+    expect(host.textContent).toMatch(/SÉANCES/)
+    expect(host.textContent).toMatch(/PUSH EXPRESS/)
+    expect(host.textContent).toMatch(/PROGRAMMES/)
+    expect(host.textContent).toMatch(/4 SEMAINES/)
+    expect(host.querySelector('[aria-label="Planifier"]')).toBeTruthy()
+    expect(host.querySelector('[aria-label="Jours de la semaine"]')).toBeNull()
+    expect(host.querySelector('[aria-label="Réglages"]')).toBeNull()
     await cleanup()
   })
 
-  it('état vide : REPOS et stats à 0', async () => {
+  it('reste sur Explore même sans séance planifiée', async () => {
     seedHub('empty')
     const { host, cleanup } = await renderHub()
-    expect(host.textContent).toMatch(/REPOS/)
-    expect(host.textContent).toMatch(/00/)
-    expect(host.querySelector('#train-screen-title')).toBeTruthy()
-    await cleanup()
-  })
-
-  it('LANCER ouvre le carnet de la séance du jour', async () => {
-    seedHub('planned')
-    const { host, cleanup } = await renderHub()
-    const cta = Array.from(host.querySelectorAll('button')).find((b) =>
-      /LANCER|REPRENDRE/i.test(b.textContent ?? ''),
-    ) as HTMLButtonElement | undefined
-    expect(cta).toBeTruthy()
-    await act(async () => {
-      cta?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
-    })
-    expect(host.querySelector('#train-screen-title')).toBeNull()
-    expect(host.querySelector('#workout-notebook') || host.textContent).toBeTruthy()
+    expect(host.textContent).toMatch(/EXPLORER/)
+    expect(host.textContent).not.toMatch(/REPOS/)
     await cleanup()
   })
 })
