@@ -24,7 +24,7 @@ export function ProgrammesTab({ onOpenProgramme }: ProgrammesTabProps) {
           key={programme.id}
           type="button"
           onClick={() => onOpenProgramme(programme.id)}
-          className="relative h-[280px] w-[358px] max-w-full overflow-hidden rounded-3xl bg-rg-card text-left"
+          className="relative isolate h-[280px] w-full overflow-hidden rounded-3xl bg-rg-card text-left"
           aria-label={programme.titleLines.join(' ')}
         >
           <img
@@ -39,16 +39,10 @@ export function ProgrammesTab({ onOpenProgramme }: ProgrammesTabProps) {
             <div className="absolute inset-0 bg-rg-red mix-blend-multiply" aria-hidden="true" />
           ) : null}
           {programme.tint === 'card' ? (
-            <div
-              className="absolute inset-0 bg-rg-card/60"
-              aria-hidden="true"
-            />
+            <div className="absolute inset-0 bg-rg-card/60" aria-hidden="true" />
           ) : null}
           {programme.tint === 'black' ? (
-            <div
-              className="absolute inset-0 bg-rg-black/60"
-              aria-hidden="true"
-            />
+            <div className="absolute inset-0 bg-rg-black/60" aria-hidden="true" />
           ) : null}
           <div
             className="pointer-events-none absolute inset-0"
@@ -75,7 +69,7 @@ export function ProgrammesTab({ onOpenProgramme }: ProgrammesTabProps) {
           {programme.inProgress ? (
             <>
               <span
-                className={`${condensed} absolute bottom-3.5 right-4 flex h-7 items-center rounded-full bg-rg-red px-3 text-[12px] font-extrabold uppercase tracking-[0.12em] text-rg-white`}
+                className={`${condensed} absolute bottom-3.5 right-4 z-10 flex h-7 items-center rounded-full bg-rg-red px-3 text-[12px] font-extrabold uppercase tracking-[0.12em] text-rg-white`}
               >
                 {programme.inProgress.label}
               </span>
