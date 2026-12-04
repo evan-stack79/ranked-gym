@@ -48,6 +48,7 @@ function renderActiveView(
   onAfterSession: () => void,
   openActivitySheet: boolean,
   openHistory: boolean,
+  handleTabChange: (tab: TabId) => void,
 ) {
   switch (tab) {
     case 'home':
@@ -57,6 +58,8 @@ function renderActiveView(
           onOpenTraining={onOpenTraining}
           onOpenNutrition={onOpenNutrition}
           onOpenHistory={onOpenHistory}
+          onOpenProfile={() => handleTabChange('profile')}
+          onOpenSleepTab={() => handleTabChange('sleep')}
         />
       )
     case 'training':
@@ -380,6 +383,7 @@ export function AppShell() {
           () => setActiveTab('home'),
           openActivitySheet,
           openHistory,
+          handleTabChange,
         )}
       </AppLayout>
       <AuthBottomSheet />

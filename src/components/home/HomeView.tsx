@@ -21,6 +21,8 @@ interface HomeViewProps {
   onOpenTraining: () => void
   onOpenNutrition: () => void
   onOpenHistory?: () => void
+  onOpenProfile?: () => void
+  onOpenSleepTab?: () => void
 }
 
 /**
@@ -32,6 +34,8 @@ export function HomeView({
   onOpenTraining,
   onOpenNutrition,
   onOpenHistory = onOpenTraining,
+  onOpenProfile,
+  onOpenSleepTab,
 }: HomeViewProps) {
   if (isAccueilGalleryEnabled()) {
     return (
@@ -39,6 +43,8 @@ export function HomeView({
         onStartTraining={onStartTraining}
         onOpenTraining={onOpenTraining}
         onOpenHistory={onOpenHistory}
+        onOpenProfile={onOpenProfile}
+        onOpenSleepTab={onOpenSleepTab}
       />
     )
   }
