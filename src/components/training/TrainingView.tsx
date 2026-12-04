@@ -715,7 +715,14 @@ export function TrainingView({
       {panel === 'hub'
         ? (() => {
             const TRAIN_EXPLORE = true
-            if (TRAIN_EXPLORE) return <TrainExploreUI />
+            if (TRAIN_EXPLORE) {
+              return (
+                <TrainExploreUI
+                  onLaunch={handleTodayPrimary}
+                  notes={state.workoutNotes}
+                />
+              )
+            }
             return (
               <TrainScreenUI
                 embedded

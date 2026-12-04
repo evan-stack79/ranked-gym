@@ -210,20 +210,52 @@ describe('TrainExploreUI hub', () => {
     localStorage.clear()
   })
 
-  it('affiche TRAIN Explore : pills, activités, séances, programme', async () => {
+  it('EXPLORER montre CARDIO BOXE, PAR SPORT, MUSCU ; chaque pill change le contenu', async () => {
     seedHub('planned')
     const { host, cleanup } = await renderHub()
     expect(host.textContent).toMatch(/TRAIN/)
-    expect(host.textContent).toMatch(/EXPLORER/)
-    expect(host.textContent).toMatch(/TYPES D'ACTIVITÉ/)
-    expect(host.textContent).toMatch(/MUSCU/)
-    expect(host.textContent).toMatch(/SÉANCES/)
-    expect(host.textContent).toMatch(/PUSH EXPRESS/)
-    expect(host.textContent).toMatch(/PROGRAMMES/)
-    expect(host.textContent).toMatch(/4 SEMAINES/)
     expect(host.querySelector('[aria-label="Planifier"]')).toBeTruthy()
     expect(host.querySelector('[aria-label="Jours de la semaine"]')).toBeNull()
     expect(host.querySelector('[aria-label="Réglages"]')).toBeNull()
+
+    expect(host.textContent).toMatch(/PRÊT POUR/)
+    expect(host.textContent).toMatch(/POUR TON RANG/)
+    expect(host.textContent).not.toMatch(/PAR SPORT/)
+
+    const explorer = Array.from(host.querySelectorAll('button')).find((b) =>
+      /EXPLORER/.test(b.textContent ?? ''),
+    )
+    expect(explorer).toBeTruthy()
+    await act(async () => {
+      explorer!.click()
+    })
+    expect(host.textContent).toMatch(/CARDIO/)
+    expect(host.textContent).toMatch(/BOXE/)
+    expect(host.textContent).toMatch(/PAR SPORT/)
+    expect(host.textContent).toMatch(/MUSCU/)
+    expect(host.textContent).not.toMatch(/PRÊT POUR/)
+
+    const programmes = Array.from(host.querySelectorAll('button')).find((b) =>
+      /^PROGRAMMES$/.test((b.textContent ?? '').trim()),
+    )
+    expect(programmes).toBeTruthy()
+    await act(async () => {
+      programmes!.click()
+    })
+    expect(host.textContent).toMatch(/4 SEMAINES/)
+    expect(host.textContent).toMatch(/EN COURS/)
+    expect(host.textContent).not.toMatch(/PAR SPORT/)
+
+    const mes = Array.from(host.querySelectorAll('button')).find((b) =>
+      /MES SÉANCES/.test(b.textContent ?? ''),
+    )
+    expect(mes).toBeTruthy()
+    await act(async () => {
+      mes!.click()
+    })
+    expect(host.textContent).toMatch(/CETTE SEMAINE|KG|KM|KCAL|0:/)
+    expect(host.textContent).not.toMatch(/EN COURS · 2\/3/)
+
     await cleanup()
   })
 
@@ -231,6 +263,7 @@ describe('TrainExploreUI hub', () => {
     seedHub('empty')
     const { host, cleanup } = await renderHub()
     expect(host.textContent).toMatch(/EXPLORER/)
+    expect(host.textContent).toMatch(/POUR TOI|PRÊT POUR/)
     expect(host.textContent).not.toMatch(/REPOS/)
     await cleanup()
   })
