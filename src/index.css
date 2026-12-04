@@ -3058,7 +3058,7 @@ select,
 }
 
 :root[data-cold-launch-landing='1'] [data-bottom-nav-host] {
-  animation: home-cold-nav-in 220ms var(--ease-out) 120ms both;
+  animation: home-cold-nav-in 220ms var(--ease-out) 120ms backwards;
 }
 
 @keyframes home-cold-nav-in {

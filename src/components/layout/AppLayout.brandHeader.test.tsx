@@ -180,6 +180,14 @@ describe('AppLayout — barre marque sticky Nutrition', () => {
     expect(host.querySelector('nav[aria-label="Navigation principale"]')).not.toBeNull()
   })
 
+  it('retire data-cold-launch-landing coincé pour rendre la nav pilule', async () => {
+    document.documentElement.dataset.coldLaunchLanding = '1'
+    document.documentElement.dataset.coldLaunchPlayed = '1'
+    ;({ root, host } = renderLayout('home'))
+    expect(host.querySelector('nav[aria-label="Navigation principale"]')).not.toBeNull()
+    expect(document.documentElement.dataset.coldLaunchLanding).toBeUndefined()
+  })
+
   it('contentFullBleed : pas de barre marque, Tab Bar conservée, pad full-bleed', async () => {
     const host = document.createElement('div')
     document.body.append(host)
