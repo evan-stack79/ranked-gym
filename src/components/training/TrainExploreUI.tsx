@@ -19,10 +19,20 @@ const hideScrollbar =
 export type TrainExploreUIProps = {
   onPlan?: () => void
   onLaunch?: () => void
+  onOpenNote?: (id: string) => void
   notes?: WorkoutNote[]
+  title?: string
+  meta?: string
 }
 
-export function TrainExploreUI({ onPlan, onLaunch, notes }: TrainExploreUIProps) {
+export function TrainExploreUI({
+  onPlan,
+  onLaunch,
+  onOpenNote,
+  notes,
+  title,
+  meta,
+}: TrainExploreUIProps) {
   const [pill, setPill] = useState<TrainExplorePill>('POUR TOI')
   const [detail, setDetail] = useState<string | null>(null)
   const pillsRef = useRef<HTMLDivElement>(null)
@@ -103,12 +113,16 @@ export function TrainExploreUI({ onPlan, onLaunch, notes }: TrainExploreUIProps)
           })}
         </div>
 
-        {pill === 'POUR TOI' ? <PourToiTab onLaunch={onLaunch} /> : null}
+        {pill === 'POUR TOI' ? (
+          <PourToiTab onLaunch={onLaunch} onPlan={onPlan} title={title} meta={meta} />
+        ) : null}
         {pill === 'EXPLORER' ? <ExplorerTab /> : null}
         {pill === 'PROGRAMMES' ? (
           <ProgrammesTab onOpenProgramme={(id) => setDetail(id)} />
         ) : null}
-        {pill === 'MES SÉANCES' ? <MesSeancesTab notes={notes} /> : null}
+        {pill === 'MES SÉANCES' ? (
+          <MesSeancesTab notes={notes} onOpenNote={onOpenNote} />
+        ) : null}
       </div>
     </div>
   )

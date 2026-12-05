@@ -176,7 +176,6 @@ export const exploreProgrammes: ExploreProgramme[] = [
     tint: 'red',
     photo: programmeForce,
     objectPosition: '60% 40%',
-    inProgress: { label: 'EN COURS · 2/3', progress: 2 / 3 },
     description:
       'Force maximale et hypertrophie sur 4 semaines. Charges progressives, technique propre.',
     weeks: [

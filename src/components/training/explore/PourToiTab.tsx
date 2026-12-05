@@ -15,9 +15,22 @@ const rankGrad =
 
 export type PourToiTabProps = {
   onLaunch?: () => void
+  onPlan?: () => void
+  title?: string
+  meta?: string
 }
 
-export function PourToiTab({ onLaunch }: PourToiTabProps) {
+export function PourToiTab({ onLaunch, onPlan, title, meta }: PourToiTabProps) {
+  const titleLines =
+    title && title.trim()
+      ? title
+          .trim()
+          .split(/\n+/)
+          .map((line) => line.trim())
+          .filter(Boolean)
+      : [...pourToiHero.titleLines]
+  const metaText = meta && meta.trim() ? meta.trim() : pourToiHero.meta
+
   return (
     <div>
       <article
@@ -64,10 +77,13 @@ export function PourToiTab({ onLaunch }: PourToiTabProps) {
           <h2
             className={`${condensed} text-[50px] font-black uppercase leading-[0.92] tracking-[0.02em] text-rg-white`}
           >
-            <span className="block">{pourToiHero.titleLines[0]}</span>
-            <span className="block">{pourToiHero.titleLines[1]}</span>
+            {titleLines.map((line) => (
+              <span key={line} className="block">
+                {line}
+              </span>
+            ))}
           </h2>
-          <p className="mt-2.5 text-[15px] text-rg-white/70">{pourToiHero.meta}</p>
+          <p className="mt-2.5 text-[15px] text-rg-white/70">{metaText}</p>
         </div>
 
         <div className="absolute bottom-4 left-4 right-4 flex flex-col gap-2.5">
@@ -82,8 +98,7 @@ export function PourToiTab({ onLaunch }: PourToiTabProps) {
           </button>
           <button
             type="button"
-            // TODO(Planifier)
-            inert
+            onClick={onPlan}
             className={`${condensed} flex h-[54px] items-center justify-center gap-2 rounded-[14px] border border-white/10 bg-rg-black text-[16px] font-black uppercase tracking-[0.08em] text-rg-white`}
           >
             <Calendar className="size-[18px]" strokeWidth={2} aria-hidden="true" />

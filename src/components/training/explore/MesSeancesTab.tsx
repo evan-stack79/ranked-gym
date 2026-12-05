@@ -26,9 +26,10 @@ const SPORT_ICON: Record<ExploreHistorySport, LucideIcon> = {
 
 export type MesSeancesTabProps = {
   notes?: WorkoutNote[]
+  onOpenNote?: (id: string) => void
 }
 
-export function MesSeancesTab({ notes }: MesSeancesTabProps) {
+export function MesSeancesTab({ notes, onOpenNote }: MesSeancesTabProps) {
   const groups = buildMesSeancesGroups(notes)
 
   return (
@@ -48,11 +49,8 @@ export function MesSeancesTab({ notes }: MesSeancesTabProps) {
           <ul className="mt-3 flex flex-col gap-3 px-4">
             {group.cards.map((card) => {
               const Icon = SPORT_ICON[card.sport]
-              return (
-                <li
-                  key={card.id}
-                  className="flex h-[100px] items-center overflow-hidden rounded-[22px] bg-rg-card"
-                >
+              const body = (
+                <>
                   <div className="flex h-full w-[70px] shrink-0 items-center justify-center text-rg-white">
                     <Icon className="size-[50px]" strokeWidth={1.75} aria-hidden="true" />
                   </div>
@@ -64,6 +62,29 @@ export function MesSeancesTab({ notes }: MesSeancesTabProps) {
                     </p>
                     <p className="mt-1.5 text-[15px] text-rg-white/55">{card.meta}</p>
                   </div>
+                </>
+              )
+              const shell =
+                'flex h-[100px] w-full items-center overflow-hidden rounded-[22px] bg-rg-card text-left'
+
+              if (onOpenNote) {
+                return (
+                  <li key={card.id}>
+                    <button
+                      type="button"
+                      onClick={() => onOpenNote(card.id)}
+                      className={shell}
+                      aria-label={`${card.metric} — ${card.meta}`}
+                    >
+                      {body}
+                    </button>
+                  </li>
+                )
+              }
+
+              return (
+                <li key={card.id} className={shell}>
+                  {body}
                 </li>
               )
             })}

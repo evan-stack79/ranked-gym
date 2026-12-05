@@ -71,6 +71,7 @@ import {
 import { TrainActivitySheet, type QuickActivityId } from './TrainActivitySheet'
 import { TrainExploreUI } from './TrainExploreUI'
 import { TrainScreenUI } from './TrainScreenUI'
+import { trainV2HeroMeta, trainV2HeroTitle } from './TrainV2Hub'
 import { buildTrainScreenModel } from './trainScreenModel'
 import {
   formatSessionClock,
@@ -716,10 +717,21 @@ export function TrainingView({
         ? (() => {
             const TRAIN_EXPLORE = true
             if (TRAIN_EXPLORE) {
+              const exploreTitle =
+                todayCard.cta === 'choose_activity' ? undefined : trainV2HeroTitle(todayCard)
+              const exploreMeta =
+                todayCard.cta === 'choose_activity' ? undefined : trainV2HeroMeta(todayCard)
               return (
                 <TrainExploreUI
                   onLaunch={handleTodayPrimary}
+                  onPlan={() => setPanel('agenda')}
+                  onOpenNote={(id) => {
+                    setFocusNoteId(id)
+                    setPanel('history')
+                  }}
                   notes={state.workoutNotes}
+                  title={exploreTitle}
+                  meta={exploreMeta}
                 />
               )
             }

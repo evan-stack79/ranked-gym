@@ -218,7 +218,7 @@ describe('TrainExploreUI hub', () => {
     expect(host.querySelector('[aria-label="Jours de la semaine"]')).toBeNull()
     expect(host.querySelector('[aria-label="Réglages"]')).toBeNull()
 
-    expect(host.textContent).toMatch(/PRÊT POUR/)
+    expect(host.textContent).toMatch(/PRÊT POUR|Upper/)
     expect(host.textContent).toMatch(/POUR TON RANG/)
     expect(host.textContent).not.toMatch(/PAR SPORT/)
 
@@ -233,7 +233,7 @@ describe('TrainExploreUI hub', () => {
     expect(host.textContent).toMatch(/BOXE/)
     expect(host.textContent).toMatch(/PAR SPORT/)
     expect(host.textContent).toMatch(/MUSCU/)
-    expect(host.textContent).not.toMatch(/PRÊT POUR/)
+    expect(host.textContent).not.toMatch(/POUR TON RANG/)
 
     const programmes = Array.from(host.querySelectorAll('button')).find((b) =>
       /^PROGRAMMES$/.test((b.textContent ?? '').trim()),
@@ -243,7 +243,7 @@ describe('TrainExploreUI hub', () => {
       programmes!.click()
     })
     expect(host.textContent).toMatch(/4 SEMAINES/)
-    expect(host.textContent).toMatch(/EN COURS/)
+    expect(host.textContent).not.toMatch(/EN COURS/)
     expect(host.textContent).not.toMatch(/PAR SPORT/)
 
     const mes = Array.from(host.querySelectorAll('button')).find((b) =>
@@ -265,6 +265,58 @@ describe('TrainExploreUI hub', () => {
     expect(host.textContent).toMatch(/EXPLORER/)
     expect(host.textContent).toMatch(/POUR TOI|PRÊT POUR/)
     expect(host.textContent).not.toMatch(/REPOS/)
+    await cleanup()
+  })
+
+  it('PLANIFIER et le calendrier ouvrent l’agenda', async () => {
+    seedHub('planned')
+    const { host, cleanup } = await renderHub()
+
+    const planifier = Array.from(host.querySelectorAll('button')).find((b) =>
+      /^PLANIFIER$/.test((b.textContent ?? '').trim()),
+    )
+    expect(planifier).toBeTruthy()
+    await act(async () => {
+      planifier!.click()
+    })
+    expect(host.querySelector('[data-agenda-root]')).toBeTruthy()
+    expect(host.textContent).toMatch(/Agenda/)
+
+    await cleanup()
+
+    const again = await renderHub()
+    const calendar = again.host.querySelector('[aria-label="Planifier"]')
+    expect(calendar).toBeTruthy()
+    await act(async () => {
+      ;(calendar as HTMLButtonElement).click()
+    })
+    expect(again.host.querySelector('[data-agenda-root]')).toBeTruthy()
+    expect(again.host.textContent).toMatch(/Agenda/)
+    await again.cleanup()
+  })
+
+  it('une carte MES SÉANCES ouvre l’historique', async () => {
+    seedHub('planned')
+    const { host, cleanup } = await renderHub()
+
+    const mes = Array.from(host.querySelectorAll('button')).find((b) =>
+      /MES SÉANCES/.test(b.textContent ?? ''),
+    )
+    expect(mes).toBeTruthy()
+    await act(async () => {
+      mes!.click()
+    })
+
+    const noteCard = Array.from(host.querySelectorAll('button')).find((b) =>
+      /KG|KM|KCAL|0:/.test(b.textContent ?? ''),
+    )
+    expect(noteCard).toBeTruthy()
+    await act(async () => {
+      noteCard!.click()
+    })
+
+    expect(host.querySelector('[data-history-page]')).toBeTruthy()
+    expect(host.textContent).toMatch(/Historique/)
     await cleanup()
   })
 })
