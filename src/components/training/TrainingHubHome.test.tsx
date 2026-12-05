@@ -319,4 +319,95 @@ describe('TrainExploreUI hub', () => {
     expect(host.textContent).toMatch(/Historique/)
     await cleanup()
   })
+
+  it('un clic sur MUSCU ouvre le carnet', async () => {
+    seedHub('empty')
+    const { host, cleanup } = await renderHub()
+
+    const explorer = Array.from(host.querySelectorAll('button')).find((b) =>
+      /EXPLORER/.test(b.textContent ?? ''),
+    )
+    await act(async () => {
+      explorer!.click()
+    })
+
+    const muscu = host.querySelector('[aria-label="MUSCU"]') as HTMLElement | null
+    expect(muscu).toBeTruthy()
+    await act(async () => {
+      muscu!.click()
+    })
+
+    expect(host.querySelector('[data-train-panel="notebook"]')).toBeTruthy()
+    expect(
+      host.querySelector('[data-exercise-picker]') || host.querySelector('#workout-notebook'),
+    ).toBeTruthy()
+    await cleanup()
+  })
+
+  it('un clic sur CARDIO BOXE ouvre le flux cardio, pas le carnet', async () => {
+    seedHub('empty')
+    const { host, cleanup } = await renderHub()
+
+    const explorer = Array.from(host.querySelectorAll('button')).find((b) =>
+      /EXPLORER/.test(b.textContent ?? ''),
+    )
+    await act(async () => {
+      explorer!.click()
+    })
+
+    const cardio = host.querySelector('[aria-label="CARDIO BOXE"]') as HTMLElement | null
+    expect(cardio).toBeTruthy()
+    await act(async () => {
+      cardio!.click()
+    })
+
+    expect(host.querySelector('[data-train-panel="notebook"]')).toBeNull()
+    expect(host.querySelector('[data-exercise-picker]')).toBeNull()
+    expect(document.body.textContent).toMatch(/Boxe/)
+    expect(document.body.textContent).toMatch(/Durée de la séance/)
+    await cleanup()
+  })
+
+  it('un clic sur une carte avec séance en cours reprend cette séance', async () => {
+    seedHub('planned')
+    const raw = localStorage.getItem('ranked-gym:training')
+    expect(raw).toBeTruthy()
+    const parsed = JSON.parse(raw!)
+    const now = Date.now()
+    parsed.activeWorkoutDraft = {
+      routineId: 'upper',
+      sportId: 'musculation',
+      startedAt: now - 600_000,
+      updatedAt: now,
+      elapsedActiveMs: 600_000,
+      runningSince: now - 60_000,
+      paused: false,
+      restTimer: null,
+      activeExerciseIndex: 0,
+      liveSessionId: 'live-resume-1',
+    }
+    localStorage.setItem('ranked-gym:training', JSON.stringify(parsed))
+
+    const { host, cleanup } = await renderHub()
+    const explorer = Array.from(host.querySelectorAll('button')).find((b) =>
+      /EXPLORER/.test(b.textContent ?? ''),
+    )
+    await act(async () => {
+      explorer!.click()
+    })
+
+    const muscu = host.querySelector('[aria-label="MUSCU"]') as HTMLElement | null
+    expect(muscu).toBeTruthy()
+    await act(async () => {
+      muscu!.click()
+    })
+
+    expect(host.querySelector('[data-train-panel="notebook"]')).toBeTruthy()
+    expect(
+      host.querySelector('[data-immersive-session]') ||
+        host.querySelector('[data-exercise-picker]') ||
+        host.querySelector('#workout-notebook'),
+    ).toBeTruthy()
+    await cleanup()
+  })
 })

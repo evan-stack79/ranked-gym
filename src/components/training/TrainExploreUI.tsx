@@ -19,6 +19,7 @@ const hideScrollbar =
 export type TrainExploreUIProps = {
   onPlan?: () => void
   onLaunch?: () => void
+  onLaunchSport?: (sportId: string) => void
   onOpenNote?: (id: string) => void
   notes?: WorkoutNote[]
   title?: string
@@ -28,6 +29,7 @@ export type TrainExploreUIProps = {
 export function TrainExploreUI({
   onPlan,
   onLaunch,
+  onLaunchSport,
   onOpenNote,
   notes,
   title,
@@ -114,9 +116,15 @@ export function TrainExploreUI({
         </div>
 
         {pill === 'POUR TOI' ? (
-          <PourToiTab onLaunch={onLaunch} onPlan={onPlan} title={title} meta={meta} />
+          <PourToiTab
+            onLaunch={onLaunch}
+            onPlan={onPlan}
+            onLaunchSport={onLaunchSport}
+            title={title}
+            meta={meta}
+          />
         ) : null}
-        {pill === 'EXPLORER' ? <ExplorerTab /> : null}
+        {pill === 'EXPLORER' ? <ExplorerTab onLaunchSport={onLaunchSport} /> : null}
         {pill === 'PROGRAMMES' ? (
           <ProgrammesTab onOpenProgramme={(id) => setDetail(id)} />
         ) : null}

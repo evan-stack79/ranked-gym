@@ -4,13 +4,26 @@ const condensed = "font-['Barlow_Condensed']"
 const photoFilter = 'saturate-[.68] contrast-[1.05] brightness-[1.02]'
 const veloFilter = 'saturate-50 contrast-[1.06] brightness-100'
 
-export function ExplorerTab() {
+export type ExplorerTabProps = {
+  onLaunchSport?: (sportId: string) => void
+}
+
+export function ExplorerTab({ onLaunchSport }: ExplorerTabProps) {
   return (
     <div>
       <div className="mt-5 px-4">
         <article
           className="relative h-[370px] w-full overflow-hidden rounded-[22px] bg-rg-card"
           aria-label="CARDIO BOXE"
+          role="button"
+          tabIndex={0}
+          onClick={() => onLaunchSport?.(explorerFeatured.sportId)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              onLaunchSport?.(explorerFeatured.sportId)
+            }
+          }}
         >
           <img
             src={explorerFeatured.photo}
@@ -58,6 +71,15 @@ export function ExplorerTab() {
                 key={sport.id}
                 className="relative h-[170px] w-full overflow-hidden rounded-[22px] bg-rg-card"
                 aria-label={sport.label}
+                role="button"
+                tabIndex={0}
+                onClick={() => onLaunchSport?.(sport.sportId)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    onLaunchSport?.(sport.sportId)
+                  }
+                }}
               >
                 <img
                   src={sport.photo}
