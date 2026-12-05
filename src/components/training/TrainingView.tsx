@@ -69,7 +69,9 @@ import {
   resolveSessionKind,
 } from '../../utils/trainHub'
 import { TrainActivitySheet, type QuickActivityId } from './TrainActivitySheet'
+import { TrainExploreUI } from './TrainExploreUI'
 import { TrainScreenUI } from './TrainScreenUI'
+import { trainV2HeroMeta, trainV2HeroTitle } from './TrainV2Hub'
 import { buildTrainScreenModel } from './trainScreenModel'
 import {
   formatSessionClock,
@@ -711,21 +713,45 @@ export function TrainingView({
 
       {panel === 'creneau' ? <CreneauFlow onBack={goHub} /> : null}
 
-      {panel === 'hub' ? (
-        <TrainScreenUI
-          embedded
-          days={trainScreenModel.days}
-          hero={trainScreenModel.hero}
-          stats={trainScreenModel.stats}
-          gauges={trainScreenModel.gauges}
-          sessions={trainScreenModel.sessions}
-          affluence={affluence}
-          onSelectDay={setSelectedDateKey}
-          onLaunch={handleTodayPrimary}
-          onSettings={() => setPanel('agenda')}
-          onPlayNav={handleTodayPrimary}
-        />
-      ) : null}
+      {panel === 'hub'
+        ? (() => {
+            const TRAIN_EXPLORE = true
+            if (TRAIN_EXPLORE) {
+              const exploreTitle =
+                todayCard.cta === 'choose_activity' ? undefined : trainV2HeroTitle(todayCard)
+              const exploreMeta =
+                todayCard.cta === 'choose_activity' ? undefined : trainV2HeroMeta(todayCard)
+              return (
+                <TrainExploreUI
+                  onLaunch={handleTodayPrimary}
+                  onPlan={() => setPanel('agenda')}
+                  onOpenNote={(id) => {
+                    setFocusNoteId(id)
+                    setPanel('history')
+                  }}
+                  notes={state.workoutNotes}
+                  title={exploreTitle}
+                  meta={exploreMeta}
+                />
+              )
+            }
+            return (
+              <TrainScreenUI
+                embedded
+                days={trainScreenModel.days}
+                hero={trainScreenModel.hero}
+                stats={trainScreenModel.stats}
+                gauges={trainScreenModel.gauges}
+                sessions={trainScreenModel.sessions}
+                affluence={affluence}
+                onSelectDay={setSelectedDateKey}
+                onLaunch={handleTodayPrimary}
+                onSettings={() => setPanel('agenda')}
+                onPlayNav={handleTodayPrimary}
+              />
+            )
+          })()
+        : null}
 
       {panel === 'notebook' ? (
         showStrengthTools ? (
