@@ -16,11 +16,12 @@ const rankGrad =
 export type PourToiTabProps = {
   onLaunch?: () => void
   onPlan?: () => void
+  onLaunchSport?: (sportId: string) => void
   title?: string
   meta?: string
 }
 
-export function PourToiTab({ onLaunch, onPlan, title, meta }: PourToiTabProps) {
+export function PourToiTab({ onLaunch, onPlan, onLaunchSport, title, meta }: PourToiTabProps) {
   const titleLines =
     title && title.trim()
       ? title
@@ -129,6 +130,15 @@ export function PourToiTab({ onLaunch, onPlan, title, meta }: PourToiTabProps) {
               key={card.id}
               className="relative h-[190px] w-[140px] shrink-0 overflow-hidden rounded-[22px] bg-rg-card"
               aria-label={card.title}
+              role="button"
+              tabIndex={0}
+              onClick={() => onLaunchSport?.(card.sportId)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  onLaunchSport?.(card.sportId)
+                }
+              }}
             >
               <img
                 src={card.photo}

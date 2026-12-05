@@ -581,6 +581,32 @@ export function TrainingView({
     applyDiscipline(nextDiscipline, sportId)
   }
 
+  const launchSport = useCallback(
+    (sportId: string) => {
+      if (state.activeWorkoutDraft) {
+        handleTodayPrimary()
+        return
+      }
+      const sport = getSportById(sportId)
+      if (!sport) return
+
+      const nextDisc = disciplineFromSportCategory(sport.category, sport.id)
+      applySport(sport.id)
+      showToast(`${sport.name} · mode ${getDiscipline(nextDisc).shortLabel}`)
+
+      const kind = trainSessionKindForSport(sport.id)
+      if (kind === 'strength') {
+        setState(startFreeWorkoutSession(sport.id))
+        openNotebook(null, null, false, true)
+      } else if (kind === 'endurance') {
+        setPanel('endurance')
+      } else {
+        setCardioOpen(true)
+      }
+    },
+    [state.activeWorkoutDraft, handleTodayPrimary, openNotebook, showToast],
+  )
+
   const confirmCardio = async () => {
     const kcalPerHour = sport?.kcalPerHour ?? 500
     const estimated = estimateSessionKcal(durationMin, kcalPerHour, profile.weightKg ?? 70)
@@ -724,6 +750,7 @@ export function TrainingView({
               return (
                 <TrainExploreUI
                   onLaunch={handleTodayPrimary}
+                  onLaunchSport={launchSport}
                   onPlan={() => setPanel('agenda')}
                   onOpenNote={(id) => {
                     setFocusNoteId(id)
@@ -915,19 +942,7 @@ export function TrainingView({
         selectedId={state.primarySportId}
         onClose={() => setSportOpen(false)}
         onSelect={(s) => {
-          const nextDisc = disciplineFromSportCategory(s.category, s.id)
-          applySport(s.id)
-          showToast(`${s.name} · mode ${getDiscipline(nextDisc).shortLabel}`)
-
-          const kind = trainSessionKindForSport(s.id)
-          if (kind === 'strength') {
-            setState(startFreeWorkoutSession(s.id))
-            openNotebook(null, null, false, true)
-          } else if (kind === 'endurance') {
-            setPanel('endurance')
-          } else {
-            setCardioOpen(true)
-          }
+          launchSport(s.id)
         }}
       />
 

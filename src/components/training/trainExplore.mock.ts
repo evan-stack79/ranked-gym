@@ -39,6 +39,7 @@ export type ExploreSportCard = {
   label: string
   photo: string
   objectPosition: string
+  sportId: string
   mirror?: boolean
 }
 
@@ -48,6 +49,7 @@ export type ExploreRankCard = {
   meta: string
   photo: string
   objectPosition: string
+  sportId: string
 }
 
 export type ExploreProgrammeTint = 'red' | 'card' | 'black'
@@ -127,6 +129,7 @@ export const pourToiRankCards: ExploreRankCard[] = [
     meta: '28 min · Course',
     photo: seanceFractionne,
     objectPosition: '50% 62%',
+    sportId: 'course-a-pied',
   },
   {
     id: 'haut-du-corps',
@@ -134,6 +137,7 @@ export const pourToiRankCards: ExploreRankCard[] = [
     meta: '40 min · Muscu',
     photo: seancePush,
     objectPosition: '50% 40%',
+    sportId: 'musculation',
   },
   {
     id: 'cardio-boxe',
@@ -141,6 +145,7 @@ export const pourToiRankCards: ExploreRankCard[] = [
     meta: '30 min · Boxe',
     photo: boxe,
     objectPosition: '50% 55%',
+    sportId: 'boxe',
   },
 ]
 
@@ -150,20 +155,22 @@ export const explorerFeatured = {
   badge: 'NOUVEAU',
   blurbLines: ['Intensité haute, sans matériel.', '30 minutes à fond.'] as const,
   titleLines: ['CARDIO', 'BOXE'] as const,
+  sportId: 'boxe',
 }
 
 export const explorerSports: ExploreSportCard[] = [
-  { id: 'muscu', label: 'MUSCU', photo: muscu, objectPosition: '50% 38%' },
-  { id: 'course', label: 'COURSE', photo: course, objectPosition: '22% 40%' },
+  { id: 'muscu', label: 'MUSCU', photo: muscu, objectPosition: '50% 38%', sportId: 'musculation' },
+  { id: 'course', label: 'COURSE', photo: course, objectPosition: '22% 40%', sportId: 'course-a-pied' },
   {
     id: 'poids-du-corps',
     label: 'POIDS DU CORPS',
     photo: poidsDuCorpsSol,
     objectPosition: '50% 60%',
+    sportId: 'calisthenics',
   },
-  { id: 'boxe', label: 'BOXE', photo: boxeRing, objectPosition: '50% 32%' },
-  { id: 'velo', label: 'VÉLO', photo: velo, objectPosition: '72% 40%' },
-  { id: 'mobilite', label: 'MOBILITÉ', photo: mobiliteSol, objectPosition: '50% 45%' },
+  { id: 'boxe', label: 'BOXE', photo: boxeRing, objectPosition: '50% 32%', sportId: 'boxe' },
+  { id: 'velo', label: 'VÉLO', photo: velo, objectPosition: '72% 40%', sportId: 'velo' },
+  { id: 'mobilite', label: 'MOBILITÉ', photo: mobiliteSol, objectPosition: '50% 45%', sportId: 'stretching' },
 ]
 
 export const exploreProgrammes: ExploreProgramme[] = [
