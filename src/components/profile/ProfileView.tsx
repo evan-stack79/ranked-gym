@@ -302,6 +302,8 @@ function ProfileViewContent() {
           <SettingsScreen
             username="Invité"
             isAuthenticated={false}
+            xp={0}
+            currentStreak={0}
             onRequireAuth={() => requireAuth(() => navigate('boutiquePartenaires'))}
             onOpenRanked={() => navigate('ranked')}
             onOpenBoutiquePartenaires={() =>
@@ -325,6 +327,8 @@ function ProfileViewContent() {
           <SettingsScreen
             username="Invité"
             isAuthenticated={false}
+            xp={0}
+            currentStreak={0}
             onRequireAuth={() => requireAuth(() => navigate('pro'))}
             onOpenPro={() => requireAuth(() => navigate('pro'))}
             onOpenProEngagement={() => navigate('proEngagement')}

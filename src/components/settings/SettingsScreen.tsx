@@ -185,10 +185,15 @@ export function SettingsScreen({
   const memberSince = formatMemberSince(createdAt)
   const rankLabel = getRankFromLevel(level).label
   const disciplineLabel = getDiscipline(disciplineId).label
-  const offlineZeros = !isAuthenticated
-  const displaySessions = offlineZeros ? 0 : sessionCount
-  const displayXp = offlineZeros ? 0 : xp
-  const displayStreak = offlineZeros ? 0 : currentStreak
+  const displaySessions = !isAuthenticated
+    ? 0
+    : Math.max(0, Math.floor(Number.isFinite(sessionCount) ? sessionCount : 0))
+  const displayXp = !isAuthenticated
+    ? 0
+    : Math.max(0, Math.floor(Number.isFinite(xp) ? xp : 0))
+  const displayStreak = !isAuthenticated
+    ? 0
+    : Math.max(0, Math.floor(Number.isFinite(currentStreak) ? currentStreak : 0))
 
   useEffect(() => {
     if (profileDiscipline) {
