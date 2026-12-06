@@ -2,7 +2,9 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { RestTimerProvider } from './context/RestTimerContext'
 import { AuthBottomSheet } from './components/auth/AuthBottomSheet'
-import { WelcomeScreen } from './components/auth/WelcomeScreen'
+import { AuthV2Flow } from './components/auth/AuthV2Flow'
+import { hasPendingPostSignup } from './components/auth/authV2Session'
+import { LEGAL_PRIVACY_PATH, LEGAL_TERMS_PATH } from './components/legal/legalRoutes'
 import { AppLayout } from './components/layout/AppLayout'
 import { AppBootScreen } from './components/ui/AppBootScreen'
 import { BootIssueScreen, RecoverableRetryBar } from './components/ui/BootIssueScreen'
@@ -136,8 +138,19 @@ export function AppShell() {
   const [openHistory, setOpenHistory] = useState(false)
   const [hasActiveWorkout, setHasActiveWorkout] = useState(() => Boolean(getTrainingState().activeWorkoutDraft))
   const { openAuth, isAuthenticated, isLoading, bootIssue, retryHydrate } = useAuth()
+  const [postSignupGate, setPostSignupGate] = useState(() => hasPendingPostSignup())
   const online = useOnlineStatus()
   usePwaLifecycle()
+
+  useEffect(() => {
+    if (isAuthenticated && hasPendingPostSignup()) {
+      setPostSignupGate(true)
+    }
+  }, [isAuthenticated])
+
+  const openLegal = (path: typeof LEGAL_TERMS_PATH | typeof LEGAL_PRIVACY_PATH) => {
+    window.location.assign(path)
+  }
 
   useEffect(() => {
     if (isLoading) {
@@ -314,7 +327,22 @@ export function AppShell() {
       <>
         <SupabaseConfigBanner />
         {!online ? <OfflineBanner /> : null}
-        <WelcomeScreen onConnect={() => openAuth()} />
+        <AuthV2Flow onOpenLegal={openLegal} />
+        <AuthBottomSheet />
+      </>
+    )
+  }
+
+  if (postSignupGate && hasPendingPostSignup()) {
+    return (
+      <>
+        <SupabaseConfigBanner />
+        {!online ? <OfflineBanner /> : null}
+        <AuthV2Flow
+          postSignup
+          onOpenLegal={openLegal}
+          onPostSignupComplete={() => setPostSignupGate(false)}
+        />
         <AuthBottomSheet />
       </>
     )
