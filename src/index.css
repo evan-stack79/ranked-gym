@@ -3463,12 +3463,20 @@ select,
   --settings-bg: #1d1f20;
   --settings-card: #2a2c2e;
   --settings-red: #ff0702;
+  /* AppLayout main pad under content — keep #1d1f20 through nav + safe-area. */
+  --settings-bottom-clearance: calc(
+    var(--app-bottom-nav) + var(--app-safe-area-bottom, env(safe-area-inset-bottom, 0px)) +
+      1.75rem
+  );
   margin-left: -1.25rem;
   margin-right: -1.25rem;
   margin-top: calc(-1 * max(2rem, calc(env(safe-area-inset-top, 0px) + 1rem)));
+  /* Cancel AppLayout bottom pad so we don't double the scroll gap. */
+  margin-bottom: calc(-1 * var(--settings-bottom-clearance));
   background: var(--settings-bg);
   color: #fff;
-  padding-bottom: 1.5rem;
+  min-height: 100%;
+  padding-bottom: calc(1.5rem + var(--settings-bottom-clearance));
 }
 
 .settings-v2-hero {
