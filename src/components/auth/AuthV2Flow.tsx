@@ -125,8 +125,7 @@ export function AuthV2Flow({
         mode={step}
         onBack={() => {
           clearAuthMessages()
-          setStep(step === 'signup' ? 'choice' : 'welcome')
-          if (step === 'login') closeAuth()
+          setStep('choice')
         }}
         onSignupSuccess={(email) => {
           setVerifyEmail(email)
@@ -136,6 +135,14 @@ export function AuthV2Flow({
           step === 'login'
             ? () => {
                 openAuthForgotSheet()
+              }
+            : undefined
+        }
+        onCreateAccount={
+          step === 'login'
+            ? () => {
+                clearAuthMessages()
+                setStep('signup')
               }
             : undefined
         }

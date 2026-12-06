@@ -33,21 +33,21 @@ export function WelcomeScreen({ onStart, onLogin }: WelcomeScreenProps) {
             <span>{WELCOME_TAGLINE_L1}</span>
             <span>{WELCOME_TAGLINE_L2}</span>
           </h1>
-          <div className="auth-v2-welcome__actions">
-            <AuthPillButton variant="white" onClick={onStart}>
-              {WELCOME_CTA_START}
-            </AuthPillButton>
-            <p className="auth-v2-welcome__login">
-              {WELCOME_CTA_LOGIN_PREFIX}{' '}
-              <button
-                type="button"
-                className="auth-v2-text-link auth-v2-text-link--strong"
-                onClick={onLogin}
-              >
-                {WELCOME_CTA_LOGIN}
-              </button>
-            </p>
-          </div>
+        </div>
+        <div className="auth-v2-welcome__actions">
+          <AuthPillButton variant="white" onClick={onStart}>
+            {WELCOME_CTA_START}
+          </AuthPillButton>
+          <p className="auth-v2-welcome__login">
+            {WELCOME_CTA_LOGIN_PREFIX}{' '}
+            <button
+              type="button"
+              className="auth-v2-text-link auth-v2-text-link--strong"
+              onClick={onLogin}
+            >
+              {WELCOME_CTA_LOGIN}
+            </button>
+          </p>
         </div>
       </div>
     </div>

@@ -3232,7 +3232,9 @@ select,
 
 /* ——— Auth-v2 (welcome + choix + email + verify + privacy + reminders) ——— */
 .auth-v2-screen {
-  position: relative;
+  position: fixed;
+  inset: 0;
+  z-index: 110; /* au-dessus de la bannière backend sticky (z-100) */
   display: flex;
   flex-direction: column;
   height: 100dvh;
@@ -3393,6 +3395,13 @@ select,
   color: #fff;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
+}
+
+.auth-v2-circle-btn--solid {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #2a2c2e;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .auth-v2-topbar {
@@ -3570,8 +3579,9 @@ select,
   align-items: center;
   justify-content: space-between;
   padding-top: 40px;
-  padding-bottom: 8px;
+  padding-bottom: 140px;
   min-height: 0;
+  width: 100%;
 }
 
 .auth-v2-welcome__tagline {
@@ -3583,26 +3593,52 @@ select,
 }
 
 .auth-v2-welcome__actions {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: max(52px, var(--app-safe-area-bottom, env(safe-area-inset-bottom, 0px)));
   display: flex;
-  width: 100%;
+  width: auto;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
   align-items: center;
+  z-index: 2;
 }
 
 .auth-v2-welcome__login {
   margin: 0;
   font-size: 15px;
-  color: rgba(255, 255, 255, 0.8);
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.6);
   text-align: center;
+}
+
+.auth-v2-welcome__login .auth-v2-text-link--strong {
+  font-weight: 600;
+  color: #fff;
+  font-size: 15px;
 }
 
 .auth-v2-choice__brand {
   margin-top: 36px;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
 }
 
 .auth-v2-choice__brand .auth-v2-brand {
   font-size: 30px;
+  width: 100%;
+  text-align: center;
+}
+
+.auth-v2-choice__brand .auth-v2-subtitle {
+  margin: 0;
+  width: 100%;
+  text-align: center;
 }
 
 .auth-v2-choice__actions {
@@ -3629,6 +3665,10 @@ select,
   text-align: center;
 }
 
+.auth-v2-email__topbar {
+  margin-top: 10px;
+}
+
 .auth-v2-email__title {
   margin-top: 48px;
   font-size: 42px;
@@ -3643,6 +3683,20 @@ select,
 
 .auth-v2-email__submit {
   margin-top: 4px;
+}
+
+.auth-v2-email__switch {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.6);
+  text-align: center;
+}
+
+.auth-v2-email__switch .auth-v2-text-link--strong {
+  font-weight: 600;
+  color: #fff;
+  font-size: 15px;
 }
 
 .auth-v2-verify__title {

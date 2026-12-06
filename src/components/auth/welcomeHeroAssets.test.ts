@@ -2,10 +2,10 @@ import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 describe('auth-v2 public assets', () => {
-  it('expose les 3 photos CSP-safe et le logo panthère sous public/auth-v2', () => {
+  it('expose les photos CSP-safe (pexels paths + logo)', () => {
     const files = [
-      'public/auth-v2/welcome-hero.jpg',
-      'public/auth-v2/choice-hero.jpg',
+      'public/pexels-7671462.jpg',
+      'public/pexels-1552103.jpg',
       'public/auth-v2/privacy-hero.jpg',
       'public/auth-v2/logo-panthere.png',
     ]

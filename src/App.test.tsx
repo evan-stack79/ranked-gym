@@ -77,6 +77,9 @@ describe('AppShell auth welcome', () => {
     expect(host.querySelector('input[placeholder="E-mail"]')).toBeTruthy()
     expect(host.querySelector('input[placeholder="Mot de passe"]')).toBeTruthy()
     expect(host.querySelector('input[placeholder="Pseudo"]')).toBeNull()
+    expect(host.querySelector('button[aria-label="Retour"]')).toBeTruthy()
+    expect(host.textContent).toContain('Pas encore de compte ?')
+    expect(host.textContent).toContain('Créer un compte')
     await cleanup()
   })
 

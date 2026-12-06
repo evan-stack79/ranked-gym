@@ -3,7 +3,6 @@ import {
   AuthBlurredHero,
   AuthCircleIconButton,
   AuthPillButton,
-  AuthWordmark,
 } from './authV2Primitives'
 import {
   AUTH_CHOICE_APPLE,
@@ -12,6 +11,8 @@ import {
   AUTH_CHOICE_HERO_SRC,
   AUTH_CHOICE_LEGAL,
   AUTH_CHOICE_SUBTITLE,
+  AUTH_LOGO_SRC,
+  WELCOME_BRAND,
 } from './welcomeCopy'
 
 type AuthChoiceScreenProps = {
@@ -49,7 +50,9 @@ export function AuthChoiceScreen({
           </AuthCircleIconButton>
         </div>
         <div className="auth-v2-choice__brand">
-          <AuthWordmark size="md" subtitle={AUTH_CHOICE_SUBTITLE} />
+          <img className="auth-v2-logo" src={AUTH_LOGO_SRC} alt="" decoding="async" />
+          <p className="auth-v2-brand">{WELCOME_BRAND}</p>
+          <p className="auth-v2-subtitle">{AUTH_CHOICE_SUBTITLE}</p>
         </div>
         <div className="auth-v2-choice__actions">
           <AuthPillButton variant="white" onClick={onApple} className="auth-v2-pill--social">
@@ -79,7 +82,6 @@ export function AuthChoiceScreen({
             .
             <span className="sr-only">{AUTH_CHOICE_LEGAL}</span>
           </p>
-          {/* paths reserved for deep-link / tests */}
           <span hidden>
             {LEGAL_TERMS_PATH}
             {LEGAL_PRIVACY_PATH}

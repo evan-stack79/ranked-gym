@@ -11,6 +11,8 @@ import {
   AUTH_FIELD_EMAIL,
   AUTH_FIELD_PASSWORD,
   AUTH_FIELD_PSEUDO,
+  AUTH_LOGIN_CREATE,
+  AUTH_LOGIN_CREATE_PREFIX,
   AUTH_LOGIN_TITLE,
   AUTH_SIGNUP_TITLE,
 } from './welcomeCopy'
@@ -22,6 +24,7 @@ type AuthEmailScreenProps = {
   onBack: () => void
   onSignupSuccess: (email: string) => void
   onForgotPassword?: () => void
+  onCreateAccount?: () => void
 }
 
 /** Auth-v2 étape 3 — inscription (3 champs) ou login (2 champs), plein écran. */
@@ -30,6 +33,7 @@ export function AuthEmailScreen({
   onBack,
   onSignupSuccess,
   onForgotPassword,
+  onCreateAccount,
 }: AuthEmailScreenProps) {
   const {
     signInWithEmail,
@@ -84,9 +88,9 @@ export function AuthEmailScreen({
       role="dialog"
       aria-modal="true"
     >
-      <div className="auth-v2-screen__safe">
-        <div className="auth-v2-topbar">
-          <AuthCircleIconButton label="Retour" onClick={onBack}>
+      <div className="auth-v2-screen__safe auth-v2-email">
+        <div className="auth-v2-topbar auth-v2-email__topbar">
+          <AuthCircleIconButton label="Retour" onClick={onBack} className="auth-v2-circle-btn--solid">
             <ChevronLeft />
           </AuthCircleIconButton>
         </div>
@@ -157,6 +161,18 @@ export function AuthEmailScreen({
           >
             {AUTH_CONTINUE}
           </AuthPillButton>
+          {mode === 'login' && onCreateAccount ? (
+            <p className="auth-v2-email__switch">
+              {AUTH_LOGIN_CREATE_PREFIX}{' '}
+              <button
+                type="button"
+                className="auth-v2-text-link auth-v2-text-link--strong"
+                onClick={onCreateAccount}
+              >
+                {AUTH_LOGIN_CREATE}
+              </button>
+            </p>
+          ) : null}
         </form>
       </div>
     </div>

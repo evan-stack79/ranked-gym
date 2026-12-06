@@ -49,15 +49,17 @@ export function AuthCircleIconButton({
   label,
   onClick,
   children,
+  className = '',
 }: {
   label: string
   onClick: () => void
   children: ReactNode
+  className?: string
 }) {
   return (
     <button
       type="button"
-      className="auth-v2-circle-btn"
+      className={`auth-v2-circle-btn ${className}`.trim()}
       aria-label={label}
       onClick={onClick}
     >

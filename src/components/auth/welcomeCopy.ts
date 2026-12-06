@@ -12,11 +12,14 @@ export const WELCOME_CTA_START = 'COMMENCER'
 export const WELCOME_CTA_LOGIN_PREFIX = 'Déjà un compte ?'
 export const WELCOME_CTA_LOGIN = 'Se connecter'
 
-/** Photos full-bleed CSP-safe (public/, pas pexels). */
-export const WELCOME_HERO_SRC = '/auth-v2/welcome-hero.jpg'
-export const AUTH_CHOICE_HERO_SRC = '/auth-v2/choice-hero.jpg'
+/** Photos full-bleed CSP-safe (public/, pas pexels.com). */
+export const WELCOME_HERO_SRC = '/pexels-7671462.jpg'
+export const AUTH_CHOICE_HERO_SRC = '/pexels-1552103.jpg'
 export const AUTH_PRIVACY_HERO_SRC = '/auth-v2/privacy-hero.jpg'
 export const AUTH_LOGO_SRC = '/auth-v2/logo-panthere.png'
+
+export const AUTH_LOGIN_CREATE_PREFIX = 'Pas encore de compte ?'
+export const AUTH_LOGIN_CREATE = 'Créer un compte'
 
 /** Conservé pour ConvexResetPasswordScreen (ne pas restyler). */
 export const WELCOME_HERO_WEBP = '/auth-welcome-hero.webp'
