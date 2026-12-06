@@ -113,8 +113,6 @@ export function AuthV2Flow({
           clearAuthMessages()
           setStep('signup')
         }}
-        onOpenTerms={() => onOpenLegal(LEGAL_TERMS_PATH)}
-        onOpenPrivacy={() => onOpenLegal(LEGAL_PRIVACY_PATH)}
       />
     )
   }

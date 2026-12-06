@@ -1,4 +1,3 @@
-import { LEGAL_PRIVACY_PATH, LEGAL_TERMS_PATH } from '../legal/legalRoutes'
 import {
   AuthBlurredHero,
   AuthCircleIconButton,
@@ -9,7 +8,6 @@ import {
   AUTH_CHOICE_EMAIL,
   AUTH_CHOICE_GOOGLE,
   AUTH_CHOICE_HERO_SRC,
-  AUTH_CHOICE_LEGAL,
   AUTH_CHOICE_SUBTITLE,
   AUTH_LOGO_SRC,
   WELCOME_BRAND,
@@ -20,8 +18,6 @@ type AuthChoiceScreenProps = {
   onApple: () => void
   onGoogle: () => void
   onEmail: () => void
-  onOpenTerms: () => void
-  onOpenPrivacy: () => void
 }
 
 /** Auth-v2 étape 2 — Choix (plein écran, pas de feuille). */
@@ -30,8 +26,6 @@ export function AuthChoiceScreen({
   onApple,
   onGoogle,
   onEmail,
-  onOpenTerms,
-  onOpenPrivacy,
 }: AuthChoiceScreenProps) {
   return (
     <div className="auth-v2-screen" data-auth-step="choice" role="dialog" aria-modal="true">
@@ -70,22 +64,6 @@ export function AuthChoiceScreen({
           <button type="button" className="auth-v2-text-link auth-v2-choice__email" onClick={onEmail}>
             {AUTH_CHOICE_EMAIL}
           </button>
-          <p className="auth-v2-choice__legal">
-            En continuant, tu acceptes les{' '}
-            <button type="button" className="auth-v2-inline-link" onClick={onOpenTerms}>
-              Conditions
-            </button>{' '}
-            et la{' '}
-            <button type="button" className="auth-v2-inline-link" onClick={onOpenPrivacy}>
-              Politique de confidentialité
-            </button>
-            .
-            <span className="sr-only">{AUTH_CHOICE_LEGAL}</span>
-          </p>
-          <span hidden>
-            {LEGAL_TERMS_PATH}
-            {LEGAL_PRIVACY_PATH}
-          </span>
         </div>
       </div>
     </div>
