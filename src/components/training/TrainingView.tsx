@@ -106,7 +106,12 @@ export function TrainingView({
   /** Accueil gallery « Récent » — ouvre le panneau Historique. */
   openHistory?: boolean
 }) {
-  const { isLoading: isBootLoading, isAuthenticated, requireAuth } = useAuth()
+  const {
+    isLoading: isBootLoading,
+    isAuthenticated,
+    requireAuth,
+    profile: authProfile,
+  } = useAuth()
   const [state, setState] = useState<TrainingState>(() => getTrainingState())
   const [profileTick, setProfileTick] = useState(0)
   const [sportOpen, setSportOpen] = useState(false)
@@ -466,13 +471,38 @@ export function TrainingView({
     const prCount = countSessionPersonalRecords(note.exercises, priorNotes, note.id)
     const bodyWeightKg = getCalorieProfile().weightKg ?? 70
     const liftStats = computeStrengthSessionStats(note.exercises, bodyWeightKg)
+
+    let setCount = 0
+    let bestSet: VictorySessionStats['bestSet']
+    let bestScore = -1
+    for (const ex of note.exercises) {
+      for (const set of ex.sets) {
+        if (!set.done) continue
+        setCount += 1
+        if (!Number.isFinite(set.weightKg) || !Number.isFinite(set.reps)) continue
+        const score = set.weightKg * set.reps
+        if (score > bestScore) {
+          bestScore = score
+          bestSet = {
+            name: ex.name,
+            weightKg: set.weightKg,
+            reps: set.reps,
+          }
+        }
+      }
+    }
+
     setPumpCheckSession({
       title: deriveSessionDisplayTitle(note),
       volumeKg: note.totalVolumeKg ?? liftStats.volume,
       durationMin: note.durationMin ?? liftStats.durationMin,
       prCount,
+      level: authProfile?.level,
+      xp: authProfile?.xp,
+      setCount,
+      bestSet,
     })
-  }, [])
+  }, [authProfile?.level, authProfile?.xp])
 
   const persistAndSyncNote = useCallback(
     async (note: Parameters<typeof saveWorkoutNote>[0]) => {

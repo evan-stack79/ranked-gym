@@ -179,9 +179,9 @@ describe('ImmersiveExerciseSession — clear kg/reps/effort', () => {
       expect(call[2]).not.toEqual(expect.objectContaining({ weightKg: 0 }))
     }
 
-    const validateBtn = [...host.querySelectorAll('button')].find((b) =>
-      (b.textContent ?? '').includes('Valider'),
-    )
+    const validateBtn = host.querySelector(
+      'button[aria-label^="Valider la série"]',
+    ) as HTMLButtonElement | null
     expect(validateBtn).toBeTruthy()
     await act(async () => {
       validateBtn!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
@@ -476,9 +476,9 @@ describe('ImmersiveExerciseSession — clear kg/reps/effort', () => {
       effort.blur()
     })
 
-    const validateBtn = [...host.querySelectorAll('button')].find((b) =>
-      (b.textContent ?? '').includes('Valider la série'),
-    )
+    const validateBtn = host.querySelector(
+      'button[aria-label^="Valider la série"]',
+    ) as HTMLButtonElement | null
     expect(validateBtn).toBeTruthy()
     expect((validateBtn as HTMLButtonElement).disabled).toBe(false)
     await act(async () => {
@@ -834,9 +834,9 @@ describe('ImmersiveExerciseSession — clear kg/reps/effort', () => {
     })
     expect(weight.value).toBe('')
 
-    const validateBtn = [...host.querySelectorAll('button')].find((b) =>
-      (b.textContent ?? '').includes('Valider la série'),
-    )
+    const validateBtn = host.querySelector(
+      'button[aria-label^="Valider la série"]',
+    ) as HTMLButtonElement | null
     expect(validateBtn).toBeTruthy()
     await act(async () => {
       validateBtn!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
