@@ -285,7 +285,14 @@ export function SettingsScreen({
   return (
     <div className="settings-v2" data-testid="settings-v2">
       <div className="settings-v2-hero">
-        <div className="settings-v2-hero__bg" aria-hidden />
+        <div className="settings-v2-hero__bg" aria-hidden>
+          <img
+            src="/cesar-perez_13967665_developpe-couche.jpg"
+            alt=""
+            className="settings-v2-hero__photo"
+            draggable={false}
+          />
+        </div>
         <div className="settings-v2-hero__glow" aria-hidden />
         <div className="settings-v2-hero__fade" aria-hidden />
 

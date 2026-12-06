@@ -3479,12 +3479,21 @@ select,
 
 .settings-v2-hero__bg {
   position: absolute;
-  inset: -40px -40px 0;
-  background:
-    url('/cesar-perez_13967665_developpe-couche.jpg') center top / cover no-repeat;
-  filter: blur(16px) saturate(0.5) brightness(0.62);
-  transform: scale(1.05);
+  inset: -40px;
+  overflow: hidden;
   pointer-events: none;
+}
+
+.settings-v2-hero__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+  /* Maquette: blur 16 / saturate .5 / brightness .62 — photo déjà sombre → un cran plus lisible */
+  filter: blur(16px) saturate(0.5) brightness(0.62);
+  transform: scale(1.12);
 }
 
 .settings-v2-hero__glow {
@@ -3506,8 +3515,13 @@ select,
   left: 0;
   right: 0;
   bottom: 0;
-  height: 140px;
-  background: linear-gradient(to bottom, transparent, var(--settings-bg));
+  height: 55%;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(29, 31, 32, 0.35) 40%,
+    var(--settings-bg) 100%
+  );
   pointer-events: none;
 }
 
