@@ -10,7 +10,7 @@ import {
 import { getTodayWorkout } from '../../utils/todayWorkout'
 import { BlurInText, Reveal, SoftBlurIn } from '../motion'
 import { DailyStreak } from './DailyStreak'
-import { HomeGalleryView } from './HomeGalleryView'
+import { HomeScreenContainer } from './HomeScreenContainer'
 import { TodayWorkoutCard } from './TodayWorkoutCard'
 import { NutritionSnapshot } from './NutritionSnapshot'
 import { WaterCard } from '../hydration/WaterCard'
@@ -35,7 +35,7 @@ export function HomeView({
 }: HomeViewProps) {
   if (isAccueilGalleryEnabled()) {
     return (
-      <HomeGalleryView
+      <HomeScreenContainer
         onStartTraining={onStartTraining}
         onOpenTraining={onOpenTraining}
         onOpenHistory={onOpenHistory}

@@ -4,25 +4,27 @@ import { act } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { WelcomeScreen } from './WelcomeScreen'
 import {
-  WELCOME_BETA,
-  WELCOME_CTA,
-  WELCOME_HERO_PNG,
-  WELCOME_HERO_WEBP,
-  WELCOME_SUBTITLE,
+  AUTH_LOGO_SRC,
+  WELCOME_BRAND,
+  WELCOME_CTA_LOGIN,
+  WELCOME_CTA_START,
+  WELCOME_HERO_SRC,
+  WELCOME_TAGLINE_L1,
+  WELCOME_TAGLINE_L2,
   WELCOME_TITLE,
 } from './welcomeCopy'
-import { LEGAL_PRIVACY_PATH, LEGAL_TERMS_PATH } from '../legal/legalRoutes'
 
-async function renderWelcome(onConnect = vi.fn()) {
+async function renderWelcome(onStart = vi.fn(), onLogin = vi.fn()) {
   const host = document.createElement('div')
   document.body.appendChild(host)
   const root = createRoot(host)
   await act(async () => {
-    root.render(<WelcomeScreen onConnect={onConnect} />)
+    root.render(<WelcomeScreen onStart={onStart} onLogin={onLogin} />)
   })
   return {
     host,
-    onConnect,
+    onStart,
+    onLogin,
     async cleanup() {
       await act(async () => {
         root.unmount()
@@ -33,49 +35,44 @@ async function renderWelcome(onConnect = vi.fn()) {
 }
 
 describe('WelcomeScreen', () => {
-  it('affiche le copy français exact sur la photo hero, sans second logo', async () => {
+  it('affiche le copy auth-v2 sur photo floutée + panthère', async () => {
     const { host, cleanup } = await renderWelcome()
     expect(host.querySelector('[data-welcome-screen]')).toBeTruthy()
-    expect(host.textContent).toContain('Ranked')
-    expect(host.textContent).toContain('Gym')
+    expect(host.textContent).toContain(WELCOME_BRAND)
+    expect(host.textContent).toContain(WELCOME_TAGLINE_L1)
+    expect(host.textContent).toContain(WELCOME_TAGLINE_L2)
     expect(host.textContent).toContain(WELCOME_TITLE)
-    expect(host.textContent).toContain(WELCOME_SUBTITLE)
-    expect(host.textContent).toContain(WELCOME_CTA)
-    expect(host.textContent).toContain(WELCOME_BETA)
-    expect(host.textContent).toContain('Conditions d’utilisation')
-    expect(host.textContent).toContain('Politique de confidentialité')
-    expect(host.textContent).not.toMatch(/haltère|dumbbell|barre|raquette|ballon/i)
+    expect(host.textContent).toContain(WELCOME_CTA_START)
+    expect(host.textContent).toContain(WELCOME_CTA_LOGIN)
+    expect(host.textContent).toContain('Déjà un compte ?')
     expect(host.textContent).not.toContain('Récupération des données')
     expect(host.textContent).not.toContain('Chargement')
 
     const imgs = [...host.querySelectorAll('img')]
-    expect(imgs).toHaveLength(1)
-    expect(host.querySelector('.welcome-screen__logo')).toBeNull()
-    expect(host.querySelector('.welcome-screen__texture')).toBeNull()
-
-    const hero = host.querySelector('[data-welcome-hero]') as HTMLImageElement
-    expect(hero.className).toContain('welcome-screen__hero')
-    expect(hero.src).toContain(WELCOME_HERO_PNG)
-    expect(host.querySelector(`source[srcset="${WELCOME_HERO_WEBP}"]`)).toBeTruthy()
+    expect(imgs.some((img) => img.getAttribute('src') === WELCOME_HERO_SRC)).toBe(true)
+    expect(imgs.some((img) => img.getAttribute('src') === AUTH_LOGO_SRC)).toBe(true)
 
     await cleanup()
   })
 
-  it('ouvre la connexion au CTA et expose les liens légaux réels', async () => {
-    const { host, onConnect, cleanup } = await renderWelcome()
-    const cta = [...host.querySelectorAll('button')].find((el) => el.textContent === WELCOME_CTA)
-    expect(cta).toBeTruthy()
-    expect((cta as HTMLButtonElement).className).not.toMatch(/gradient|glow/)
+  it('COMMENCER et Se connecter appellent les handlers', async () => {
+    const { host, onStart, onLogin, cleanup } = await renderWelcome()
+    const start = [...host.querySelectorAll('button')].find(
+      (el) => el.textContent === WELCOME_CTA_START,
+    )
+    const login = [...host.querySelectorAll('button')].find(
+      (el) => el.textContent === WELCOME_CTA_LOGIN,
+    )
+    expect(start).toBeTruthy()
+    expect(login).toBeTruthy()
     await act(async () => {
-      cta?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+      start?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
     })
-    expect(onConnect).toHaveBeenCalledTimes(1)
-
-    const terms = host.querySelector(`a[href="${LEGAL_TERMS_PATH}"]`)
-    const privacy = host.querySelector(`a[href="${LEGAL_PRIVACY_PATH}"]`)
-    expect(terms?.textContent).toBe('Conditions d’utilisation')
-    expect(privacy?.textContent).toBe('Politique de confidentialité')
-
+    expect(onStart).toHaveBeenCalledTimes(1)
+    await act(async () => {
+      login?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    })
+    expect(onLogin).toHaveBeenCalledTimes(1)
     await cleanup()
   })
 })

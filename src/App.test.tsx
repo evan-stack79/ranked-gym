@@ -55,7 +55,7 @@ describe('AppShell auth welcome', () => {
     await cleanup()
   })
 
-  it('affiche l’accueil seulement si déconnecté, sans ouvrir la feuille', async () => {
+  it('affiche l’accueil auth-v2 si déconnecté, sans feuille login', async () => {
     const openAuth = vi.fn()
     const { host, cleanup } = await renderShell({
       isLoading: false,
@@ -65,13 +65,21 @@ describe('AppShell auth welcome', () => {
     })
     expect(host.querySelector('[data-welcome-screen]')).toBeTruthy()
     expect(host.textContent).toContain(WELCOME_TITLE)
+    expect(host.textContent).toContain('COMMENCER')
     expect(document.querySelector('[role="dialog"]')).toBeNull()
     expect(openAuth).not.toHaveBeenCalled()
     const cta = [...host.querySelectorAll('button')].find((el) => el.textContent === 'Se connecter')
     await act(async () => {
       cta?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
     })
-    expect(openAuth).toHaveBeenCalledTimes(1)
+    expect(openAuth).not.toHaveBeenCalled()
+    expect(host.textContent).toMatch(/CONNEXION/)
+    expect(host.querySelector('input[placeholder="E-mail"]')).toBeTruthy()
+    expect(host.querySelector('input[placeholder="Mot de passe"]')).toBeTruthy()
+    expect(host.querySelector('input[placeholder="Pseudo"]')).toBeNull()
+    expect(host.querySelector('button[aria-label="Retour"]')).toBeTruthy()
+    expect(host.textContent).toContain('Pas encore de compte ?')
+    expect(host.textContent).toContain('Créer un compte')
     await cleanup()
   })
 

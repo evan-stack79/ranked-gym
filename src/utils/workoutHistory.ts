@@ -1,5 +1,6 @@
 import type { WorkoutNote } from '../types/training'
 import { todayKey } from './calories'
+import { MAX_RESOLVED_DURATION_MIN } from './sessionClock'
 import { exercisesVolume, estimateSessionDurationMin } from './strength'
 
 export type HistoryDayGroup = {
@@ -32,7 +33,13 @@ export function formatHistoryDayLabel(dateKey: string, now = new Date()): string
 }
 
 export function noteDurationMin(note: WorkoutNote): number {
-  if (note.durationMin != null && note.durationMin > 0) return note.durationMin
+  if (
+    note.durationMin != null &&
+    note.durationMin > 0 &&
+    note.durationMin <= MAX_RESOLVED_DURATION_MIN
+  ) {
+    return note.durationMin
+  }
   return estimateSessionDurationMin(note.exercises)
 }
 

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react'
-import { CloudBackupCard } from './CloudBackupCard'
 import { SettingsScreen } from '../settings/SettingsScreen'
 import { PersonalInformationScreen } from '../settings/PersonalInformationScreen'
 import { SecurityScreen } from '../settings/SecurityScreen'
@@ -303,6 +302,8 @@ function ProfileViewContent() {
           <SettingsScreen
             username="Invité"
             isAuthenticated={false}
+            xp={0}
+            currentStreak={0}
             onRequireAuth={() => requireAuth(() => navigate('boutiquePartenaires'))}
             onOpenRanked={() => navigate('ranked')}
             onOpenBoutiquePartenaires={() =>
@@ -326,6 +327,8 @@ function ProfileViewContent() {
           <SettingsScreen
             username="Invité"
             isAuthenticated={false}
+            xp={0}
+            currentStreak={0}
             onRequireAuth={() => requireAuth(() => navigate('pro'))}
             onOpenPro={() => requireAuth(() => navigate('pro'))}
             onOpenProEngagement={() => navigate('proEngagement')}
@@ -342,10 +345,14 @@ function ProfileViewContent() {
 
   if (!isAuthenticated || !user) {
     return (
-      <div className="flex flex-col gap-6 pb-4 ios-fade-up">
+      <div className="ios-fade-up">
         <SettingsScreen
           username="Invité"
           isAuthenticated={false}
+          xp={0}
+          level={1}
+          currentStreak={0}
+          ghostModeEnabled={false}
           onRequireAuth={() => requireAuth(() => undefined)}
           onViewProfile={() => requireAuth(() => navigate('personalInfo'))}
           onOpenPersonalInfo={() => requireAuth(() => navigate('personalInfo'))}
@@ -362,7 +369,6 @@ function ProfileViewContent() {
           onOpenPro={() => requireAuth(() => navigate('pro'))}
           onOpenProEngagement={() => navigate('proEngagement')}
         />
-        <CloudBackupCard />
       </div>
     )
   }
@@ -371,13 +377,22 @@ function ProfileViewContent() {
   const discipline = getDiscipline(disciplineId)
 
   return (
-    <div className="flex flex-col gap-6 pb-4 ios-fade-up">
+    <div className="ios-fade-up">
       <SettingsScreen
         username={username}
         avatarUrl={profile?.avatar_url}
         email={user.email}
         isAuthenticated
         profileDiscipline={profile?.discipline ?? discipline.label}
+        createdAt={profile?.created_at}
+        xp={profile?.xp ?? 0}
+        level={profile?.level ?? 1}
+        currentStreak={profile?.current_streak ?? 0}
+        ghostModeEnabled={resolveGhostModeEnabled(profile)}
+        ghostSaving={ghostSaving}
+        onGhostModeChange={(enabled) => {
+          void handleGhostModeChange(enabled)
+        }}
         userId={user.id}
         onViewProfile={() => navigate('personalInfo')}
         onOpenPersonalInfo={() => navigate('personalInfo')}

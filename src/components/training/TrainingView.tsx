@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import './trainView.css'
 import { ChevronLeft } from 'lucide-react'
 import type { TrainingState, WorkoutNote } from '../../types/training'
@@ -69,7 +69,9 @@ import {
   resolveSessionKind,
 } from '../../utils/trainHub'
 import { TrainActivitySheet, type QuickActivityId } from './TrainActivitySheet'
+import { TrainExploreUI } from './TrainExploreUI'
 import { TrainScreenUI } from './TrainScreenUI'
+import { trainV2HeroMeta, trainV2HeroTitle } from './TrainV2Hub'
 import { buildTrainScreenModel } from './trainScreenModel'
 import {
   formatSessionClock,
@@ -96,6 +98,7 @@ export function TrainingView({
   onGoToLobby,
   openActivitySheet = false,
   openHistory = false,
+  affluence,
 }: {
   launchRoutineId?: string | null
   resumeActiveWorkout?: boolean
@@ -105,6 +108,8 @@ export function TrainingView({
   openActivitySheet?: boolean
   /** Accueil gallery « Récent » — ouvre le panneau Historique. */
   openHistory?: boolean
+  /** Slot carte Affluence (GymCrowdCardContainer) sous la séance du jour. */
+  affluence?: ReactNode
 }) {
   const {
     isLoading: isBootLoading,
@@ -606,6 +611,32 @@ export function TrainingView({
     applyDiscipline(nextDiscipline, sportId)
   }
 
+  const launchSport = useCallback(
+    (sportId: string) => {
+      if (state.activeWorkoutDraft) {
+        handleTodayPrimary()
+        return
+      }
+      const sport = getSportById(sportId)
+      if (!sport) return
+
+      const nextDisc = disciplineFromSportCategory(sport.category, sport.id)
+      applySport(sport.id)
+      showToast(`${sport.name} · mode ${getDiscipline(nextDisc).shortLabel}`)
+
+      const kind = trainSessionKindForSport(sport.id)
+      if (kind === 'strength') {
+        setState(startFreeWorkoutSession(sport.id))
+        openNotebook(null, null, false, true)
+      } else if (kind === 'endurance') {
+        setPanel('endurance')
+      } else {
+        setCardioOpen(true)
+      }
+    },
+    [state.activeWorkoutDraft, handleTodayPrimary, openNotebook, showToast],
+  )
+
   const confirmCardio = async () => {
     const kcalPerHour = sport?.kcalPerHour ?? 500
     const estimated = estimateSessionKcal(durationMin, kcalPerHour, profile.weightKg ?? 70)
@@ -738,20 +769,46 @@ export function TrainingView({
 
       {panel === 'creneau' ? <CreneauFlow onBack={goHub} /> : null}
 
-      {panel === 'hub' ? (
-        <TrainScreenUI
-          embedded
-          days={trainScreenModel.days}
-          hero={trainScreenModel.hero}
-          stats={trainScreenModel.stats}
-          gauges={trainScreenModel.gauges}
-          sessions={trainScreenModel.sessions}
-          onSelectDay={setSelectedDateKey}
-          onLaunch={handleTodayPrimary}
-          onSettings={() => setPanel('agenda')}
-          onPlayNav={handleTodayPrimary}
-        />
-      ) : null}
+      {panel === 'hub'
+        ? (() => {
+            const TRAIN_EXPLORE = true
+            if (TRAIN_EXPLORE) {
+              const exploreTitle =
+                todayCard.cta === 'choose_activity' ? undefined : trainV2HeroTitle(todayCard)
+              const exploreMeta =
+                todayCard.cta === 'choose_activity' ? undefined : trainV2HeroMeta(todayCard)
+              return (
+                <TrainExploreUI
+                  onLaunch={handleTodayPrimary}
+                  onLaunchSport={launchSport}
+                  onPlan={() => setPanel('agenda')}
+                  onOpenNote={(id) => {
+                    setFocusNoteId(id)
+                    setPanel('history')
+                  }}
+                  notes={state.workoutNotes}
+                  title={exploreTitle}
+                  meta={exploreMeta}
+                />
+              )
+            }
+            return (
+              <TrainScreenUI
+                embedded
+                days={trainScreenModel.days}
+                hero={trainScreenModel.hero}
+                stats={trainScreenModel.stats}
+                gauges={trainScreenModel.gauges}
+                sessions={trainScreenModel.sessions}
+                affluence={affluence}
+                onSelectDay={setSelectedDateKey}
+                onLaunch={handleTodayPrimary}
+                onSettings={() => setPanel('agenda')}
+                onPlayNav={handleTodayPrimary}
+              />
+            )
+          })()
+        : null}
 
       {panel === 'notebook' ? (
         showStrengthTools ? (
@@ -915,19 +972,7 @@ export function TrainingView({
         selectedId={state.primarySportId}
         onClose={() => setSportOpen(false)}
         onSelect={(s) => {
-          const nextDisc = disciplineFromSportCategory(s.category, s.id)
-          applySport(s.id)
-          showToast(`${s.name} · mode ${getDiscipline(nextDisc).shortLabel}`)
-
-          const kind = trainSessionKindForSport(s.id)
-          if (kind === 'strength') {
-            setState(startFreeWorkoutSession(s.id))
-            openNotebook(null, null, false, true)
-          } else if (kind === 'endurance') {
-            setPanel('endurance')
-          } else {
-            setCardioOpen(true)
-          }
+          launchSport(s.id)
         }}
       />
 

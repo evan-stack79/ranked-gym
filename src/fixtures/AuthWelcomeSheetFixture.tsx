@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
-import { WelcomeScreen } from '../components/auth/WelcomeScreen'
 import { AuthBottomSheet } from '../components/auth/AuthBottomSheet'
+import { AuthV2Flow } from '../components/auth/AuthV2Flow'
 import { AuthStateProvider } from '../context/AuthContext'
+import { LEGAL_PRIVACY_PATH, LEGAL_TERMS_PATH } from '../components/legal/legalRoutes'
 import { buildAuthContextValue } from '../test/authFixtureValue'
 
-/** Welcome + feuille login (erreurs / oubli) sans session réelle. */
+/** Welcome auth-v2 + feuille forgot/recovery (erreurs) sans session réelle. */
 export function AuthWelcomeSheetFixture() {
   const params = new URLSearchParams(window.location.search)
   const errorKey = params.get('error')
@@ -17,11 +18,11 @@ export function AuthWelcomeSheetFixture() {
           ? 'Session expirée. Reconnecte-toi.'
           : errorKey === 'offline'
             ? 'Connexion réseau impossible. Vérifie ta connexion puis réessaie.'
-          : errorKey === 'signup-disabled'
-            ? 'Les inscriptions sont fermées pour le moment. Contacte le support Ranked Gym.'
-            : errorKey === 'throttle'
-              ? 'Trop de tentatives. Réessaie dans quelques minutes.'
-              : null
+            : errorKey === 'signup-disabled'
+              ? 'Les inscriptions sont fermées pour le moment. Contacte le support Ranked Gym.'
+              : errorKey === 'throttle'
+                ? 'Trop de tentatives. Réessaie dans quelques minutes.'
+                : null
   const infoKey = params.get('info')
   const authInfo =
     infoKey === 'manual-reset'
@@ -45,7 +46,11 @@ export function AuthWelcomeSheetFixture() {
 
   return (
     <AuthStateProvider value={value}>
-      <WelcomeScreen onConnect={() => setAuthOpen(true)} />
+      <AuthV2Flow
+        onOpenLegal={(path: typeof LEGAL_TERMS_PATH | typeof LEGAL_PRIVACY_PATH) => {
+          window.location.assign(path)
+        }}
+      />
       <AuthBottomSheet />
     </AuthStateProvider>
   )

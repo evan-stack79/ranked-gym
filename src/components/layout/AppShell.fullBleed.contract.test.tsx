@@ -1,12 +1,8 @@
 /** @vitest-environment jsdom */
 /**
- * IPA #131 (iPhone 17) — bandes noires L/R (~24px) + tab au-dessus d’une bande bas.
- *
- * Cause réelle (pas le letterbox LaunchScreen, status bar overlay OK) :
- * - Floating pill : `width: calc(100vw - 2.5rem)` → ~20–24 px de marge L/R
- * - `bottom: max(..., safe-area-inset-bottom)` → bande noire sous la tab
- *
- * Contrat : shell/root pleine largeur ; tab flush bas avec un seul safe-area interne.
+ * Shell pleine largeur + pilule flottante (maquette verre).
+ * La pilule a des gouttières `inset-x-rg-screen` et un `bottom` au-dessus
+ * de la safe-area — ce n’est plus le flush IPA #131 (bandes noires).
  */
 import { readFileSync } from 'node:fs'
 import { act } from 'react'
@@ -32,7 +28,7 @@ vi.mock('../../hooks/useAdaptiveBottomNav', () => ({
   }),
 }))
 
-describe('App shell / BottomNav — full-bleed (IPA #131)', () => {
+describe('App shell / BottomNav — full-bleed shell + floating pill', () => {
   let host: HTMLDivElement
   let root: Root
 
@@ -47,7 +43,7 @@ describe('App shell / BottomNav — full-bleed (IPA #131)', () => {
     host.remove()
   })
 
-  it('floating pill : pleine largeur, bottom 0, safe-area uniquement en padding-bottom', async () => {
+  it('floating pill : inset-x-rg-screen, bottom au-dessus de la safe-area', async () => {
     await act(async () => {
       root.render(
         <BottomNav
@@ -62,13 +58,14 @@ describe('App shell / BottomNav — full-bleed (IPA #131)', () => {
       '[data-bottom-nav-variant="floating-pill"]',
     ) as HTMLElement | null
     expect(nav).toBeTruthy()
-    expect(nav?.getAttribute('data-bottom-nav-edge')).toBe('flush')
-    expect(nav?.className).toMatch(/\binset-x-0\b/)
-    expect(nav?.className).toMatch(/\bbottom-0\b/)
+    expect(nav?.getAttribute('data-bottom-nav-edge')).toBe('floating')
+    expect(nav?.className).toMatch(/\binset-x-rg-screen\b/)
+    expect(nav?.className).toMatch(/\bh-16\b/)
+    expect(nav?.className).toMatch(/\brounded-full\b/)
     expect(nav?.className).not.toMatch(/left-1\/2/)
     expect(nav?.style.width).not.toMatch(/100vw\s*-\s*2\.5rem/)
-    expect(nav?.style.bottom).toBe('')
-    expect(nav?.style.paddingBottom).toMatch(/safe-area-inset-bottom/)
+    expect(nav?.style.bottom).toMatch(/13px/)
+    expect(nav?.style.bottom).toMatch(/safe-area-inset-bottom/)
   })
 
   it('dock : flush bas + safe-area interne (pas left-3/right-3 ni bottom offset)', async () => {
@@ -113,12 +110,12 @@ describe('App shell / BottomNav — full-bleed (IPA #131)', () => {
     expect(shell?.className).not.toMatch(/\bmx-auto\b/)
   })
 
-  it('source BottomNav : plus de calc(100vw - 2.5rem) ni bottom:max(safe-area)', () => {
+  it('source BottomNav : pilule flottante sans calc(100vw - 2.5rem)', () => {
     const src = readFileSync('src/components/layout/BottomNav.tsx', 'utf8')
-    // Only style assignments — comments may mention the old bug.
     expect(src).not.toMatch(/width:\s*'[^']*100vw\s*-\s*2\.5rem/)
     expect(src).not.toMatch(/bottom:\s*'max\(0\.[57]5rem/)
-    expect(src).toMatch(/data-bottom-nav-edge="flush"/)
-    expect(src).toMatch(/paddingBottom/)
+    expect(src).toMatch(/data-bottom-nav-edge="floating"/)
+    expect(src).toMatch(/inset-x-rg-screen/)
+    expect(src).toMatch(/13px/)
   })
 })

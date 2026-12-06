@@ -1,8 +1,9 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { isAccueilGalleryEnabled } from '../../backend/accueilGalleryFeatureFlag'
 import { useAuth } from '../../context/AuthContext'
 import { BrandMark } from '../brand/BrandMark'
 import { BottomNav } from './BottomNav'
+import { PlayMenu } from './PlayMenu'
 import { StreakCelebrationHost } from '../streak/StreakCelebrationHost'
 import { RankUpCelebrationHost } from '../ranked/RankUpCelebrationHost'
 import { SleepMorningHost } from '../home/SleepMorningHost'
@@ -44,6 +45,7 @@ export function AppLayout({
     skip,
     dismiss,
   } = useRestTimerContext()
+  const [playMenuOpen, setPlayMenuOpen] = useState(false)
 
   const streakCelebrationActive = Boolean(streakCelebration)
   const showHeader = shouldShowBrandHeader(activeTab, chromeHidden, contentFullBleed)
@@ -54,7 +56,7 @@ export function AppLayout({
   const floatingPillNav = isAccueilGalleryEnabled()
   const sleepTab = activeTab === 'sleep'
   /** Train hub (TrainScreenUI) + Mon créneau full-bleed + immersive chrome. */
-  const edgeToEdge = chromeHidden || contentFullBleed || activeTab === 'training'
+  const edgeToEdge = chromeHidden || contentFullBleed || activeTab === 'training' || activeTab === 'home'
 
   useEffect(() => {
     if (floatingPillNav) {
@@ -66,6 +68,50 @@ export function AppLayout({
       delete document.documentElement.dataset.bottomNavPreview
     }
   }, [floatingPillNav])
+
+  /**
+   * Accueil (HomeScreenContainer) ne clearait pas `data-cold-launch-landing`.
+   * Tant que l’attribut reste, l’animation fill sur [data-bottom-nav-host]
+   * piège le stacking de la nav fixed (pilule invisible / non cliquable sur iOS).
+   */
+  useEffect(() => {
+    const clearColdLandingNavLock = () => {
+      delete document.documentElement.dataset.coldLaunchLanding
+    }
+
+    if (
+      document.documentElement.dataset.coldLaunchLanding === '1' &&
+      document.documentElement.dataset.coldLaunchPlayed === '1'
+    ) {
+      clearColdLandingNavLock()
+    }
+
+    let clearTimer: number | undefined
+    const onColdLanding = () => {
+      window.clearTimeout(clearTimer)
+      // delay 120ms + duration 220ms — puis retirer le sélecteur CSS.
+      clearTimer = window.setTimeout(clearColdLandingNavLock, 360)
+    }
+    window.addEventListener('ranked-gym:cold-launch-landing', onColdLanding)
+    return () => {
+      window.clearTimeout(clearTimer)
+      window.removeEventListener('ranked-gym:cold-launch-landing', onColdLanding)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!showBottomNav || bottomNavObscured) setPlayMenuOpen(false)
+  }, [showBottomNav, bottomNavObscured])
+
+  const handleTabChange = (tab: TabId) => {
+    setPlayMenuOpen(false)
+    onTabChange(tab)
+  }
+
+  const handleStartTraining = () => {
+    setPlayMenuOpen(false)
+    onStartTraining()
+  }
 
   return (
     <div
@@ -121,7 +167,7 @@ export function AppLayout({
 
       <main
         ref={mainRef}
-        className={`relative z-10 min-h-0 w-full flex-1 overflow-x-clip overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch] ${
+        className={`relative z-10 min-h-0 w-full flex-1 overflow-x-clip overflow-y-auto overscroll-y-none [-webkit-overflow-scrolling:touch] ${
           edgeToEdge ? 'max-w-none' : ''
         }`}
         style={
@@ -205,13 +251,22 @@ export function AppLayout({
               inert={bottomNavObscured ? true : undefined}
               aria-hidden={bottomNavObscured ? true : undefined}
             >
+              <PlayMenu
+                open={playMenuOpen}
+                hasActiveWorkout={hasActiveWorkout}
+                onClose={() => setPlayMenuOpen(false)}
+                onStartTraining={handleStartTraining}
+                onTabChange={handleTabChange}
+              />
               <BottomNav
                 activeTab={activeTab}
-                onTabChange={onTabChange}
-                onStartTraining={onStartTraining}
+                onTabChange={handleTabChange}
+                onStartTraining={handleStartTraining}
                 hasActiveWorkout={hasActiveWorkout}
                 compact={bottomNavMode === 'compact'}
                 onExpand={expand}
+                playMenuOpen={playMenuOpen}
+                onTogglePlayMenu={() => setPlayMenuOpen((open) => !open)}
               />
             </div>
           ) : null}

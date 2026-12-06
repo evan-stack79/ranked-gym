@@ -121,7 +121,7 @@ describe('AppLayout — barre marque sticky Nutrition', () => {
     expect(header?.className).toContain('top-0')
     expect(header?.className).toContain('shrink-0')
     expect(main?.className).toMatch(/overflow-y-auto/)
-    expect(main?.className).toMatch(/overscroll-y-contain/)
+    expect(main?.className).toMatch(/overscroll-y-none/)
     expect(host.querySelector('nav[aria-label="Navigation principale"]')).not.toBeNull()
     // Safe-area seule sur le header — pas de max(fixe, safe-area) empilé sur l’inner.
     expect(header?.style.paddingTop).toContain('safe-area-inset-top')
@@ -162,19 +162,30 @@ describe('AppLayout — barre marque sticky Nutrition', () => {
     expect(host.querySelector('nav[aria-label="Navigation principale"]')).not.toBeNull()
   })
 
-  it('n’affiche pas la barre sur Accueil (home)', () => {
+  it('n’affiche pas la barre sur Accueil (home) — edge-to-edge, safe-area au contenu', () => {
     ;({ root, host } = renderLayout('home'))
     expect(host.querySelector('[data-app-brand-header]')).toBeNull()
     expect(host.querySelector('nav[aria-label="Navigation principale"]')).not.toBeNull()
-    const content = host.querySelector('.mx-auto.w-full.max-w-lg') as HTMLElement | null
-    expect(content).not.toBeNull()
-    expect(content?.style.paddingTop).toContain('safe-area-inset-top')
+    // Accueil plein bord : pas de px-5 / paddingTop AppLayout (HomeScreenUI gère le safe-area).
+    expect(host.querySelector('.mx-auto.w-full.max-w-lg')).toBeNull()
+    const pad = host.querySelector('[data-app-content-pad]') as HTMLElement | null
+    expect(pad).not.toBeNull()
+    expect(pad?.className).toMatch(/max-w-none/)
+    expect(pad?.style.paddingTop || '').not.toContain('safe-area-inset-top')
   })
 
   it('n’affiche pas la barre sur Profil', () => {
     ;({ root, host } = renderLayout('profile'))
     expect(host.querySelector('[data-app-brand-header]')).toBeNull()
     expect(host.querySelector('nav[aria-label="Navigation principale"]')).not.toBeNull()
+  })
+
+  it('retire data-cold-launch-landing coincé pour rendre la nav pilule', async () => {
+    document.documentElement.dataset.coldLaunchLanding = '1'
+    document.documentElement.dataset.coldLaunchPlayed = '1'
+    ;({ root, host } = renderLayout('home'))
+    expect(host.querySelector('nav[aria-label="Navigation principale"]')).not.toBeNull()
+    expect(document.documentElement.dataset.coldLaunchLanding).toBeUndefined()
   })
 
   it('contentFullBleed : pas de barre marque, Tab Bar conservée, pad full-bleed', async () => {

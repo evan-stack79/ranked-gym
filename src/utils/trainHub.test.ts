@@ -556,6 +556,56 @@ describe('formatSessionSummary — multisport', () => {
     ).toBe('1 exo · 2 séries · 50 min')
   })
 
+  it('musculation : durationMin absurde (>12 h) → estimation séries, pas 25040', () => {
+    const squat = note({
+      id: 'squat-absurd',
+      title: 'SQUAT',
+      sessionKind: 'strength',
+      sportId: 'musculation',
+      durationMin: 25_040,
+      exercises: [
+        {
+          id: 'a',
+          name: 'Squat',
+          sets: [
+            { reps: 5, weightKg: 100 },
+            { reps: 5, weightKg: 100 },
+            { reps: 5, weightKg: 100 },
+          ],
+        },
+      ],
+    })
+    expect(formatSessionSummary(squat)).toBe('1 exo · 3 séries · 15 min')
+    expect(hubActiveMinutes(squat)).toBe(15)
+  })
+
+  it('durée réaliste courte (2 min) conservée', () => {
+    expect(
+      formatSessionSummary(
+        note({
+          id: 'short',
+          title: 'Quick',
+          sessionKind: 'strength',
+          durationMin: 2,
+          exercises: [
+            { id: 'a', name: 'Curl', sets: [{ reps: 10, weightKg: 20 }] },
+          ],
+        }),
+      ),
+    ).toBe('1 exo · 1 série · 2 min')
+    expect(
+      hubActiveMinutes(
+        note({
+          id: 'short2',
+          title: 'Quick',
+          sessionKind: 'strength',
+          durationMin: 2,
+          exercises: [{ id: 'a', name: 'Curl', sets: [{ reps: 10, weightKg: 20 }] }],
+        }),
+      ),
+    ).toBe(2)
+  })
+
   it('course : durée + distance + allure si calculable', () => {
     expect(
       formatSessionSummary(
