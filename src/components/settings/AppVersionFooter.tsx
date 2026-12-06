@@ -8,12 +8,12 @@ export function AppVersionFooter() {
   const { buildLabel, updateReady, applyUpdate } = usePwaUpdate()
 
   return (
-    <div className="flex flex-col items-center gap-2 px-2 pt-1" data-testid="app-version-footer">
+    <div className="flex flex-col items-center gap-2 px-2 pt-2" data-testid="app-version-footer">
       <p
-        className="text-center text-[11px] leading-none tracking-wide text-[#717C83]"
+        className="text-center text-[12px] leading-none tracking-wide text-white/35"
         data-testid="app-build-version"
       >
-        {buildLabel}
+        Ranked Gym · {buildLabel}
       </p>
       {updateReady ? (
         <button

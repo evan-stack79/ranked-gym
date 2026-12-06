@@ -1,32 +1,65 @@
 import type { LucideIcon } from 'lucide-react'
 import { ChevronRight } from 'lucide-react'
+import type { ReactNode } from 'react'
 
 interface SettingsMenuRowProps {
   icon: LucideIcon
   label: string
   onClick?: () => void
+  href?: string
   showChevron?: boolean
+  trailing?: ReactNode
+  danger?: boolean
 }
 
+/** Ligne menu Réglages — h56, icône 22, séparateur géré par le parent. */
 export function SettingsMenuRow({
   icon: Icon,
   label,
   onClick,
+  href,
   showChevron = true,
+  trailing,
+  danger = false,
 }: SettingsMenuRowProps) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="ios-press flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors active:bg-white/[0.04]"
-    >
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] text-[#EBEBF5]">
-        <Icon className="h-[18px] w-[18px]" strokeWidth={2} />
+  const className = `settings-v2-row ios-press flex w-full items-center gap-3 px-4 text-left ${
+    danger ? 'settings-v2-row--danger' : ''
+  }`
+  const body = (
+    <>
+      <Icon
+        className={`h-[22px] w-[22px] shrink-0 ${danger ? 'text-[#ff0702]' : 'text-white'}`}
+        strokeWidth={1.85}
+      />
+      <span
+        className={`min-w-0 flex-1 text-[17px] font-semibold ${
+          danger ? 'text-[#ff0702]' : 'text-white'
+        }`}
+      >
+        {label}
       </span>
-      <span className="min-w-0 flex-1 text-[16px] font-medium text-white">{label}</span>
-      {showChevron && (
-        <ChevronRight className="h-5 w-5 shrink-0 text-[#717C83]" strokeWidth={2} />
-      )}
+      {trailing}
+      {showChevron && !trailing ? (
+        <ChevronRight
+          className="h-5 w-5 shrink-0 text-white/35"
+          strokeWidth={2}
+          aria-hidden
+        />
+      ) : null}
+    </>
+  )
+
+  if (href) {
+    return (
+      <a href={href} className={className}>
+        {body}
+      </a>
+    )
+  }
+
+  return (
+    <button type="button" onClick={onClick} className={className}>
+      {body}
     </button>
   )
 }

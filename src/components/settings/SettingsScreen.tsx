@@ -1,19 +1,28 @@
 import { useEffect, useRef, useState } from 'react'
 import {
+  Bell,
+  ChevronLeft,
   ChevronRight,
   CreditCard,
-  HeartHandshake,
+  Dumbbell,
+  EyeOff,
+  FileText,
+  Gift,
+  HandHeart,
+  Heart,
   HeartPulse,
   Info,
+  LifeBuoy,
+  Lock,
   LogOut,
   MessageCircle,
+  MoreHorizontal,
   Pencil,
-  Settings2,
+  Ruler,
   Shield,
-  Gift,
+  Trash2,
   Trophy,
   UserRound,
-  HandHeart,
 } from 'lucide-react'
 import { isCameraHeartRateEnabled } from '../../native/cameraHeartRate'
 import { Avatar } from '../ui/Avatar'
@@ -23,6 +32,7 @@ import { DisciplinePicker } from '../discipline/DisciplinePicker'
 import { AppVersionFooter } from './AppVersionFooter'
 import { ProPassCard } from './ProPassCard'
 import { SettingsMenuRow } from './SettingsMenuRow'
+import { DeleteAccountSheet } from './DeleteAccountSheet'
 import {
   disciplineFromLabel,
   getDiscipline,
@@ -30,10 +40,11 @@ import {
 } from '../../data/disciplines'
 import { BETA_FEEDBACK_SETTINGS_LABEL } from '../../content/betaFeedbackCopy'
 import { canOpenBetaFeedback } from '../../services/betaFeedbackAccess'
+import { loadProfileStats } from '../../services/profileStats'
+import { getRankFromLevel } from '../../utils/rank'
+import { LEGAL_PRIVACY_PATH, LEGAL_TERMS_PATH } from '../legal/legalRoutes'
 
-const PRO_PASS_DISMISSED_KEY = 'ranked-gym:pro-pass-dismissed'
-
-export type SettingsSheet = 'payment' | 'preferences' | null
+export type SettingsSheet = 'payment' | 'preferences' | 'sport' | null
 
 export type SettingsMenuId =
   | 'personal'
@@ -56,6 +67,13 @@ interface SettingsScreenProps {
   email?: string
   isAuthenticated: boolean
   profileDiscipline?: string
+  createdAt?: string | null
+  xp?: number
+  level?: number
+  currentStreak?: number
+  ghostModeEnabled?: boolean
+  ghostSaving?: boolean
+  onGhostModeChange?: (enabled: boolean) => void
   onViewProfile?: () => void
   onOpenPersonalInfo?: () => void
   onOpenSecurity?: () => void
@@ -77,20 +95,42 @@ interface SettingsScreenProps {
   onAvatarUpdated?: (url: string) => void
 }
 
-function readProPassDismissed(): boolean {
-  try {
-    return localStorage.getItem(PRO_PASS_DISMISSED_KEY) === '1'
-  } catch {
-    return false
-  }
+function formatMemberSince(createdAt?: string | null): string | null {
+  if (!createdAt) return null
+  const date = new Date(createdAt)
+  if (Number.isNaN(date.getTime())) return null
+  const monthYear = date.toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' })
+  return `Membre depuis ${monthYear}`
 }
 
-function writeProPassDismissed() {
-  try {
-    localStorage.setItem(PRO_PASS_DISMISSED_KEY, '1')
-  } catch {
-    /* ignore */
-  }
+function formatStatNumber(value: number): string {
+  return Math.max(0, Math.floor(value || 0)).toLocaleString('fr-FR')
+}
+
+function SettingsToggle({
+  checked,
+  onChange,
+  disabled = false,
+  label,
+}: {
+  checked: boolean
+  onChange: (next: boolean) => void
+  disabled?: boolean
+  label: string
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      disabled={disabled}
+      onClick={() => onChange(!checked)}
+      className={`settings-v2-toggle ${checked ? 'is-on' : ''}`}
+    >
+      <span className="settings-v2-toggle__knob" />
+    </button>
+  )
 }
 
 export function SettingsScreen({
@@ -98,6 +138,13 @@ export function SettingsScreen({
   avatarUrl,
   isAuthenticated,
   profileDiscipline,
+  createdAt,
+  xp = 0,
+  level = 1,
+  currentStreak = 0,
+  ghostModeEnabled = false,
+  ghostSaving = false,
+  onGhostModeChange,
   onViewProfile,
   onOpenPersonalInfo,
   onOpenSecurity,
@@ -119,24 +166,52 @@ export function SettingsScreen({
   onAvatarUpdated,
 }: SettingsScreenProps) {
   const showGiveFeedback = canOpenBetaFeedback()
+  const showHeartRate = isCameraHeartRateEnabled()
   const avatarInputRef = useRef<HTMLInputElement>(null)
-  const [proDismissed, setProDismissed] = useState(readProPassDismissed)
   const [sheet, setSheet] = useState<SettingsSheet>(null)
+  const [deleteOpen, setDeleteOpen] = useState(false)
   const [avatarUploading, setAvatarUploading] = useState(false)
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null)
   const [avatarError, setAvatarError] = useState<string | null>(null)
+  const [sessionCount, setSessionCount] = useState(0)
+  // TODO: brancher les préférences notifications (persistance / push).
+  const [notificationsOn, setNotificationsOn] = useState(true)
   const [disciplineId, setDisciplineId] = useState<AppDisciplineId>(() =>
     disciplineFromLabel(profileDiscipline) || 'musculation',
   )
 
   const displayAvatarUrl = avatarPreview || avatarUrl || null
   const canEditAvatar = Boolean(userId && isAuthenticated)
+  const memberSince = formatMemberSince(createdAt)
+  const rankLabel = getRankFromLevel(level).label
+  const disciplineLabel = getDiscipline(disciplineId).label
+  const offlineZeros = !isAuthenticated
+  const displaySessions = offlineZeros ? 0 : sessionCount
+  const displayXp = offlineZeros ? 0 : xp
+  const displayStreak = offlineZeros ? 0 : currentStreak
 
   useEffect(() => {
     if (profileDiscipline) {
       setDisciplineId(disciplineFromLabel(profileDiscipline))
     }
   }, [profileDiscipline])
+
+  useEffect(() => {
+    let cancelled = false
+    if (!isAuthenticated) {
+      setSessionCount(0)
+      return
+    }
+    void loadProfileStats({
+      userId: userId ?? null,
+      streakDays: currentStreak,
+    }).then((stats) => {
+      if (!cancelled) setSessionCount(stats.sessionCount)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [isAuthenticated, userId, currentStreak])
 
   const openAvatarPicker = () => {
     if (!canEditAvatar || avatarUploading) return
@@ -199,202 +274,280 @@ export function SettingsScreen({
     onOpenSecurity?.()
   }
 
-  const menuSections: Array<{
-    title?: string
-    items: Array<{ id: SettingsMenuId; icon: typeof UserRound; label: string }>
-  }> = [
-    {
-      items: [
-        { id: 'personal', icon: UserRound, label: 'Mon profil' },
-        { id: 'ranked', icon: Trophy, label: 'Ranked Force / Discipline' },
-        { id: 'boutiquePartenaires', icon: Gift, label: 'Boutique partenaires' },
-        { id: 'privacy', icon: Shield, label: 'Compte et vie privée' },
-        { id: 'healthSituations', icon: HeartHandshake, label: 'Situations de santé' },
-        { id: 'energyInfo', icon: Info, label: 'À propos' },
-        { id: 'pro', icon: CreditCard, label: 'Ranked Pro' },
-        {
-          id: 'proEngagement',
-          icon: HandHeart,
-          label: 'Notre engagement 6 %',
-        },
-        { id: 'payment', icon: CreditCard, label: 'Paiement' },
-        { id: 'preferences', icon: Settings2, label: 'Préférences' },
-        ...(isCameraHeartRateEnabled()
-          ? [{ id: 'cameraHeartRate' as const, icon: HeartPulse, label: 'Mesurer mon pouls' }]
-          : []),
-      ],
-    },
-    {
-      title: 'Aide',
-      items: [
-        ...(showGiveFeedback
-          ? [{ id: 'giveFeedback' as const, icon: MessageCircle, label: BETA_FEEDBACK_SETTINGS_LABEL }]
-          : []),
-        { id: 'needToTalk', icon: HeartHandshake, label: "Besoin d'en parler ?" },
-      ],
-    },
-  ]
+  const requireThen = (fn?: () => void) => {
+    if (!isAuthenticated) {
+      onRequireAuth?.()
+      return
+    }
+    fn?.()
+  }
 
   return (
-    <div className="flex flex-col gap-6 pb-6">
-      <div className="flex w-full items-center gap-4 rounded-2xl px-1 py-1">
-        <div className="relative shrink-0">
+    <div className="settings-v2" data-testid="settings-v2">
+      <div className="settings-v2-hero">
+        <div className="settings-v2-hero__bg" aria-hidden />
+        <div className="settings-v2-hero__glow" aria-hidden />
+        <div className="settings-v2-hero__fade" aria-hidden />
+
+        <div className="settings-v2-hero__top">
           <button
             type="button"
-            onClick={canEditAvatar ? openAvatarPicker : openPersonal}
-            disabled={avatarUploading}
-            className="ios-press relative rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#FF0702]/55 disabled:opacity-100"
-            aria-label={canEditAvatar ? 'Changer la photo de profil' : `Avatar de ${username}`}
+            className="settings-v2-icon-btn ios-press"
+            aria-label="Retour"
+            onClick={() => {
+              // TODO: retour hors racine Profil (déjà à la racine de l’onglet).
+            }}
           >
-            <Avatar
-              username={username}
-              imageUrl={displayAvatarUrl}
-              size="xl"
-              loading={avatarUploading}
-              className="ring-2 ring-[#FF0702]/35"
-            />
-            {canEditAvatar ? (
-              <span
-                className="absolute -bottom-0.5 -right-0.5 flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/20 bg-[#25282A] text-white shadow-[0_4px_12px_rgb(0_0_0_/0.45)]"
-                aria-hidden
-              >
-                <Pencil className="h-3 w-3" strokeWidth={2.5} />
-              </span>
-            ) : null}
+            <ChevronLeft className="h-5 w-5 text-white" strokeWidth={2.25} />
           </button>
-          <input
-            ref={avatarInputRef}
-            type="file"
-            accept="image/*"
-            className="sr-only"
-            onChange={(e) => void handleAvatarChange(e)}
-            tabIndex={-1}
-          />
+          <button
+            type="button"
+            className="settings-v2-icon-btn ios-press"
+            aria-label="Plus d’options"
+            onClick={() => {
+              // TODO: menu contextuel Profil (…).
+            }}
+          >
+            <MoreHorizontal className="h-5 w-5 text-white" strokeWidth={2.25} />
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={openPersonal}
-          className="ios-press min-w-0 flex-1 text-left"
-        >
-          <p className="truncate text-[22px] font-bold tracking-tight text-white">{username}</p>
-          <p className="mt-0.5 flex items-center gap-1 text-[15px] text-[#ACB4BA]">
-            Voir mon profil
-            <ChevronRight className="h-4 w-4" strokeWidth={2.25} />
-          </p>
+
+        <div className="settings-v2-hero__identity">
+          <div className="relative mx-auto w-fit">
+            <button
+              type="button"
+              onClick={canEditAvatar ? openAvatarPicker : openPersonal}
+              disabled={avatarUploading}
+              className="settings-v2-avatar-btn ios-press relative rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#ff0702]/55 disabled:opacity-100"
+              aria-label={canEditAvatar ? 'Changer la photo de profil' : `Avatar de ${username}`}
+            >
+              <Avatar
+                username={username}
+                imageUrl={displayAvatarUrl}
+                size="xl"
+                loading={avatarUploading}
+                className="settings-v2-avatar"
+              />
+              {canEditAvatar ? (
+                <span className="settings-v2-avatar-edit" aria-hidden>
+                  <Pencil className="h-3.5 w-3.5" strokeWidth={2.5} />
+                </span>
+              ) : null}
+            </button>
+            <input
+              ref={avatarInputRef}
+              type="file"
+              accept="image/*"
+              className="sr-only"
+              onChange={(e) => void handleAvatarChange(e)}
+              tabIndex={-1}
+            />
+          </div>
+
+          <p className="settings-v2-pseudo">{username}</p>
+          {memberSince ? <p className="settings-v2-member">{memberSince}</p> : null}
+          <span className="settings-v2-rank">{rankLabel}</span>
           {avatarError ? (
-            <p className="mt-1 text-[12px] leading-snug text-[#FF453A]">{avatarError}</p>
+            <p className="mt-2 text-[12px] leading-snug text-[#FF453A]">{avatarError}</p>
           ) : null}
-        </button>
+        </div>
       </div>
 
-      {!proDismissed && (
-        <ProPassCard
-          onTryFree={handleTryPro}
-          onDismiss={() => {
-            writeProPassDismissed()
-            setProDismissed(true)
-          }}
-        />
-      )}
-
-      {menuSections.map((section, sectionIdx) =>
-        section.items.length === 0 ? null : (
-          <div key={sectionIdx} className="space-y-2">
-            {section.title ? (
-              <p className="px-1 text-[13px] font-semibold uppercase tracking-wide text-[#ACB4BA]">
-                {section.title}
-              </p>
-            ) : null}
-            <div className="overflow-hidden rounded-2xl border border-[#25282A] bg-[#141416]/80">
-              {section.items.map((item, itemIdx) => (
-                <div
-                  key={item.id}
-                  className={itemIdx < section.items.length - 1 ? 'border-b border-[#25282A]' : ''}
-                >
-                  <SettingsMenuRow
-                    icon={item.icon}
-                    label={item.label}
-                    onClick={() => {
-                      if (item.id === 'cameraHeartRate') {
-                        onOpenCameraHeartRate?.()
-                        return
-                      }
-                      if (item.id === 'personal') {
-                        openPersonal()
-                        return
-                      }
-                      if (item.id === 'privacy') {
-                        openSecurity()
-                        return
-                      }
-                      if (item.id === 'needToTalk') {
-                        onOpenNeedToTalk?.()
-                        return
-                      }
-                      if (item.id === 'giveFeedback') {
-                        if (!isAuthenticated) {
-                          onRequireAuth?.()
-                          return
-                        }
-                        onOpenGiveFeedback?.()
-                        return
-                      }
-                      if (item.id === 'ranked') {
-                        // CA5 — ouvrir le hub / barème même hors connexion.
-                        onOpenRanked?.()
-                        return
-                      }
-                      if (item.id === 'boutiquePartenaires') {
-                        // RP-F09 / RK-03 — entrée hors hub scores Force/Discipline.
-                        if (!isAuthenticated) {
-                          onRequireAuth?.()
-                          return
-                        }
-                        onOpenBoutiquePartenaires?.()
-                        return
-                      }
-                      if (item.id === 'pro') {
-                        handleTryPro()
-                        return
-                      }
-                      if (item.id === 'proEngagement') {
-                        onOpenProEngagement?.()
-                        return
-                      }
-                      if (item.id === 'healthSituations') {
-                        onOpenHealthSituations?.()
-                        return
-                      }
-                      if (item.id === 'energyInfo') {
-                        onOpenEnergyInfo?.()
-                        return
-                      }
-                      if (!isAuthenticated) {
-                        onRequireAuth?.()
-                        return
-                      }
-                      setSheet(item.id as SettingsSheet)
-                    }}
-                  />
-                </div>
-              ))}
-            </div>
+      <div className="settings-v2-body">
+        <div className="settings-v2-stats" aria-label="Statistiques profil">
+          <div className="settings-v2-stats__col">
+            <p className="settings-v2-stats__value">{formatStatNumber(displaySessions)}</p>
+            <p className="settings-v2-stats__label">SÉANCES</p>
           </div>
-        ),
-      )}
+          <div className="settings-v2-stats__col settings-v2-stats__col--center">
+            <p className="settings-v2-stats__label settings-v2-stats__label--red">RANG</p>
+            <p className="settings-v2-stats__xp">{formatStatNumber(displayXp)}</p>
+            <p className="settings-v2-stats__label">POINTS</p>
+          </div>
+          <div className="settings-v2-stats__col">
+            <p className="settings-v2-stats__value">
+              {formatStatNumber(displayStreak)}
+              <span className="settings-v2-stats__unit">j</span>
+            </p>
+            <p className="settings-v2-stats__label">SÉRIE</p>
+          </div>
+        </div>
 
-      {showSignOut && onSignOut && (
-        <button
-          type="button"
-          onClick={onSignOut}
-          className="ios-press flex w-full items-center justify-center gap-2 rounded-2xl border border-[#FF453A]/30 bg-[#FF453A]/12 py-3.5 text-[15px] font-semibold text-[#FF907F]"
-        >
-          <LogOut className="h-4 w-4" />
-          Se déconnecter
-        </button>
-      )}
+        <ProPassCard onTryFree={handleTryPro} />
 
-      <AppVersionFooter />
+        <section className="settings-v2-section">
+          <p className="settings-v2-section__title">COMPTE</p>
+          <div className="settings-v2-card">
+            <SettingsMenuRow icon={UserRound} label="Mon profil" onClick={openPersonal} />
+            <SettingsMenuRow
+              icon={Shield}
+              label="Compte et vie privée"
+              onClick={openSecurity}
+            />
+            <SettingsMenuRow
+              icon={Heart}
+              label="Situations de santé"
+              onClick={() => onOpenHealthSituations?.()}
+            />
+            <SettingsMenuRow
+              icon={CreditCard}
+              label="Paiement"
+              onClick={() => {
+                if (!isAuthenticated) {
+                  onRequireAuth?.()
+                  return
+                }
+                setSheet('payment')
+              }}
+            />
+          </div>
+        </section>
+
+        <section className="settings-v2-section">
+          <p className="settings-v2-section__title">RANKED</p>
+          <div className="settings-v2-card">
+            <SettingsMenuRow
+              icon={Trophy}
+              label="Ranked Force / Discipline"
+              onClick={() => onOpenRanked?.()}
+            />
+            <SettingsMenuRow
+              icon={Gift}
+              label="Boutique partenaires"
+              onClick={() => requireThen(onOpenBoutiquePartenaires)}
+            />
+            <SettingsMenuRow
+              icon={HandHeart}
+              label="Notre engagement 6 %"
+              onClick={() => onOpenProEngagement?.()}
+            />
+          </div>
+        </section>
+
+        <section className="settings-v2-section">
+          <p className="settings-v2-section__title">PRÉFÉRENCES</p>
+          <div className="settings-v2-card">
+            <SettingsMenuRow
+              icon={Dumbbell}
+              label="Sport principal"
+              onClick={() => setSheet('sport')}
+              trailing={
+                <span className="settings-v2-row__meta">
+                  {disciplineLabel}
+                  <ChevronRight className="h-5 w-5 shrink-0 text-white/35" strokeWidth={2} />
+                </span>
+              }
+            />
+            <SettingsMenuRow
+              icon={Ruler}
+              label="Unités"
+              onClick={() => {
+                // TODO: sélecteur d’unités (kg · kcal) — pas encore branché.
+              }}
+              trailing={
+                <span className="settings-v2-row__meta">
+                  kg · kcal
+                  <ChevronRight className="h-5 w-5 shrink-0 text-white/35" strokeWidth={2} />
+                </span>
+              }
+            />
+            <SettingsMenuRow
+              icon={Bell}
+              label="Notifications"
+              showChevron={false}
+              trailing={
+                <SettingsToggle
+                  checked={notificationsOn}
+                  label="Notifications"
+                  onChange={(next) => {
+                    setNotificationsOn(next)
+                    // TODO: brancher les préférences notifications.
+                  }}
+                />
+              }
+            />
+            <SettingsMenuRow
+              icon={EyeOff}
+              label="Mode Furtif"
+              showChevron={false}
+              trailing={
+                <SettingsToggle
+                  checked={ghostModeEnabled}
+                  disabled={ghostSaving || !isAuthenticated}
+                  label="Mode Furtif"
+                  onChange={(next) => {
+                    if (!isAuthenticated) {
+                      onRequireAuth?.()
+                      return
+                    }
+                    onGhostModeChange?.(next)
+                  }}
+                />
+              }
+            />
+            {showHeartRate ? (
+              <SettingsMenuRow
+                icon={HeartPulse}
+                label="Mesurer mon pouls"
+                onClick={() => onOpenCameraHeartRate?.()}
+              />
+            ) : null}
+          </div>
+        </section>
+
+        <section className="settings-v2-section">
+          <p className="settings-v2-section__title">AIDE &amp; LÉGAL</p>
+          <div className="settings-v2-card">
+            {showGiveFeedback ? (
+              <SettingsMenuRow
+                icon={MessageCircle}
+                label={BETA_FEEDBACK_SETTINGS_LABEL}
+                onClick={() => requireThen(onOpenGiveFeedback)}
+              />
+            ) : null}
+            <SettingsMenuRow
+              icon={LifeBuoy}
+              label="Besoin d’en parler ?"
+              onClick={() => onOpenNeedToTalk?.()}
+            />
+            <SettingsMenuRow
+              icon={Info}
+              label="À propos"
+              onClick={() => onOpenEnergyInfo?.()}
+            />
+            <SettingsMenuRow
+              icon={FileText}
+              label="Conditions d’utilisation"
+              href={LEGAL_TERMS_PATH}
+            />
+            <SettingsMenuRow
+              icon={Lock}
+              label="Politique de confidentialité"
+              href={LEGAL_PRIVACY_PATH}
+            />
+          </div>
+        </section>
+
+        {(showSignOut || isAuthenticated) && onSignOut ? (
+          <button type="button" onClick={onSignOut} className="settings-v2-logout ios-press">
+            <LogOut className="h-[22px] w-[22px]" strokeWidth={1.85} />
+            Se déconnecter
+          </button>
+        ) : null}
+
+        {isAuthenticated ? (
+          <button
+            type="button"
+            onClick={() => setDeleteOpen(true)}
+            className="settings-v2-delete ios-press"
+          >
+            <Trash2 className="h-[22px] w-[22px]" strokeWidth={1.85} />
+            Supprimer mon compte
+          </button>
+        ) : null}
+
+        <AppVersionFooter />
+      </div>
 
       <IosSheet
         open={sheet === 'payment'}
@@ -412,36 +565,33 @@ export function SettingsScreen({
       </IosSheet>
 
       <IosSheet
-        open={sheet === 'preferences'}
+        open={sheet === 'sport' || sheet === 'preferences'}
         onClose={() => setSheet(null)}
-        title="Préférences"
-        subtitle="Notifications & unités"
-        leading={<Settings2 className="mt-0.5 h-5 w-5 text-[#ACB4BA]" />}
+        title="Sport principal"
+        subtitle="Discipline affichée sur ton profil"
+        leading={<Dumbbell className="mt-0.5 h-5 w-5 text-[#ACB4BA]" />}
       >
         <div className="space-y-4 pb-2">
-          <div>
-            <p className="mb-2 text-[13px] font-semibold text-white">Sport principal</p>
-            <DisciplinePicker
-              value={disciplineId}
-              onChange={(id) => {
-                setDisciplineId(id)
-                onDisciplineChange?.(getDiscipline(id).label)
-              }}
-              compact
-            />
-          </div>
-          <div className="glass-card rounded-2xl p-4">
-            <p className="text-[15px] font-semibold text-white">Notifications</p>
-            <p className="mt-1 text-[13px] text-[#ACB4BA]">
-              Gère les rappels de séance dans l&apos;onglet Train → Agenda.
-            </p>
-          </div>
-          <div className="glass-card rounded-2xl p-4">
-            <p className="text-[15px] font-semibold text-white">Unités</p>
-            <p className="mt-1 text-[13px] text-[#ACB4BA]">kg · kcal</p>
-          </div>
+          <DisciplinePicker
+            value={disciplineId}
+            onChange={(id) => {
+              setDisciplineId(id)
+              onDisciplineChange?.(getDiscipline(id).label)
+              setSheet(null)
+            }}
+            compact
+          />
         </div>
       </IosSheet>
+
+      <DeleteAccountSheet
+        open={deleteOpen}
+        onClose={() => setDeleteOpen(false)}
+        onDeleted={() => {
+          setDeleteOpen(false)
+          onSignOut?.()
+        }}
+      />
     </div>
   )
 }
