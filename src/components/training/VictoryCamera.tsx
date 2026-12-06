@@ -123,6 +123,11 @@ export function VictoryCamera({ stats, onComplete }: VictoryCameraProps) {
           durationMin: stats.durationMin,
           volumeKg: stats.volumeKg,
           prCount: stats.prCount,
+          level: stats.level,
+          xp: stats.xp,
+          setCount: stats.setCount,
+          bestSet: stats.bestSet,
+          sessionXp: stats.sessionXp,
         }}
         onContinue={() => setPhase('camera')}
       />

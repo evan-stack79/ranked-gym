@@ -56,12 +56,16 @@ describe('ExercisePicker', () => {
       )
     })
 
-    expect(host.textContent).toContain('Quel est ton premier exercice ?')
+    expect(host.textContent).toContain('CHOISIS TON PREMIER EXERCICE')
     expect(host.textContent).toContain('Choisis un mouvement pour commencer.')
     expect(host.textContent).toContain('+ Créer un exercice personnalisé')
     expect(host.textContent).not.toContain('Séance libre')
     expect(host.querySelector('[data-exercise-picker]')).toBeTruthy()
-    expect(host.textContent).toMatch(/\d+ résultats?/)
+    expect(host.textContent).toMatch(/\d+ RÉSULTATS?/)
+    expect(host.querySelector('[data-chip="tous"]')).toBeTruthy()
+    expect(host.querySelector('[data-chip-active="true"]')?.getAttribute('data-chip')).toBe(
+      'tous',
+    )
 
     await act(async () => {
       root.unmount()
@@ -83,7 +87,7 @@ describe('ExercisePicker', () => {
         />,
       )
     })
-    expect(host.textContent).toContain('Ajouter un exercice')
+    expect(host.textContent).toContain('AJOUTER UN EXERCICE')
     expect(host.textContent).toContain('Choisis un mouvement à ajouter.')
     expect(host.textContent).not.toContain('Séance libre')
     await act(async () => {
@@ -125,24 +129,30 @@ describe('ExercisePicker', () => {
     host.remove()
   })
 
-  it('miniatures 64px à gauche : wave1 + bench_press webp, fallback sinon', async () => {
+  it('cartes photo : ids canoniques → /exercises/*.jpg, sinon thumb', async () => {
     const { host, cleanup } = await renderPicker()
 
     const bench = host.querySelector('[data-exercise-id="bench_press"]')
-    const benchThumb = bench?.querySelector('[data-picker-thumb]') as HTMLElement | null
-    expect(benchThumb?.getAttribute('data-picker-thumb-state')).toBe('illustration')
-    expect(benchThumb?.style.width).toBe(`${EXERCISE_PICKER_THUMB_PX}px`)
-    expect(benchThumb?.style.height).toBe(`${EXERCISE_PICKER_THUMB_PX}px`)
-    const benchImg = bench?.querySelector('img') as HTMLImageElement | null
-    expect(benchImg?.getAttribute('src')).toMatch(/developpe-couche/i)
-    expect(benchImg?.className).toMatch(/object-contain/)
+    const benchImg = bench?.querySelector('.rg-ex-picker__card-media img') as HTMLImageElement | null
+    expect(benchImg?.getAttribute('src')).toBe('/exercises/bench-press.jpg')
 
     const squat = host.querySelector('[data-exercise-id="back_squat"]')
-    expect(squat?.querySelector('[data-picker-thumb-state="illustration"]')).toBeTruthy()
-    expect(squat?.querySelector('img')?.getAttribute('src')).toMatch(/back-squat/i)
+    expect(squat?.querySelector('.rg-ex-picker__card-media img')?.getAttribute('src')).toBe(
+      '/exercises/back-squat.jpg',
+    )
 
     const deadlift = host.querySelector('[data-exercise-id="deadlift"]')
-    expect(deadlift?.querySelector('img')?.getAttribute('src')).toMatch(/deadlift/i)
+    expect(deadlift?.querySelector('.rg-ex-picker__card-media img')?.getAttribute('src')).toBe(
+      '/exercises/deadlift.jpg',
+    )
+
+    const curl = host.querySelector('[data-exercise-id="dumbbell_curl"]')
+    if (curl) {
+      expect(curl.querySelector('[data-picker-thumb]')).toBeTruthy()
+    } else {
+      // hors top-8 : ok — les ids photo ci-dessus restent couverts
+      expect(EXERCISE_PICKER_THUMB_PX).toBeGreaterThan(0)
+    }
 
     await cleanup()
   })

@@ -4569,3 +4569,683 @@ select,
   border: 1px solid rgba(255, 7, 2, 0.28);
   color: var(--settings-red);
 }
+
+/* ─── ExercisePicker v2 ─── */
+.rg-ex-picker {
+  --rg-bg: #1d1f20;
+  --rg-card: #2a2c2e;
+  --rg-red: #ff0702;
+  background: var(--rg-bg);
+}
+
+.rg-ex-picker__icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: var(--rg-card);
+  border: 0;
+  color: #fff;
+}
+
+.rg-ex-picker__nav-title {
+  font-family: 'Barlow Condensed', BarlowCondensed, 'Arial Narrow', sans-serif;
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.rg-ex-picker__title {
+  font-family: 'Barlow Condensed', BarlowCondensed, 'Arial Narrow', sans-serif;
+  font-weight: 900;
+  font-size: 28px;
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rg-ex-picker__sub {
+  margin-top: 6px;
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.rg-ex-picker__search {
+  height: 46px;
+  border-radius: 14px;
+  background: var(--rg-card);
+}
+
+.rg-ex-picker__chip {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--rg-card);
+  color: #fff;
+  font-family: 'Barlow Condensed', BarlowCondensed, 'Arial Narrow', sans-serif;
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.rg-ex-picker__chip.is-active {
+  background: var(--rg-red);
+}
+
+.rg-ex-picker__count {
+  font-family: 'Barlow Condensed', BarlowCondensed, 'Arial Narrow', sans-serif;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.45);
+  text-transform: uppercase;
+}
+
+.rg-ex-picker__card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 112px;
+  border-radius: 20px;
+  background: var(--rg-card);
+  border: 0;
+  overflow: hidden;
+  text-align: left;
+  color: inherit;
+  padding: 0;
+}
+
+.rg-ex-picker__card.is-first::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--rg-red);
+  z-index: 2;
+}
+
+.rg-ex-picker__card-media {
+  width: 40%;
+  height: 100%;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: #1a1c1d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rg-ex-picker__card-media img,
+.rg-ex-picker__card-media > * {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.rg-ex-picker__card-body {
+  min-width: 0;
+  flex: 1;
+  padding: 12px 8px 12px 14px;
+}
+
+.rg-ex-picker__equip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Barlow Condensed', BarlowCondensed, 'Arial Narrow', sans-serif;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.rg-ex-picker__name {
+  margin-top: 4px;
+  font-family: 'Barlow Condensed', BarlowCondensed, 'Arial Narrow', sans-serif;
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.rg-ex-picker__muscles {
+  margin-top: 4px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.rg-ex-picker__footer {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.rg-ex-picker__fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 176px;
+  background: linear-gradient(to top, var(--rg-bg) 35%, transparent);
+  pointer-events: none;
+}
+
+.rg-ex-picker__filter {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 152px;
+  height: 50px;
+  border-radius: 999px;
+  background: var(--rg-bg);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-family: 'Barlow Condensed', BarlowCondensed, 'Arial Narrow', sans-serif;
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 0.12em;
+}
+
+.rg-ex-picker__custom {
+  position: relative;
+  z-index: 1;
+  margin-top: 12px;
+  margin-bottom: 4px;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ─── Immersive session v2 ─── */
+.rg-immersive {
+  background: #1d1f20;
+}
+
+.rg-immersive__hero {
+  height: 400px;
+  max-height: min(400px, 52vh);
+}
+
+.rg-immersive__hero-fade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    #1d1f20 0%,
+    rgba(29, 31, 32, 0.78) 24%,
+    rgba(29, 31, 32, 0) 62%
+  );
+  pointer-events: none;
+}
+
+.rg-immersive__chrome-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: rgba(29, 31, 32, 0.5);
+  border: 0;
+  color: #fff;
+}
+
+.rg-immersive__clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgba(29, 31, 32, 0.5);
+  font-family: 'Barlow Condensed', BarlowCondensed, 'Arial Narrow', sans-serif;
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+
+.rg-immersive__clock-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #ff0702;
+}
+
+.rg-immersive__badge {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  font-family: 'Barlow Condensed', BarlowCondensed, 'Arial Narrow', sans-serif;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.rg-immersive__title {
+  margin-top: 8px;
+  font-family: 'Barlow Condensed', BarlowCondensed, 'Arial Narrow', sans-serif;
+  font-weight: 900;
+  font-size: 46px;
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.rg-immersive__muscles {
+  margin-top: 6px;
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.rg-immersive__sets-card {
+  border-radius: 22px;
+  background: #2a2c2e;
+  padding: 14px;
+}
+
+.rg-immersive__sets-head {
+  display: grid;
+  grid-template-columns: 34px 1fr 1fr 1fr 44px;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-family: 'Barlow Condensed', BarlowCondensed, 'Arial Narrow', sans-serif;
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+  text-align: center;
+}
+
+.rg-immersive__sets-head > span:first-child {
+  text-align: center;
+}
+
+.rg-immersive__set-row {
+  display: grid;
+  grid-template-columns: 34px 1fr 1fr 1fr 44px;
+  gap: 8px;
+  align-items: center;
+}
+
+.rg-immersive__set-idx {
+  text-align: center;
+  font-family: 'Barlow Condensed', BarlowCondensed, 'Arial Narrow', sans-serif;
+  font-weight: 800;
+  font-size: 18px;
+  color: #fff;
+}
+
+.rg-immersive__field {
+  height: 48px;
+  border-radius: 12px;
+  border: 0;
+  background: #1d1f20;
+  font-family: 'Barlow Condensed', BarlowCondensed, 'Arial Narrow', sans-serif;
+  font-weight: 900;
+  font-size: 28px;
+  padding: 0 4px;
+}
+
+.rg-immersive__field--error {
+  box-shadow: inset 0 0 0 1px #ff6961;
+}
+
+.rg-immersive__validate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  background: transparent;
+  padding: 0;
+}
+
+.rg-immersive__validate.is-active {
+  border-color: #ff0702;
+}
+
+.rg-immersive__validate.is-done {
+  border-color: transparent;
+  background: #fff;
+}
+
+.rg-immersive__add-set {
+  width: 100%;
+  height: 46px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #1d1f20;
+  color: #fff;
+  font-family: 'Barlow Condensed', BarlowCondensed, 'Arial Narrow', sans-serif;
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.rg-immersive__rest {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 60px;
+  border-radius: 18px;
+  background: #2a2c2e;
+  padding: 0 12px;
+}
+
+.rg-immersive__rest-label {
+  font-family: 'Barlow Condensed', BarlowCondensed, 'Arial Narrow', sans-serif;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.rg-immersive__rest-time {
+  margin-left: auto;
+  margin-right: 4px;
+  font-family: 'Barlow Condensed', BarlowCondensed, 'Arial Narrow', sans-serif;
+  font-weight: 900;
+  font-size: 30px;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+
+.rg-immersive__rest-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
+  color: #fff;
+}
+
+.rg-immersive__band {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 76px;
+  border-radius: 18px;
+  background: #2a2c2e;
+  padding: 0 14px;
+}
+
+.rg-immersive__finish {
+  width: 100%;
+  height: 54px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: transparent;
+  color: #fff;
+  font-family: 'Barlow Condensed', BarlowCondensed, 'Arial Narrow', sans-serif;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* ─── BravoShine v2 ─── */
+.rg-bravo {
+  background: linear-gradient(180deg, #ff0702 0%, #c40401 48%, #8a0300 100%);
+  color: #fff;
+}
+
+.rg-bravo__rays {
+  position: absolute;
+  inset: -20%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 255, 255, 0.1) 0deg 5deg,
+    transparent 5deg 15deg
+  );
+  -webkit-mask-image: radial-gradient(circle at center, #000 0%, transparent 70%);
+  mask-image: radial-gradient(circle at center, #000 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.rg-bravo__confetti {
+  position: absolute;
+  width: 8px;
+  height: 13px;
+  border-radius: 2px;
+  background: #fff;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.rg-bravo__confetti.is-dark {
+  background: #1d1f20;
+}
+
+.rg-bravo__eyebrow {
+  font-family: 'Barlow Condensed', BarlowCondensed, 'Arial Narrow', sans-serif;
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.rg-bravo__headline {
+  margin-top: 6px;
+  font-family: 'Barlow Condensed', BarlowCondensed, 'Arial Narrow', sans-serif;
+  font-weight: 900;
+  font-size: 84px;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #fff;
+  /* Override shine gradient clip for solid white look on red */
+  background: none;
+  -webkit-background-clip: unset;
+  background-clip: unset;
+  -webkit-text-fill-color: #fff;
+}
+
+.rg-bravo__headline.rg-bravo-shine {
+  /* Keep animation hook; visual is solid white on this skin */
+  animation: none;
+}
+
+.rg-bravo__emblem-wrap {
+  position: relative;
+  width: 168px;
+  height: 168px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rg-bravo__hex {
+  position: absolute;
+  width: 118px;
+  height: 118px;
+  background: rgba(255, 255, 255, 0.09);
+  clip-path: polygon(25% 6%, 75% 6%, 100% 50%, 75% 94%, 25% 94%, 0 50%);
+}
+
+.rg-bravo__hex--a {
+  transform: rotate(-8deg) scale(1.05);
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.rg-bravo__hex--b {
+  transform: rotate(12deg) scale(0.92);
+  background: rgba(255, 255, 255, 0.13);
+}
+
+.rg-bravo__shield {
+  position: relative;
+  z-index: 2;
+}
+
+.rg-bravo__panther {
+  position: absolute;
+  z-index: 3;
+  top: 42px;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+
+.rg-bravo__xp-pill {
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #1d1f20;
+  font-family: 'Barlow Condensed', BarlowCondensed, 'Arial Narrow', sans-serif;
+  font-weight: 900;
+  font-size: 24px;
+  color: #fff;
+}
+
+.rg-bravo__rank-labels {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'Barlow Condensed', BarlowCondensed, 'Arial Narrow', sans-serif;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.rg-bravo__rank-track {
+  margin-top: 8px;
+  height: 12px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+}
+
+.rg-bravo__rank-track > span {
+  display: block;
+  height: 100%;
+  background: #fff;
+  border-radius: 6px;
+}
+
+.rg-bravo__rank-hint {
+  margin-top: 8px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.rg-bravo__cards {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 360px;
+  min-height: 132px;
+}
+
+.rg-bravo__card {
+  width: 126px;
+  border-radius: 22px;
+  background: rgba(29, 31, 32, 0.36);
+  padding: 16px 12px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.rg-bravo__card b {
+  font-family: 'Barlow Condensed', BarlowCondensed, 'Arial Narrow', sans-serif;
+  font-weight: 900;
+  font-size: 42px;
+  line-height: 1;
+  color: #fff;
+}
+
+.rg-bravo__card span {
+  font-family: 'Barlow Condensed', BarlowCondensed, 'Arial Narrow', sans-serif;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.rg-bravo__card--left {
+  transform: rotate(-4deg);
+  z-index: 1;
+}
+
+.rg-bravo__card--center {
+  transform: none;
+  background: rgba(29, 31, 32, 0.62);
+  z-index: 2;
+}
+
+.rg-bravo__card--right {
+  transform: rotate(4deg);
+  z-index: 1;
+}
+
+.rg-bravo__best {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.rg-bravo__continue {
+  width: 100%;
+  max-width: 360px;
+  height: 56px;
+  border-radius: 999px;
+  border: 0;
+  background: #fff;
+  color: #ff0702;
+  font-family: 'Barlow Condensed', BarlowCondensed, 'Arial Narrow', sans-serif;
+  font-weight: 900;
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.rg-bravo__share {
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 15px;
+  font-weight: 600;
+}

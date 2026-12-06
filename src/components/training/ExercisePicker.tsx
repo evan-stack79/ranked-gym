@@ -1,7 +1,13 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react'
+import {
+  ChevronLeft,
+  ChevronRight,
+  Dumbbell,
+  ListFilter,
+  Search,
+  X,
+} from 'lucide-react'
 import type { CatalogExercise } from '../../data/exerciseCatalog'
-import { formatCatalogMeta } from '../../data/exerciseCatalog'
 import {
   countExerciseMatches,
   searchExercises,
@@ -21,6 +27,29 @@ export interface ExercisePickerProps {
 
 const INITIAL_LIMIT = 8
 
+type MuscleChipId = 'tous' | 'pecs' | 'dos' | 'jambes' | 'epaules' | 'bras'
+
+const MUSCLE_CHIPS: Array<{ id: MuscleChipId; label: string; muscles: string[] }> = [
+  { id: 'tous', label: 'TOUS', muscles: [] },
+  { id: 'pecs', label: 'PECS', muscles: ['Pectoraux'] },
+  { id: 'dos', label: 'DOS', muscles: ['Dos'] },
+  {
+    id: 'jambes',
+    label: 'JAMBES',
+    muscles: ['Quadriceps', 'Fessiers', 'Ischios', 'Mollets'],
+  },
+  { id: 'epaules', label: 'ÉPAULES', muscles: ['Épaules'] },
+  { id: 'bras', label: 'BRAS', muscles: ['Biceps', 'Triceps'] },
+]
+
+const PHOTO_BY_CANONICAL_ID: Record<string, string> = {
+  bench_press: '/exercises/bench-press.jpg',
+  back_squat: '/exercises/back-squat.jpg',
+  deadlift: '/exercises/deadlift.jpg',
+  incline_bench_press: '/exercises/incline-bench-press.jpg',
+  overhead_press: '/exercises/overhead-press.jpg',
+}
+
 /**
  * Sélecteur d’exercice plein écran — démarrage vide ou bouton +.
  * Pas de « Séance libre », pas de bascule programme, pas de bottom nav.
@@ -32,9 +61,11 @@ export function ExercisePicker({
   onCreateCustom,
 }: ExercisePickerProps) {
   const [query, setQuery] = useState('')
+  const [chip, setChip] = useState<MuscleChipId>('tous')
   const [customOpen, setCustomOpen] = useState(false)
   const [customName, setCustomName] = useState('')
   const searchRef = useRef<HTMLInputElement>(null)
+  const chipsRef = useRef<HTMLDivElement>(null)
   const listId = useId()
 
   const sportIds = useMemo(() => {
@@ -47,20 +78,34 @@ export function ExercisePicker({
     }
   }, [])
 
-  const results = useMemo(
-    () => searchExercises(query, { limit: INITIAL_LIMIT, sportIds }),
+  const searched = useMemo(
+    () => searchExercises(query, { limit: 500, sportIds }),
     [query, sportIds],
   )
-  const totalMatches = useMemo(() => countExerciseMatches(query, sportIds), [query, sportIds])
+
+  const filtered = useMemo(() => {
+    const def = MUSCLE_CHIPS.find((c) => c.id === chip)
+    if (!def || def.muscles.length === 0) return searched
+    return searched.filter((ex) =>
+      ex.muscles.some((m) => def.muscles.includes(m)),
+    )
+  }, [searched, chip])
+
+  const results = useMemo(() => filtered.slice(0, INITIAL_LIMIT), [filtered])
+  const totalMatches = useMemo(() => {
+    if (chip === 'tous' && !query.trim()) {
+      return countExerciseMatches(query, sportIds)
+    }
+    return filtered.length
+  }, [chip, filtered.length, query, sportIds])
 
   useEffect(() => {
-    // Focus search after paint — clavier web OK, résultats visibles au-dessus.
     const t = window.setTimeout(() => searchRef.current?.focus(), 60)
     return () => window.clearTimeout(t)
   }, [])
 
   const title =
-    mode === 'add' ? 'Ajouter un exercice' : 'Quel est ton premier exercice ?'
+    mode === 'add' ? 'AJOUTER UN EXERCICE' : 'CHOISIS TON PREMIER EXERCICE'
   const subtitle =
     mode === 'add'
       ? 'Choisis un mouvement à ajouter.'
@@ -74,7 +119,7 @@ export function ExercisePicker({
 
   return (
     <section
-      className="flex h-[100dvh] max-h-[100dvh] flex-col overflow-hidden bg-black text-white"
+      className="rg-ex-picker relative flex h-[100dvh] max-h-[100dvh] flex-col overflow-hidden text-white"
       data-exercise-picker
       data-picker-mode={mode}
       style={{
@@ -82,43 +127,38 @@ export function ExercisePicker({
         paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))',
       }}
     >
-      {/* Top chrome — logo panthère seul, pas de wordmark / pas de bascule programme */}
-      <div className="relative flex items-center justify-center px-3 pb-1 pt-1">
+      <div className="relative flex h-11 shrink-0 items-center justify-center px-4">
         <button
           type="button"
           onClick={onBack}
-          className="ios-press absolute left-3 top-1 flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/12 bg-[#1d1f20] text-white"
+          className="rg-ex-picker__icon-btn ios-press absolute left-4 top-1/2 -translate-y-1/2"
           aria-label="Retour"
         >
           <ChevronLeft className="h-5 w-5" strokeWidth={2.25} />
         </button>
+        <p className="rg-ex-picker__nav-title">EXERCICES</p>
         <img
           src={BRAND_MARK_COMPACT_SRC}
-          width={32}
-          height={32}
+          width={34}
+          height={34}
           alt=""
           aria-hidden="true"
-          className="h-8 w-8 object-contain"
+          className="absolute right-4 top-1/2 h-[34px] w-[34px] -translate-y-1/2 object-contain"
           draggable={false}
         />
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col px-4 pt-8">
-        <header className="mb-5 shrink-0">
-          <h1 className="text-[22px] font-bold leading-tight tracking-tight text-white">
-            {title}
-          </h1>
-          <p className="mt-1.5 text-[14px] font-medium leading-snug text-[#ACB4BA]">
-            {subtitle}
-          </p>
+      <div className="flex min-h-0 flex-1 flex-col px-4 pt-5">
+        <header className="mb-4 shrink-0">
+          <h1 className="rg-ex-picker__title">{title}</h1>
+          <p className="rg-ex-picker__sub">{subtitle}</p>
         </header>
 
-        {/* Search — graphite, coins modérés */}
         <label
-          className="mb-2 flex min-h-12 shrink-0 items-center gap-2.5 rounded-2xl bg-[#25282a] px-3.5"
+          className="rg-ex-picker__search mb-3 flex shrink-0 items-center gap-2.5 px-3.5"
           htmlFor={`${listId}-search`}
         >
-          <Search className="h-5 w-5 shrink-0 text-[#ACB4BA]" aria-hidden="true" />
+          <Search className="h-5 w-5 shrink-0 text-white/55" aria-hidden="true" />
           <input
             ref={searchRef}
             id={`${listId}-search`}
@@ -132,7 +172,7 @@ export function ExercisePicker({
             enterKeyHint="search"
             aria-label="Rechercher un exercice"
             aria-controls={listId}
-            className="min-h-11 w-full bg-transparent text-[16px] text-white placeholder:text-[#717C83] outline-none [&::-webkit-search-cancel-button]:hidden"
+            className="min-h-11 w-full bg-transparent text-[16px] text-white placeholder:text-white/40 outline-none [&::-webkit-search-cancel-button]:hidden"
           />
           {query ? (
             <button
@@ -141,7 +181,7 @@ export function ExercisePicker({
                 setQuery('')
                 searchRef.current?.focus()
               }}
-              className="ios-press flex min-h-11 min-w-11 items-center justify-center rounded-full text-[#ACB4BA]"
+              className="ios-press flex min-h-11 min-w-11 items-center justify-center rounded-full text-white/55"
               aria-label="Effacer la recherche"
             >
               <X className="h-4 w-4" strokeWidth={2.5} />
@@ -149,12 +189,44 @@ export function ExercisePicker({
           ) : null}
         </label>
 
-        {/* Results — lignes sobres, scroll au-dessus du clavier */}
+        <div
+          ref={chipsRef}
+          className="rg-ex-picker__chips mb-3 flex shrink-0 gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          role="tablist"
+          aria-label="Filtrer par muscle"
+        >
+          {MUSCLE_CHIPS.map((c) => {
+            const active = chip === c.id
+            return (
+              <button
+                key={c.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                data-chip={c.id}
+                data-chip-active={active ? 'true' : 'false'}
+                onClick={() => setChip(c.id)}
+                className={`rg-ex-picker__chip ios-press ${active ? 'is-active' : ''}`}
+              >
+                {c.label}
+              </button>
+            )
+          })}
+        </div>
+
+        <p
+          className="rg-ex-picker__count mb-2 shrink-0"
+          aria-live="polite"
+          data-result-count
+        >
+          {totalMatches} RÉSULTAT{totalMatches === 1 ? '' : 'S'}
+        </p>
+
         <ul
           id={listId}
           role="listbox"
           aria-label="Résultats d’exercices"
-          className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[env(keyboard-inset-height,0px)] [-webkit-overflow-scrolling:touch]"
+          className="rg-ex-picker__list min-h-0 flex-1 overflow-y-auto overscroll-contain pb-40 [-webkit-overflow-scrolling:touch]"
         >
           {results.map((ex, index) => (
             <ExerciseResultRow
@@ -165,59 +237,62 @@ export function ExercisePicker({
             />
           ))}
           {results.length === 0 ? (
-            <li className="px-1 py-8 text-center text-[14px] text-[#ACB4BA]">
+            <li className="px-1 py-8 text-center text-[14px] text-white/55">
               Aucun exercice trouvé
             </li>
           ) : null}
         </ul>
+      </div>
 
-        {/* Footer */}
-        <div className="shrink-0 pt-2">
-          {customOpen ? (
-            <div className="mb-3 space-y-2">
-              <label className="block">
-                <span className="sr-only">Nom de l’exercice personnalisé</span>
-                <input
-                  type="text"
-                  value={customName}
-                  onChange={(e) => setCustomName(e.target.value)}
-                  placeholder="Nom de ton exercice"
-                  autoFocus
-                  className="min-h-11 w-full rounded-xl border border-white/12 bg-[#1d1f20] px-3.5 text-[15px] text-white placeholder:text-[#717C83] outline-none focus-visible:border-[#FF0702]/55"
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') submitCustom()
-                  }}
-                />
-              </label>
-              <button
-                type="button"
-                onClick={submitCustom}
-                disabled={!customName.trim()}
-                className="ios-press flex min-h-11 w-full items-center justify-center rounded-xl bg-[#FF0702] text-[14px] font-semibold text-white disabled:opacity-40"
-              >
-                Créer et ajouter
-              </button>
-            </div>
-          ) : (
+      <div className="rg-ex-picker__footer pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center px-4">
+        <div className="rg-ex-picker__fade" aria-hidden />
+        <button
+          type="button"
+          className="rg-ex-picker__filter ios-press pointer-events-auto"
+          onClick={() => {
+            chipsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+          }}
+        >
+          <ListFilter className="h-4 w-4" strokeWidth={2.25} aria-hidden />
+          FILTRER
+        </button>
+        {customOpen ? (
+          <div className="pointer-events-auto mb-3 mt-3 w-full max-w-sm space-y-2">
+            <label className="block">
+              <span className="sr-only">Nom de l’exercice personnalisé</span>
+              <input
+                type="text"
+                value={customName}
+                onChange={(e) => setCustomName(e.target.value)}
+                placeholder="Nom de ton exercice"
+                autoFocus
+                className="min-h-11 w-full rounded-xl border border-white/12 bg-[#2a2c2e] px-3.5 text-[15px] text-white placeholder:text-white/40 outline-none focus-visible:border-[#ff0702]/55"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') submitCustom()
+                }}
+              />
+            </label>
             <button
               type="button"
-              onClick={() => {
-                setCustomOpen(true)
-                setCustomName(query.trim())
-              }}
-              className="ios-press mb-1 flex min-h-11 w-full items-center justify-center text-[14px] font-semibold text-white"
+              onClick={submitCustom}
+              disabled={!customName.trim()}
+              className="ios-press flex min-h-11 w-full items-center justify-center rounded-xl bg-[#ff0702] text-[14px] font-semibold text-white disabled:opacity-40"
             >
-              + Créer un exercice personnalisé
+              Créer et ajouter
             </button>
-          )}
-          <p
-            className="pb-1 text-center text-[12px] tabular-nums text-[#717C83]"
-            aria-live="polite"
-            data-result-count
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              setCustomOpen(true)
+              setCustomName(query.trim())
+            }}
+            className="rg-ex-picker__custom ios-press pointer-events-auto"
           >
-            {totalMatches} résultat{totalMatches === 1 ? '' : 's'}
-          </p>
-        </div>
+            <span className="text-[#ff0702]">+</span> Créer un exercice personnalisé
+          </button>
+        )}
       </div>
     </section>
   )
@@ -232,33 +307,41 @@ function ExerciseResultRow({
   active: boolean
   onSelect: () => void
 }) {
-  const meta = formatCatalogMeta(exercise)
+  const photo = PHOTO_BY_CANONICAL_ID[exercise.id]
+  const muscles = exercise.muscles.filter(Boolean).slice(0, 2).join(' · ')
+  const equipment = exercise.equipment.toUpperCase()
 
   return (
-    <li role="option" aria-selected={active}>
+    <li role="option" aria-selected={active} className="mb-2.5 last:mb-0">
       <button
         type="button"
         onClick={onSelect}
         data-exercise-id={exercise.id}
         data-result-active={active ? 'true' : 'false'}
-        className="ios-press relative flex min-h-16 w-full items-center gap-3 border-b border-[#25282a] py-2.5 pl-3.5 pr-1 text-left"
+        className={`rg-ex-picker__card ios-press ${active ? 'is-first' : ''}`}
       >
-        {active ? (
-          <span
-            className="absolute left-0 top-3 bottom-3 w-[2.5px] rounded-full bg-[#FF0702]"
-            aria-hidden="true"
-          />
-        ) : null}
-
-        <ExercisePickerThumb canonicalExerciseId={exercise.id} />
-
-        <div className="min-w-0 flex-1">
-          <p className="text-[15px] font-semibold leading-snug text-white">{exercise.name}</p>
-          <p className="mt-0.5 text-[12px] leading-snug text-[#ACB4BA]">{meta}</p>
+        <div className="rg-ex-picker__card-media">
+          {photo ? (
+            <img
+              src={photo}
+              alt=""
+              className="h-full w-full object-cover"
+              draggable={false}
+            />
+          ) : (
+            <ExercisePickerThumb canonicalExerciseId={exercise.id} />
+          )}
         </div>
-
+        <div className="rg-ex-picker__card-body">
+          <p className="rg-ex-picker__equip">
+            <Dumbbell className="h-[15px] w-[15px] text-[#ff0702]" strokeWidth={2.4} />
+            {equipment}
+          </p>
+          <p className="rg-ex-picker__name">{exercise.name}</p>
+          {muscles ? <p className="rg-ex-picker__muscles">{muscles}</p> : null}
+        </div>
         <ChevronRight
-          className="h-5 w-5 shrink-0 text-[#717C83]"
+          className="mr-3 h-5 w-5 shrink-0 text-white/35"
           strokeWidth={2}
           aria-hidden="true"
         />
