@@ -1,12 +1,13 @@
-import { useId, useState } from 'react'
-import { ChevronDown, Plus } from 'lucide-react'
-import type { MealEntry, MealType } from '../../types/nutrition'
+import { useId, useState, type ComponentType } from 'react'
+import { Apple, Beef, ChevronDown, Croissant, Plus, UtensilsCrossed } from 'lucide-react'
+import type { BodyMorphology, MealEntry, MealType } from '../../types/nutrition'
 import { isFoodAddV3Enabled } from '../../backend/foodAddV3FeatureFlag'
 import {
   formatGramsCountLabel,
   formatPiecesCountLabel,
 } from '../../../convex/lib/foodAddQuantity'
-import { BlurInText, StaticKcalNumber } from '../motion'
+import { mealCalorieBudget } from '../../utils/portionGuide'
+import { StaticKcalNumber } from '../motion'
 
 const MEAL_ORDER: MealType[] = ['breakfast', 'lunch', 'dinner', 'snack']
 
@@ -15,6 +16,13 @@ const MEAL_ROW_LABELS: Record<MealType, string> = {
   lunch: 'Déjeuner',
   dinner: 'Dîner',
   snack: 'Collation',
+}
+
+const MEAL_ICONS: Record<MealType, ComponentType<{ className?: string; strokeWidth?: number }>> = {
+  breakfast: Croissant,
+  lunch: UtensilsCrossed,
+  dinner: Beef,
+  snack: Apple,
 }
 
 /**
@@ -63,6 +71,54 @@ interface NutritionDayMealsCardProps {
   hideAdd?: boolean
   /** V3 ON — name + quantité seulement (pas de kcal). */
   hideNutritionNumbers?: boolean
+  /** Affiche « x / y kcal » + anneau rouge si cibles repas actives. */
+  hasMealTargets?: boolean
+  targetCalories?: number
+  morphology?: BodyMorphology
+}
+
+function MealProgressRing({
+  progress,
+  Icon,
+  showBudget,
+}: {
+  progress: number
+  Icon: ComponentType<{ className?: string; strokeWidth?: number }>
+  showBudget: boolean
+}) {
+  const r = 26.5
+  const c = 2 * Math.PI * r
+  const clamped = Math.min(1, Math.max(0, progress))
+  return (
+    <div className="nutrition-v4-meal__ring" aria-hidden>
+      <svg viewBox="0 0 60 60" className="nutrition-v4-meal__ring-svg">
+        <circle
+          cx="30"
+          cy="30"
+          r={r}
+          fill="none"
+          stroke="rgba(255,255,255,0.10)"
+          strokeWidth="3.5"
+        />
+        {showBudget ? (
+          <circle
+            cx="30"
+            cy="30"
+            r={r}
+            fill="none"
+            stroke="#ff0702"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            strokeDasharray={`${c * clamped} ${c}`}
+            transform="rotate(-90 30 30)"
+          />
+        ) : null}
+      </svg>
+      <span className="nutrition-v4-meal__icon-wrap">
+        <Icon className="nutrition-v4-meal__icon" strokeWidth={1.75} />
+      </span>
+    </div>
+  )
 }
 
 export function NutritionDayMealsCard({
@@ -71,6 +127,9 @@ export function NutritionDayMealsCard({
   onEditMeal,
   hideAdd = false,
   hideNutritionNumbers = false,
+  hasMealTargets = false,
+  targetCalories = 0,
+  morphology = 'mesomorph',
 }: NutritionDayMealsCardProps) {
   const baseId = useId()
   const [openTypes, setOpenTypes] = useState<Partial<Record<MealType, boolean>>>({})
@@ -96,11 +155,8 @@ export function NutritionDayMealsCard({
   }
 
   return (
-    <section aria-label="Mes repas">
-      <h2 className="mb-3 text-[20px] font-bold tracking-tight text-white">
-        <BlurInText as="span">Mes repas</BlurInText>
-      </h2>
-      <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#141416]">
+    <section aria-label="Mes repas" className="nutrition-v4-meals">
+      <div className="nutrition-v4-meals__card">
         <ul>
           {MEAL_ORDER.map((type, index) => {
             const items = mealsByType[type]
@@ -109,54 +165,78 @@ export function NutritionDayMealsCard({
             const expanded = Boolean(openTypes[type]) && hasItems
             const panelId = `${baseId}-panel-${type}`
             const headerId = `${baseId}-header-${type}`
+            const Icon = MEAL_ICONS[type]
+            const budget =
+              hasMealTargets && targetCalories > 0
+                ? mealCalorieBudget(targetCalories, type, morphology)
+                : 0
+            const showBudget = budget > 0
+            const ringProgress = showBudget ? kcal / budget : 0
+            const foodsPreview = items.map((m) => m.name).join(', ')
 
             return (
-              <li key={type}>
-                {index > 0 ? <div className="mx-4 h-px bg-white/[0.06]" /> : null}
-                <div className="flex min-h-11 items-center gap-1 px-2 py-1.5 sm:px-3">
+              <li key={type} className="nutrition-v4-meal">
+                {index > 0 ? <div className="nutrition-v4-meal__rule" /> : null}
+                <div className="nutrition-v4-meal__row">
+                  <MealProgressRing
+                    progress={ringProgress}
+                    Icon={Icon}
+                    showBudget={showBudget && hasItems}
+                  />
+
                   {hasItems ? (
                     <button
                       type="button"
                       id={headerId}
                       data-meal-toggle={type}
                       onClick={() => toggle(type)}
-                      className="ios-press flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-xl px-2 py-2 text-left"
+                      className="ios-press nutrition-v4-meal__main"
                       aria-expanded={expanded}
                       aria-controls={panelId}
                     >
-                      <ChevronDown
-                        className={`h-4 w-4 shrink-0 text-[#ACB4BA] transition-transform duration-200 motion-reduce:transition-none ${
-                          expanded ? 'rotate-0' : '-rotate-90'
-                        }`}
-                        strokeWidth={2.25}
-                        aria-hidden
-                      />
-                      <span className="min-w-0 flex-1 truncate text-[15px] font-medium text-white">
-                        {MEAL_ROW_LABELS[type]}
+                      <span className="nutrition-v4-meal__title-row">
+                        <span className="nutrition-v4-meal__title">{MEAL_ROW_LABELS[type]}</span>
+                        <ChevronDown
+                          className={`nutrition-v4-meal__chevron ${expanded ? 'is-open' : ''}`}
+                          strokeWidth={2.25}
+                          aria-hidden
+                        />
                       </span>
                       {hideNutritionNumbers ? (
-                        <span className="shrink-0 text-[14px] tabular-nums text-[#ACB4BA]">
-                          {items.length}
+                        <span className="nutrition-v4-meal__kcal tabular-nums">
+                          {items.length} aliment{items.length > 1 ? 's' : ''}
+                        </span>
+                      ) : showBudget ? (
+                        <span className="nutrition-v4-meal__kcal tabular-nums">
+                          <StaticKcalNumber value={kcal} /> / {Math.round(budget)} kcal
                         </span>
                       ) : (
-                        <span className="shrink-0 text-[14px] tabular-nums text-[#ACB4BA]">
-                          {/* SAFETY: meal kcal stays static — never CountUpNumber. */}
+                        <span className="nutrition-v4-meal__kcal tabular-nums">
                           <StaticKcalNumber value={kcal} /> kcal
                         </span>
                       )}
+                      {foodsPreview ? (
+                        <span className="nutrition-v4-meal__foods">{foodsPreview}</span>
+                      ) : null}
                     </button>
                   ) : (
-                    <div className="flex min-h-11 min-w-0 flex-1 items-center gap-2 px-2 py-2">
-                      <span className="min-w-0 flex-1 truncate text-[15px] font-medium text-white">
-                        {MEAL_ROW_LABELS[type]}
+                    <div className="nutrition-v4-meal__main">
+                      <span className="nutrition-v4-meal__title-row">
+                        <span className="nutrition-v4-meal__title">{MEAL_ROW_LABELS[type]}</span>
                       </span>
-                      {hideNutritionNumbers ? null : (
-                        <span className="shrink-0 text-[14px] tabular-nums text-[#ACB4BA]">
-                          <StaticKcalNumber value={kcal} /> kcal
+                      {hideNutritionNumbers ? null : showBudget ? (
+                        <span className="nutrition-v4-meal__kcal tabular-nums">
+                          0 / {Math.round(budget)} kcal
+                        </span>
+                      ) : (
+                        <span className="nutrition-v4-meal__kcal tabular-nums">
+                          <StaticKcalNumber value={0} /> kcal
                         </span>
                       )}
+                      <span className="nutrition-v4-meal__foods">Rien de noté</span>
                     </div>
                   )}
+
                   {hideAdd ? null : (
                     <button
                       type="button"
@@ -165,7 +245,7 @@ export function NutritionDayMealsCard({
                         e.stopPropagation()
                         onAddMeal(type)
                       }}
-                      className="ios-press flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[#FF0702]"
+                      className={`ios-press nutrition-v4-meal__add ${hasItems ? 'is-filled' : ''}`}
                       aria-label={`Ajouter un aliment · ${MEAL_ROW_LABELS[type]}`}
                     >
                       <Plus className="h-5 w-5" strokeWidth={2.25} />
@@ -181,7 +261,7 @@ export function NutritionDayMealsCard({
                     hidden={!expanded}
                     className="motion-reduce:transition-none"
                   >
-                    <ul className="space-y-0.5 px-3 pb-3 pt-0.5" data-meal-panel={type}>
+                    <ul className="nutrition-v4-meal__panel" data-meal-panel={type}>
                       {items.map((meal) => {
                         const portion = formatMealPortionLabel(meal)
                         return (
@@ -189,30 +269,26 @@ export function NutritionDayMealsCard({
                             <button
                               type="button"
                               onClick={() => onEditMeal?.(meal)}
-                              className="ios-press flex w-full min-h-11 items-start gap-2 rounded-xl bg-white/[0.03] px-3 py-2.5 text-left"
+                              className="ios-press nutrition-v4-meal__item"
                               aria-label={`Modifier ${meal.name}`}
                             >
-                              <span className="min-w-0 flex-1">
-                                <span className="block truncate text-[14px] font-semibold text-white">
-                                  {meal.name}
-                                </span>
-                                <span className="mt-0.5 block text-[12px] text-[#ACB4BA]">
-                                  {hideNutritionNumbers
-                                    ? portion ?? ''
-                                    : meal.calories == null
-                                      ? (portion ?? '')
-                                      : `${Math.round(meal.calories).toLocaleString('fr-FR')} kcal${
-                                          portion ? ` · ${portion}` : ''
-                                        }`}
-                                  {meal.syncRejected ? (
-                                    <span
-                                      className="mt-0.5 block text-[11px] font-semibold text-[#FF907F]"
-                                      data-meal-sync-rejected
-                                    >
-                                      Pas enregistré
-                                    </span>
-                                  ) : null}
-                                </span>
+                              <span className="nutrition-v4-meal__item-name">{meal.name}</span>
+                              <span className="nutrition-v4-meal__item-meta">
+                                {hideNutritionNumbers
+                                  ? portion ?? ''
+                                  : meal.calories == null
+                                    ? (portion ?? '')
+                                    : `${Math.round(meal.calories).toLocaleString('fr-FR')} kcal${
+                                        portion ? ` · ${portion}` : ''
+                                      }`}
+                                {meal.syncRejected ? (
+                                  <span
+                                    className="nutrition-v4-meal__sync-fail"
+                                    data-meal-sync-rejected
+                                  >
+                                    Pas enregistré
+                                  </span>
+                                ) : null}
                               </span>
                             </button>
                           </li>

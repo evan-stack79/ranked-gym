@@ -105,9 +105,15 @@ describe('NutritionDashboard — R4-01 kcal vides', () => {
       )
     })
 
+    const menuBtn = document.querySelector(
+      'button[aria-label="Menu repas"]',
+    ) as HTMLButtonElement | null
+    expect(menuBtn).toBeTruthy()
+    await act(async () => {
+      menuBtn!.click()
+    })
     const journalBtn = Array.from(document.querySelectorAll('button')).find((b) =>
-      (b.textContent ?? '').includes('Voir le détail') ||
-      (b.textContent ?? '').includes('Journal'),
+      (b.textContent ?? '').includes('Voir le détail'),
     ) as HTMLButtonElement | undefined
     expect(journalBtn).toBeTruthy()
     await act(async () => {

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Droplets } from 'lucide-react'
 import { localDayKey } from '../../shared/hydration'
 import { hydrationDayKeyForHv } from '../../services/horairesVariables/waterDay'
 import { HV_WATER_DAY_PHRASE } from '../../horaires-variables/constants'
@@ -22,45 +23,68 @@ import {
 import { getCalorieProfile } from '../../services/nutritionStorage'
 import { isMinorOrUnknownAge } from '../../services/nutritionSafetyRules'
 import { useAuth } from '../../context/AuthContext'
-import { LiveBottleVisual } from './LiveBottleVisual'
 import { BottleFlowV3, type BottleFlowCommit } from './BottleFlowV3'
 import {
   bottleScreenLabelForMode,
   capacityForMode,
   kindForMode,
 } from '../../utils/hydrationModeDisplay'
-import {
-  HydrationConseilCard,
-  HydrationRepereStrip,
-} from './HydrationConseilCard'
+import { HydrationConseilCard } from './HydrationConseilCard'
 import type { HydrationDay, HydrationSex } from '../../hydration-week-engine'
+
+/** Bouteille SVG maquette v4 — remplissage = drunkMl / goalMl. */
+function NutritionBottleSvg({ fillRatio }: { fillRatio: number }) {
+  const ratio = Math.min(1, Math.max(0, fillRatio))
+  const liquidTop = 118 - ratio * 86
+  const waveY = liquidTop
+  return (
+    <svg
+      className="nutrition-v4-eau__bottle"
+      width="92"
+      height="128"
+      viewBox="0 0 92 128"
+      aria-hidden
+    >
+      <defs>
+        <linearGradient id="nutrition-v4-eau-liquid" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#ff2a24" />
+          <stop offset="100%" stopColor="#c90400" />
+        </linearGradient>
+        <clipPath id="nutrition-v4-eau-body">
+          <path d="M28 28 h36 v8 c10 6 14 16 14 28 v46 c0 10-8 18-18 18 H32 c-10 0-18-8-18-18 V64 c0-12 4-22 14-28 V28 z" />
+        </clipPath>
+        <filter id="nutrition-v4-eau-glow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="2.2" result="b" />
+          <feMerge>
+            <feMergeNode in="b" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+      <rect x="34" y="8" width="24" height="12" rx="3" fill="#3b3d40" />
+      <path
+        d="M28 28 h36 v8 c10 6 14 16 14 28 v46 c0 10-8 18-18 18 H32 c-10 0-18-8-18-18 V64 c0-12 4-22 14-28 V28 z"
+        fill="rgba(29,31,32,0.55)"
+        stroke="rgba(255,255,255,0.15)"
+        strokeWidth="2"
+      />
+      {ratio > 0.01 ? (
+        <g clipPath="url(#nutrition-v4-eau-body)" filter="url(#nutrition-v4-eau-glow)">
+          <path
+            d={`M10 ${waveY + 6}
+              C 28 ${waveY - 4}, 44 ${waveY + 10}, 82 ${waveY}
+              L 82 128 L 10 128 Z`}
+            fill="url(#nutrition-v4-eau-liquid)"
+          />
+        </g>
+      ) : null}
+    </svg>
+  )
+}
 
 interface HydrationPanelProps {
   onOpenSettings?: () => void
   className?: string
-}
-
-/** Icône ronde « changer de bouteille » (bouteille + flèches). */
-function ChangeBottleIcon() {
-  return (
-    <svg
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <path d="M5 2.5h4" />
-      <path d="M5.2 2.5v2.3C3.8 5.6 3 6.8 3 8.4V20a1.5 1.5 0 0 0 1.5 1.5h5A1.5 1.5 0 0 0 11 20V8.4c0-1.6-.8-2.8-2.2-3.6V2.5" />
-      <path d="M3 12h8" />
-      <path d="M14 8.5h7M18.5 6l2.5 2.5-2.5 2.5" />
-      <path d="M21 15.5h-7M16.5 13L14 15.5l2.5 2.5" />
-    </svg>
-  )
 }
 
 /**
@@ -167,22 +191,37 @@ export function HydrationPanel({ onOpenSettings, className = '' }: HydrationPane
     [today?.dayKey, kind, capacityMl, userId],
   )
 
+  const handleQuickAdd250 = useCallback(async () => {
+    if (busy) return
+    setBusy(true)
+    try {
+      const next = await addHydrationEntry({
+        amountMl: 250,
+        source: 'glass',
+        userId,
+      })
+      setToday(next)
+    } finally {
+      setBusy(false)
+    }
+  }, [busy, userId])
+
   if (!today) {
     return (
       <section
-        className={`rounded-2xl border border-white/[0.08] bg-[#141416]/92 px-3.5 py-3 ${className}`}
+        className={`nutrition-v4-eau ${className}`}
         data-hydration-panel="loading"
         data-testid="nutrition-eau-card"
       >
-        <p className="text-[14px] font-semibold text-white">Eau</p>
-        <p className="mt-1 text-[13px] text-[#ACB4BA]">Chargement…</p>
+        <p className="nutrition-v4-eau__loading">Chargement…</p>
       </section>
     )
   }
 
   const goalMl = today.goalMl
-  const drunkL = (today.drunkMl / 1000).toFixed(1).replace('.', ',')
+  const remainingMl = Math.max(0, today.remainingMl ?? goalMl - today.drunkMl)
   const progress = goalMl > 0 ? Math.min(1, today.drunkMl / goalMl) : 0
+  const pctOfGoal = goalMl > 0 ? Math.round((today.drunkMl / goalMl) * 100) : 0
   const profile = getCalorieProfile()
   const age = profile.age
   const sex: HydrationSex = profile.sex === 'female' ? 'female' : 'male'
@@ -203,87 +242,61 @@ export function HydrationPanel({ onOpenSettings, className = '' }: HydrationPane
         : []
     return { dayIndex: i, entries }
   })
-  const goalReached = today.drunkMl >= goalMl && goalMl > 0
 
   return (
     <>
       <section
-        className={`rounded-2xl border border-white/[0.08] bg-[#141416]/92 px-3.5 py-3 ${className}`}
+        className={`nutrition-v4-eau ${className}`}
         data-hydration-panel="1"
         data-hydration-mode={visualMode}
         data-hydration-v3="b"
         data-testid="nutrition-eau-card"
         aria-label="Eau"
       >
-        <div className="mb-1 flex items-center justify-between">
-          <p className="text-[14px] font-semibold text-white">Eau</p>
-          <p className="text-[12px] text-[#ACB4BA]">Aujourd’hui</p>
-        </div>
         {isHvModeActive() ? (
-          <p className="mb-2 text-[12px] leading-snug text-[#ACB4BA]" data-hv-water-day>
+          <p className="nutrition-v4-eau__hv" data-hv-water-day>
             {HV_WATER_DAY_PHRASE}
           </p>
         ) : null}
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setFlowOpen(true)}
-            className="ios-press flex min-w-0 flex-1 items-center gap-3 text-left"
-            data-hydration-eau-card
-          >
-            <div className="flex h-[88px] w-14 shrink-0 items-end justify-center">
-              <LiveBottleVisual
-                kind={kind}
-                remainingMl={memorized.remaining}
-                capacityMl={capacityMl}
-                shapeUrl={myBottleMode ? shapeUrl : null}
-                size="thumb"
-              />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-[12px] text-[#ACB4BA]">Eau bue</p>
-              <p className="mt-0.5 text-[28px] font-bold tabular-nums leading-none text-white" data-hydration-drunk>
-                {drunkL}&nbsp;L
-              </p>
-              <HydrationRepereStrip age={age} sex={sex} drunkMl={today.drunkMl} />
-            </div>
-          </button>
-
-          {onOpenSettings && !minorLocked ? (
+        <div className="nutrition-v4-eau__row">
+          <div className="nutrition-v4-eau__left">
             <button
               type="button"
-              onClick={onOpenSettings}
-              className="ios-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#2C3032] text-white"
-              data-hydration-settings
-              aria-label="Changer de bouteille"
+              className="ios-press nutrition-v4-eau__drop"
+              onClick={() => (onOpenSettings && !minorLocked ? onOpenSettings() : setFlowOpen(true))}
+              data-hydration-settings={onOpenSettings && !minorLocked ? '' : undefined}
+              aria-label={
+                onOpenSettings && !minorLocked ? 'Changer de bouteille' : 'Ouvrir l’eau'
+              }
             >
-              <ChangeBottleIcon />
+              <Droplets size={18} strokeWidth={1.75} aria-hidden />
             </button>
-          ) : null}
-        </div>
-
-        {!goalReached ? (
+            <p className="nutrition-v4-eau__amount">
+              <span className="nutrition-v4-eau__ml tabular-nums" data-hydration-drunk>
+                {Math.round(remainingMl).toLocaleString('fr-FR')}
+              </span>
+              <span className="nutrition-v4-eau__ml-unit"> ml restants</span>
+            </p>
+            <p className="nutrition-v4-eau__pct">{pctOfGoal} % de l’objectif</p>
+            <button
+              type="button"
+              onClick={() => void handleQuickAdd250()}
+              disabled={busy}
+              className="ios-press nutrition-v4-eau__add250"
+              data-hydration-ajouter
+            >
+              + 250 ml
+            </button>
+          </div>
           <button
             type="button"
+            className="ios-press nutrition-v4-eau__bottle-btn"
             onClick={() => setFlowOpen(true)}
-            disabled={busy}
-            className="ios-press mt-3 w-full rounded-2xl py-3 text-center text-[16px] font-semibold text-white disabled:opacity-50"
-            style={{ backgroundColor: '#ff0702' }}
-            data-hydration-ajouter
+            data-hydration-eau-card
+            aria-label="Ajuster le niveau d’eau"
           >
-            Ajouter
+            <NutritionBottleSvg fillRatio={progress} />
           </button>
-        ) : (
-          <p className="mt-3 text-center text-[14px] font-medium text-white" data-hydration-objectif>
-            Objectif atteint !
-          </p>
-        )}
-        <p className="mt-2 text-center text-[12px] text-[#ACB4BA]">Un repère, pas un défi.</p>
-        <div className="mt-2.5 h-[3px] overflow-hidden rounded-full bg-[#2A2A2E]">
-          <div
-            className="h-full rounded-full bg-[#FF0702]"
-            style={{ width: `${Math.max(2, progress * 100)}%` }}
-          />
         </div>
       </section>
 
