@@ -741,8 +741,6 @@ export function NutritionDashboard({
               type="button"
               className="nutrition-v4__date"
               onClick={() => setCalendarOpen(true)}
-              onTouchStart={handleDaySwipeStart}
-              onTouchEnd={handleDaySwipeEnd}
               aria-label="Choisir une date"
             >
               {nutritionHeaderDate(selectedDateKey)}
