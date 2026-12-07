@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Droplets } from 'lucide-react'
+import { Droplet } from 'lucide-react'
 import { localDayKey } from '../../shared/hydration'
 import { hydrationDayKeyForHv } from '../../services/horairesVariables/waterDay'
 import { HV_WATER_DAY_PHRASE } from '../../horaires-variables/constants'
@@ -32,11 +32,14 @@ import {
 import { HydrationConseilCard } from './HydrationConseilCard'
 import type { HydrationDay, HydrationSex } from '../../hydration-week-engine'
 
-/** Bouteille SVG maquette v4 — remplissage = drunkMl / goalMl. */
+/** Bouteille SVG maquette v4 — goulot fin, épaules arrondies, liquide rouge. */
 function NutritionBottleSvg({ fillRatio }: { fillRatio: number }) {
   const ratio = Math.min(1, Math.max(0, fillRatio))
-  const liquidTop = 118 - ratio * 86
+  // Corps utile ~ y 34 → 118 (84px) ; vague au sommet du liquide.
+  const liquidTop = 118 - ratio * 84
   const waveY = liquidTop
+  const bodyPath =
+    'M36 22 h20 v10 c0 3 1 5 3 7 c9 8 13 18 13 30 v35 c0 11-9 20-20 20 H40 c-11 0-20-9-20-20 V69 c0-12 4-22 13-30 c2-2 3-4 3-7 V22 z'
   return (
     <svg
       className="nutrition-v4-eau__bottle"
@@ -51,29 +54,43 @@ function NutritionBottleSvg({ fillRatio }: { fillRatio: number }) {
           <stop offset="100%" stopColor="#c90400" />
         </linearGradient>
         <clipPath id="nutrition-v4-eau-body">
-          <path d="M28 28 h36 v8 c10 6 14 16 14 28 v46 c0 10-8 18-18 18 H32 c-10 0-18-8-18-18 V64 c0-12 4-22 14-28 V28 z" />
+          <path d={bodyPath} />
         </clipPath>
-        <filter id="nutrition-v4-eau-glow" x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur stdDeviation="2.2" result="b" />
-          <feMerge>
-            <feMergeNode in="b" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
+        <filter id="nutrition-v4-eau-glow" x="-30%" y="-20%" width="160%" height="150%">
+          <feDropShadow dx="0" dy="0" stdDeviation="3.5" floodColor="rgba(255,7,2,0.6)" />
         </filter>
       </defs>
-      <rect x="34" y="8" width="24" height="12" rx="3" fill="#3b3d40" />
-      <path
-        d="M28 28 h36 v8 c10 6 14 16 14 28 v46 c0 10-8 18-18 18 H32 c-10 0-18-8-18-18 V64 c0-12 4-22 14-28 V28 z"
-        fill="rgba(29,31,32,0.55)"
+      {/* Bouchon */}
+      <rect
+        x="38"
+        y="6"
+        width="16"
+        height="14"
+        rx="3.5"
+        fill="#3b3d40"
         stroke="rgba(255,255,255,0.15)"
-        strokeWidth="2"
+        strokeWidth="1"
+      />
+      {/* Goulot */}
+      <path
+        d="M40 20 h12 v8 H40 z"
+        fill="rgba(21,23,24,0.8)"
+        stroke="rgba(255,255,255,0.15)"
+        strokeWidth="1"
+      />
+      {/* Corps */}
+      <path
+        d={bodyPath}
+        fill="rgba(21,23,24,0.8)"
+        stroke="rgba(255,255,255,0.15)"
+        strokeWidth="1.5"
       />
       {ratio > 0.01 ? (
         <g clipPath="url(#nutrition-v4-eau-body)" filter="url(#nutrition-v4-eau-glow)">
           <path
-            d={`M10 ${waveY + 6}
-              C 28 ${waveY - 4}, 44 ${waveY + 10}, 82 ${waveY}
-              L 82 128 L 10 128 Z`}
+            d={`M14 ${waveY + 5}
+              C 30 ${waveY - 5}, 48 ${waveY + 9}, 78 ${waveY - 1}
+              L 78 122 L 14 122 Z`}
             fill="url(#nutrition-v4-eau-liquid)"
           />
         </g>
@@ -269,7 +286,7 @@ export function HydrationPanel({ onOpenSettings, className = '' }: HydrationPane
                 onOpenSettings && !minorLocked ? 'Changer de bouteille' : 'Ouvrir l’eau'
               }
             >
-              <Droplets size={18} strokeWidth={1.75} aria-hidden />
+              <Droplet size={18} strokeWidth={1.75} aria-hidden />
             </button>
             <p className="nutrition-v4-eau__amount">
               <span className="nutrition-v4-eau__ml tabular-nums" data-hydration-drunk>

@@ -5266,8 +5266,9 @@ select,
   background: var(--nutrition-bg);
   color: #fff;
   min-height: 100%;
+  /* Recherche 52 + bottom nav + safe-area + 24px — tout le contenu scrollable. */
   padding-bottom: calc(
-    5.5rem + var(--app-bottom-nav, 80px) + env(safe-area-inset-bottom, 0px)
+    52px + var(--app-bottom-nav, 80px) + env(safe-area-inset-bottom, 0px) + 24px
   );
 }
 
@@ -5316,14 +5317,20 @@ select,
 
 .nutrition-v4__menu {
   display: inline-flex;
-  height: 28px;
-  width: 28px;
+  height: 22px;
+  width: 22px;
   align-items: center;
   justify-content: center;
-  border-radius: 999px;
-  color: var(--nutrition-muted);
+  border-radius: 0;
+  color: rgba(255, 255, 255, 0.35);
   background: transparent;
   border: 0;
+  padding: 0;
+}
+
+.nutrition-v4__menu svg {
+  width: 16px;
+  height: 16px;
 }
 
 .nutrition-v4__streak {
@@ -5440,50 +5447,21 @@ select,
   color: var(--nutrition-muted);
 }
 
-.nutrition-v4-ring--empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: 12px 8px 4px;
+.nutrition-v4-ring__side.is-empty {
+  visibility: hidden;
 }
 
-.nutrition-v4-ring__empty-icon {
-  display: flex;
-  height: 64px;
-  width: 64px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: #19191c;
-}
-
-.nutrition-v4-ring__empty-title {
-  margin: 14px 0 0;
-  font-size: 16px;
-  font-weight: 600;
-  color: #fff;
-}
-
-.nutrition-v4-ring__empty-sub,
-.nutrition-v4-ring__empty-consumed {
-  margin: 6px 0 0;
-  max-width: 18rem;
-  font-size: 13px;
-  line-height: 1.4;
-  color: var(--nutrition-muted);
-}
-
-.nutrition-v4-ring__cta {
-  margin-top: 16px;
-  border-radius: 12px;
-  background: var(--nutrition-red);
-  padding: 10px 16px;
-  font-size: 13px;
-  font-weight: 600;
-  color: #fff;
+.nutrition-v4-ring__define {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
   border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--nutrition-link);
 }
 
 .nutrition-v4-macros {
@@ -5562,6 +5540,7 @@ select,
 
 .nutrition-v4-eau-wrap {
   margin-top: 12px;
+  margin-bottom: 0;
 }
 
 .nutrition-v4-eau {
@@ -5659,7 +5638,7 @@ select,
 
 .nutrition-v4-eau__bottle {
   display: block;
-  filter: drop-shadow(0 0 8px rgba(255, 7, 2, 0.22));
+  filter: drop-shadow(0 0 7px rgba(255, 7, 2, 0.6));
 }
 
 .nutrition-v4-notices {
@@ -5678,7 +5657,13 @@ select,
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 18px 2px 10px;
+  margin: 28px 2px 10px;
+}
+
+.nutrition-v4-eau-wrap + .nutrition-v4-notices + .nutrition-v4-section-head,
+.nutrition-v4-eau-wrap + .nutrition-v4-section-head,
+.nutrition-v4-notices + .nutrition-v4-section-head {
+  margin-top: 28px;
 }
 
 .nutrition-v4-section-head__title {
@@ -5884,6 +5869,29 @@ select,
   margin: 18px 0 0;
   font-size: 14px;
   color: var(--nutrition-muted);
+}
+
+.nutrition-v4-safety {
+  margin-top: 20px;
+  padding: 0 2px;
+}
+
+.nutrition-v4-safety__text {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.nutrition-v4-safety__talk {
+  margin-top: 6px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.55);
+  text-decoration: underline;
 }
 
 .nutrition-v4-dock {

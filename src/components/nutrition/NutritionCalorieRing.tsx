@@ -9,9 +9,9 @@ interface NutritionCalorieRingProps {
   targetCalories: number
   progress: number
   onOpenSetup: () => void
-  /** Si true : CTA « Fixer un objectif » (non-TCA, drapeau ON, pas encore de cible). */
+  /** Si true : lien « Définir mon objectif » sous la bascule. */
   allowGoalSetup?: boolean
-  /** Cause du mode vide sans CTA — pour le bon message (ne contourne jamais TCA). */
+  /** Cause sans cible — tca/health : pas de lien, pas de chiffres d’objectif. */
   lockReason?: CalorieRingLockReason
   /** Macros (et contenu) rendus entre la jauge et la bascule CONSOMMÉ / RESTANT. */
   children?: ReactNode
@@ -43,6 +43,7 @@ export function NutritionCalorieRing({
 }: NutritionCalorieRingProps) {
   const [mode, setMode] = useState<'remaining' | 'consumed'>('remaining')
   const hasTarget = Number.isFinite(targetCalories) && targetCalories > 0
+  const hideGoalFigures = lockReason === 'tca' || lockReason === 'health'
   const safeConsumed = Number.isFinite(consumedCalories) ? Math.max(0, consumedCalories) : 0
   const safeRemaining = Number.isFinite(remainingCalories) ? remainingCalories : 0
   const isOverTarget = hasTarget && safeRemaining < 0
@@ -52,68 +53,31 @@ export function NutritionCalorieRing({
   const remainingProgress = hasTarget
     ? Math.min(1, Math.max(0, Math.max(0, safeRemaining) / targetCalories))
     : 0
-  const ringProgress = mode === 'remaining' ? remainingProgress : consumedProgress
+  const ringProgress = hasTarget
+    ? mode === 'remaining'
+      ? remainingProgress
+      : consumedProgress
+    : 0
 
-  const centerValue = mode === 'remaining' ? safeRemaining : safeConsumed
-  const centerLabel = mode === 'remaining' ? (isOverTarget ? 'DÉPASSÉES' : 'RESTANTES') : 'CONSOMMÉES'
+  // Sans cible : centre = consommées (pas de « Sans objectif » / panthère).
+  const centerValue = !hasTarget
+    ? safeConsumed
+    : mode === 'remaining'
+      ? safeRemaining
+      : safeConsumed
+  const centerLabel = !hasTarget
+    ? 'CONSOMMÉES'
+    : mode === 'remaining'
+      ? isOverTarget
+        ? 'DÉPASSÉES'
+        : 'RESTANTES'
+      : 'CONSOMMÉES'
+
+  const showLeft = hasTarget
   const leftValue = mode === 'remaining' ? safeConsumed : Math.max(0, safeRemaining)
   const leftLabel = mode === 'remaining' ? 'CONSOMMÉES' : 'RESTANTES'
-  const rightValue = targetCalories
+  const rightValueLabel = !hasTarget || hideGoalFigures ? '—' : formatKcal(targetCalories)
   const rightLabel = 'OBJECTIF'
-
-  if (!hasTarget) {
-    const lockedCopy =
-      lockReason === 'tca'
-        ? 'Calories cachées pour toi. À changer dans Réglages.'
-        : lockReason === 'health'
-          ? "Pas d'objectif pour toi. Voir Réglages."
-          : lockReason === 'flag_off'
-            ? 'Sans objectif'
-            : 'Sans objectif'
-
-    return (
-      <div
-        className="nutrition-v4-ring nutrition-v4-ring--empty"
-        data-testid="nutrition-calorie-ring"
-        data-calorie-ring-mode="empty"
-        data-calorie-lock={allowGoalSetup ? 'setup' : lockReason}
-      >
-        <div className="nutrition-v4-ring__empty-icon">
-          <img
-            src="/panther-trim.png"
-            alt=""
-            width={38}
-            height={38}
-            className="h-10 w-10 object-contain"
-            draggable={false}
-          />
-        </div>
-        <p className="nutrition-v4-ring__empty-title">
-          {allowGoalSetup ? 'Choisis ton objectif' : lockedCopy}
-        </p>
-        {allowGoalSetup ? (
-          <p className="nutrition-v4-ring__empty-sub">Calculé pour toi, sans excès.</p>
-        ) : lockReason === 'tca' || lockReason === 'health' ? (
-          <p className="nutrition-v4-ring__empty-sub">Aucun anneau kcal n&apos;est affiché.</p>
-        ) : null}
-        {allowGoalSetup ? (
-          <button
-            type="button"
-            onClick={onOpenSetup}
-            className="ios-press nutrition-v4-ring__cta"
-            data-testid="define-calorie-goal"
-          >
-            Fixer un objectif
-          </button>
-        ) : (
-          <p className="nutrition-v4-ring__empty-consumed">
-            Consommé aujourd&apos;hui : <StaticKcalNumber value={safeConsumed} /> kcal
-          </p>
-        )}
-        {children}
-      </div>
-    )
-  }
 
   return (
     <div
@@ -121,15 +85,21 @@ export function NutritionCalorieRing({
       data-testid="nutrition-calorie-ring"
       data-calorie-ring-mode="ring"
       data-calorie-mode={mode}
+      data-calorie-lock={allowGoalSetup ? 'setup' : lockReason}
+      data-calorie-has-target={hasTarget ? '1' : '0'}
     >
       <div className="nutrition-v4-ring__gauge-row">
-        <div className="nutrition-v4-ring__side">
-          <p className="nutrition-v4-ring__side-value">
-            <SoftBlurIn>
-              <span className="tabular-nums">{formatKcal(leftValue)}</span>
-            </SoftBlurIn>
-          </p>
-          <p className="nutrition-v4-ring__side-label">{leftLabel}</p>
+        <div className={`nutrition-v4-ring__side ${showLeft ? '' : 'is-empty'}`}>
+          {showLeft ? (
+            <>
+              <p className="nutrition-v4-ring__side-value">
+                <SoftBlurIn>
+                  <span className="tabular-nums">{formatKcal(leftValue)}</span>
+                </SoftBlurIn>
+              </p>
+              <p className="nutrition-v4-ring__side-label">{leftLabel}</p>
+            </>
+          ) : null}
         </div>
 
         <div className="nutrition-v4-ring__gauge">
@@ -150,18 +120,20 @@ export function NutritionCalorieRing({
               strokeDasharray={`${RING_DASH} ${RING_CIRCUMFERENCE - RING_DASH}`}
               transform={`rotate(${RING_ROTATION} ${RING_CX} ${RING_CY})`}
             />
-            <circle
-              className="nutrition-v4-ring__progress"
-              cx={RING_CX}
-              cy={RING_CY}
-              r={RING_RADIUS}
-              fill="none"
-              stroke="#ff0702"
-              strokeWidth="14"
-              strokeLinecap="round"
-              strokeDasharray={`${Math.max(0.01, RING_DASH * ringProgress)} ${RING_CIRCUMFERENCE}`}
-              transform={`rotate(${RING_ROTATION} ${RING_CX} ${RING_CY})`}
-            />
+            {ringProgress > 0 ? (
+              <circle
+                className="nutrition-v4-ring__progress"
+                cx={RING_CX}
+                cy={RING_CY}
+                r={RING_RADIUS}
+                fill="none"
+                stroke="#ff0702"
+                strokeWidth="14"
+                strokeLinecap="round"
+                strokeDasharray={`${Math.max(0.01, RING_DASH * ringProgress)} ${RING_CIRCUMFERENCE}`}
+                transform={`rotate(${RING_ROTATION} ${RING_CX} ${RING_CY})`}
+              />
+            ) : null}
           </svg>
           <div className="nutrition-v4-ring__center">
             <p
@@ -172,16 +144,19 @@ export function NutritionCalorieRing({
               <StaticKcalNumber value={Math.abs(centerValue)} />
             </p>
             <p className="nutrition-v4-ring__center-label">{centerLabel}</p>
-            {/* Keep legacy phrase for placement/TCA regression tests. */}
-            <span className="sr-only">
-              {mode === 'remaining' ? 'kcal restantes' : 'kcal consommées'}
-            </span>
+            {hasTarget ? (
+              <span className="sr-only">
+                {mode === 'remaining' ? 'kcal restantes' : 'kcal consommées'}
+              </span>
+            ) : (
+              <span className="sr-only">kcal consommées</span>
+            )}
           </div>
         </div>
 
         <div className="nutrition-v4-ring__side">
           <p className="nutrition-v4-ring__side-value">
-            <span className="tabular-nums">{formatKcal(rightValue)}</span>
+            <span className="tabular-nums">{rightValueLabel}</span>
           </p>
           <p className="nutrition-v4-ring__side-label">{rightLabel}</p>
         </div>
@@ -207,6 +182,17 @@ export function NutritionCalorieRing({
           RESTANT
         </button>
       </div>
+
+      {allowGoalSetup && !hideGoalFigures ? (
+        <button
+          type="button"
+          onClick={onOpenSetup}
+          className="ios-press nutrition-v4-ring__define"
+          data-testid="define-calorie-goal"
+        >
+          Définir mon objectif
+        </button>
+      ) : null}
     </div>
   )
 }

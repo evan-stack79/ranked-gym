@@ -160,7 +160,7 @@ describe('NutritionDayMealsCard', () => {
     )
   })
 
-  it('repas vide : pas de chevron / toggle ; snack avec pièces', async () => {
+  it('repas vide : pas de toggle (chevron décoratif) ; snack avec pièces', async () => {
     await act(async () => {
       root.render(
         <NutritionDayMealsCard
@@ -170,6 +170,7 @@ describe('NutritionDayMealsCard', () => {
       )
     })
     expect(host.querySelector('[data-meal-toggle="breakfast"]')).toBeNull()
+    expect(host.textContent).toContain('Petit-déjeuner')
 
     const snackToggle = host.querySelector('[data-meal-toggle="snack"]') as HTMLButtonElement
     await act(async () => {

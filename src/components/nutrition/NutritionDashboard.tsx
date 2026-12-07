@@ -824,7 +824,6 @@ export function NutritionDashboard({
               ))}
             </div>
           ) : null}
-          <SafetyNote onNeedToTalk={() => setShowNeedToTalk(true)} />
         </div>
         <WaterSettingsSheet
           open={waterSettingsOpen}
@@ -868,7 +867,7 @@ export function NutritionDashboard({
         </div>
         <div className="nutrition-v4-analyses">
           <div className="nutrition-v4-analyses__card">
-            <p className="nutrition-v4-analyses__label">Dépense</p>
+            <p className="nutrition-v4-analyses__label">Dépense 7 jours</p>
             <p className="nutrition-v4-analyses__empty">Pas encore de données</p>
           </div>
           <div className="nutrition-v4-analyses__card">
@@ -876,6 +875,8 @@ export function NutritionDashboard({
             <p className="nutrition-v4-analyses__empty">Pas encore de données</p>
           </div>
         </div>
+
+        <SafetyNote onNeedToTalk={() => setShowNeedToTalk(true)} />
 
         <div ref={journalRef} className="scroll-mt-4">
           {showMealJournal && journalDetailOpen ? (

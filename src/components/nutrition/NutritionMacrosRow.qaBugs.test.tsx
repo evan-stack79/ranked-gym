@@ -18,7 +18,7 @@ describe('QA BUG-21 — macros sans cible (drapeau OFF)', () => {
         />,
       )
     })
-    expect(host.textContent).toContain('42 g')
+    expect(host.textContent).toContain('42 / — g')
     expect(host.textContent).not.toContain('0 / 0 g')
     expect(host.textContent).not.toMatch(/42 \/ 0 g/)
     root.unmount()

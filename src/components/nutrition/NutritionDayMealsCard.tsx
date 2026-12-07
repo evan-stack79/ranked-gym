@@ -223,6 +223,11 @@ export function NutritionDayMealsCard({
                     <div className="nutrition-v4-meal__main">
                       <span className="nutrition-v4-meal__title-row">
                         <span className="nutrition-v4-meal__title">{MEAL_ROW_LABELS[type]}</span>
+                        <ChevronDown
+                          className="nutrition-v4-meal__chevron"
+                          strokeWidth={2.25}
+                          aria-hidden
+                        />
                       </span>
                       {hideNutritionNumbers ? null : showBudget ? (
                         <span className="nutrition-v4-meal__kcal tabular-nums">

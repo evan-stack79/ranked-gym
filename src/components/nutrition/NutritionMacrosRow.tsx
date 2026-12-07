@@ -21,15 +21,15 @@ function MacroColumn({ label, consumedG, targetG, barColor = '#ff0702' }: MacroS
   return (
     <div className="nutrition-v4-macro">
       <p className="nutrition-v4-macro__label">{label}</p>
-      {hasTarget ? (
-        <div
-          className="nutrition-v4-macro__track"
-          role="progressbar"
-          aria-valuenow={Math.round(progress * 100)}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-label={label}
-        >
+      <div
+        className={`nutrition-v4-macro__track ${hasTarget ? '' : 'nutrition-v4-macro__track--empty'}`}
+        role={hasTarget ? 'progressbar' : undefined}
+        aria-valuenow={hasTarget ? Math.round(progress * 100) : undefined}
+        aria-valuemin={hasTarget ? 0 : undefined}
+        aria-valuemax={hasTarget ? 100 : undefined}
+        aria-label={hasTarget ? label : undefined}
+      >
+        {hasTarget ? (
           <div
             className="nutrition-v4-macro__fill"
             style={{
@@ -37,12 +37,10 @@ function MacroColumn({ label, consumedG, targetG, barColor = '#ff0702' }: MacroS
               background: barColor,
             }}
           />
-        </div>
-      ) : (
-        <div className="nutrition-v4-macro__track nutrition-v4-macro__track--empty" aria-hidden />
-      )}
+        ) : null}
+      </div>
       <p className="nutrition-v4-macro__value tabular-nums">
-        {hasTarget ? `${consumedLabel} / ${targetLabel} g` : `${consumedLabel} g`}
+        {hasTarget ? `${consumedLabel} / ${targetLabel} g` : `${consumedLabel} / — g`}
       </p>
     </div>
   )
