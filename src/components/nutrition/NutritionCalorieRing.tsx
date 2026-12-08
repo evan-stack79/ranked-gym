@@ -105,6 +105,7 @@ export function NutritionCalorieRing({
         <div className="nutrition-v4-ring__gauge">
           <svg
             viewBox="0 0 200 200"
+            preserveAspectRatio="xMidYMin meet"
             className="nutrition-v4-ring__svg"
             role="img"
             aria-label="Calories du jour"

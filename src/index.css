@@ -5368,11 +5368,17 @@ select,
 .nutrition-v4-ring__gauge-row {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
-  align-items: center;
+  align-items: flex-start;
   gap: 4px;
 }
 
 .nutrition-v4-ring__side {
+  /* Centre vertical ≈ centre de l’arc (98px dans le cadre 196). */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+  padding-top: 76px;
   text-align: center;
   min-width: 0;
 }
@@ -5399,12 +5405,16 @@ select,
 .nutrition-v4-ring__gauge {
   position: relative;
   width: 196px;
-  height: 196px;
+  height: 172px;
+  overflow: hidden;
 }
 
 .nutrition-v4-ring__svg {
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 196px;
+  height: 196px;
   overflow: visible;
 }
 
@@ -5414,7 +5424,11 @@ select,
 
 .nutrition-v4-ring__center {
   position: absolute;
-  inset: 0;
+  left: 0;
+  right: 0;
+  top: 0;
+  /* Même cadre que le cercle plein pour rester au centre de l’arc. */
+  height: 196px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -5467,7 +5481,7 @@ select,
 .nutrition-v4-macros {
   display: flex;
   gap: 12px;
-  margin-top: 10px;
+  margin-top: 6px;
   margin-bottom: 14px;
 }
 
@@ -5638,7 +5652,8 @@ select,
 
 .nutrition-v4-eau__bottle {
   display: block;
-  filter: drop-shadow(0 0 7px rgba(255, 7, 2, 0.6));
+  /* Pas de halo rouge sur le contour — lueur uniquement sur le liquide (SVG filter). */
+  filter: none;
 }
 
 .nutrition-v4-notices {

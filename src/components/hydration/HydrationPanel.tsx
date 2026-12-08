@@ -32,14 +32,15 @@ import {
 import { HydrationConseilCard } from './HydrationConseilCard'
 import type { HydrationDay, HydrationSex } from '../../hydration-week-engine'
 
-/** Bouteille SVG maquette v4 — goulot fin, épaules arrondies, liquide rouge. */
+/** Bouteille SVG maquette v4 — tracé maquette, lueur sur le liquide seulement. */
 function NutritionBottleSvg({ fillRatio }: { fillRatio: number }) {
   const ratio = Math.min(1, Math.max(0, fillRatio))
-  // Corps utile ~ y 34 → 118 (84px) ; vague au sommet du liquide.
-  const liquidTop = 118 - ratio * 84
-  const waveY = liquidTop
+  // Corps rempli ~ y 42 → 120 (78px) ; niveau = drunkMl/goalMl.
+  const liquidBottom = 120
+  const liquidSpan = 78
+  const waveY = liquidBottom - ratio * liquidSpan
   const bodyPath =
-    'M36 22 h20 v10 c0 3 1 5 3 7 c9 8 13 18 13 30 v35 c0 11-9 20-20 20 H40 c-11 0-20-9-20-20 V69 c0-12 4-22 13-30 c2-2 3-4 3-7 V22 z'
+    'M18 42c0-10 11-12 13-19v-7h30v7c2 7 13 9 13 19v68a10 10 0 0 1-10 10H28a10 10 0 0 1-10-10z'
   return (
     <svg
       className="nutrition-v4-eau__bottle"
@@ -56,29 +57,22 @@ function NutritionBottleSvg({ fillRatio }: { fillRatio: number }) {
         <clipPath id="nutrition-v4-eau-body">
           <path d={bodyPath} />
         </clipPath>
-        <filter id="nutrition-v4-eau-glow" x="-30%" y="-20%" width="160%" height="150%">
+        <filter id="nutrition-v4-eau-glow" x="-40%" y="-40%" width="180%" height="180%">
           <feDropShadow dx="0" dy="0" stdDeviation="3.5" floodColor="rgba(255,7,2,0.6)" />
         </filter>
       </defs>
-      {/* Bouchon */}
+      {/* Bouchon large (maquette) */}
       <rect
-        x="38"
-        y="6"
-        width="16"
-        height="14"
-        rx="3.5"
+        x="30"
+        y="2"
+        width="32"
+        height="15"
+        rx="4"
         fill="#3b3d40"
         stroke="rgba(255,255,255,0.15)"
-        strokeWidth="1"
+        strokeWidth="1.2"
       />
-      {/* Goulot */}
-      <path
-        d="M40 20 h12 v8 H40 z"
-        fill="rgba(21,23,24,0.8)"
-        stroke="rgba(255,255,255,0.15)"
-        strokeWidth="1"
-      />
-      {/* Corps */}
+      {/* Corps — pas de halo rouge sur le contour */}
       <path
         d={bodyPath}
         fill="rgba(21,23,24,0.8)"
@@ -86,13 +80,17 @@ function NutritionBottleSvg({ fillRatio }: { fillRatio: number }) {
         strokeWidth="1.5"
       />
       {ratio > 0.01 ? (
-        <g clipPath="url(#nutrition-v4-eau-body)" filter="url(#nutrition-v4-eau-glow)">
-          <path
-            d={`M14 ${waveY + 5}
-              C 30 ${waveY - 5}, 48 ${waveY + 9}, 78 ${waveY - 1}
-              L 78 122 L 14 122 Z`}
-            fill="url(#nutrition-v4-eau-liquid)"
-          />
+        <g clipPath="url(#nutrition-v4-eau-body)">
+          <g filter="url(#nutrition-v4-eau-glow)">
+            <path
+              d={`M14 ${waveY + 5}
+                C 32 ${waveY - 5}, 52 ${waveY + 9}, 78 ${waveY - 1}
+                L 78 ${liquidBottom + 4} L 14 ${liquidBottom + 4} Z`}
+              fill="url(#nutrition-v4-eau-liquid)"
+            />
+          </g>
+          {/* Reflet vertical blanc 9 % à gauche */}
+          <rect x="24" y="48" width="4" height="62" rx="2" fill="rgba(255,255,255,0.09)" />
         </g>
       ) : null}
     </svg>
