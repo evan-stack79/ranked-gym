@@ -265,7 +265,7 @@ export function ArcWeightRuler({
                 strokeWidth={stroke}
                 strokeLinecap="round"
               />
-              {t.label != null ? (
+              {t.label != null && Math.abs(t.angle) > 2 ? (
                 <text
                   x={lx}
                   y={ly}
