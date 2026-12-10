@@ -153,10 +153,6 @@ export function AuthV2Flow({
       <AuthVerifyEmailScreen
         email={verifyEmail || readPostSignupEmail() || ''}
         onBack={() => {
-          if (postSignup) {
-            onPostSignupComplete?.()
-            return
-          }
           setStep('signup')
         }}
         onVerified={() => setStep('privacy')}
