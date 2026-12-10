@@ -510,9 +510,6 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
       restEndDate: snap.endsAt,
       exerciseName: snap.target.exerciseName,
       setIndex: snap.target.setIndex + 1,
-      nextLabel: snap.target.nextLabel ?? '',
-      weightKg: snap.target.weightKg ?? 0,
-      reps: snap.target.reps ?? 0,
     })
     if (!snap.paused) armTickRef.current()
 
