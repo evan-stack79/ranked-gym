@@ -63,6 +63,12 @@ import {
 } from '../../utils/autoValidateSet'
 import { CANONICAL_REST_SEC, resolveRestDuration } from '../../utils/restDuration'
 import { vibrate } from '../../utils/haptics'
+import {
+  buildNextRestLabel,
+  buildSessionLivePayload,
+  startSessionLiveActivity,
+  updateSessionLiveActivity,
+} from '../../services/restTimerLiveActivity'
 
 interface WorkoutNotebookProps {
   id?: string
@@ -110,6 +116,11 @@ interface WorkoutNotebookProps {
     exerciseName: string
     setLabel: string
     restSec?: number
+    setCount?: number
+    nextLabel?: string
+    weightKg?: number
+    reps?: number
+    exerciseImageKey?: string
   }) => void
   /** Annule le minuteur (validation accidentelle). */
   onRestDismiss?: () => void
@@ -576,12 +587,28 @@ export function WorkoutNotebook({
       )
     }, AUTO_VALIDATE_UNDO_MS)
     if (!editingNote) {
+      const doneSet = merged
+      const setCount = Math.max(1, (live?.sets.length ?? ex.sets.length))
+      const weightKg = Number.isFinite(doneSet.weightKg) ? doneSet.weightKg : 0
+      const reps = Number.isFinite(doneSet.reps) ? doneSet.reps : 0
       onRestStart?.({
         exerciseId: ex.id,
         setIndex,
         exerciseName: ex.name.trim() || 'Exercice',
         setLabel: `S${setIndex + 1}`,
         restSec: duration,
+        setCount,
+        weightKg,
+        reps,
+        nextLabel: buildNextRestLabel({
+          setIndex0: setIndex,
+          setCount,
+          weightKg,
+          reps,
+        }),
+        ...(ex.canonicalExerciseId
+          ? { exerciseImageKey: ex.canonicalExerciseId }
+          : {}),
       })
     }
   }
@@ -607,6 +634,46 @@ export function WorkoutNotebook({
   const showPicker = pickerMode != null || needsFirstPicker
   const resolvedPickerMode: ExercisePickerMode =
     pickerMode ?? (needsFirstPicker ? 'first' : 'add')
+  const liveActivityStartedRef = useRef(false)
+
+  // Live Activity de séance — une activité du début à la fin (pas de tick JS).
+  useEffect(() => {
+    if (!immersiveLive || exercises.length === 0) return
+    let draft: ReturnType<typeof getTrainingState>['activeWorkoutDraft']
+    try {
+      draft = getTrainingState().activeWorkoutDraft
+    } catch {
+      return
+    }
+    if (!draft) return
+
+    const phase = sessionPaused
+      ? 'pause'
+      : draft.restTimer && draft.restTimer.endsAt > Date.now()
+        ? 'repos'
+        : 'seance'
+
+    const payload = buildSessionLivePayload({
+      draft,
+      sessionName: title.trim() || 'Séance',
+      exercises,
+      activeExerciseIndex,
+      phase,
+    })
+
+    if (!liveActivityStartedRef.current) {
+      liveActivityStartedRef.current = true
+      void startSessionLiveActivity(payload)
+    } else {
+      void updateSessionLiveActivity(payload)
+    }
+  }, [
+    immersiveLive,
+    exercises,
+    activeExerciseIndex,
+    sessionPaused,
+    title,
+  ])
 
   useEffect(() => {
     if (!immersiveLive || exercises.length === 0) return

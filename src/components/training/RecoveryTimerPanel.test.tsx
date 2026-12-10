@@ -19,6 +19,26 @@ vi.mock('../../services/restTimerLiveActivity', () => ({
   startRestLiveActivity: vi.fn(),
   updateRestLiveActivity: vi.fn(),
   endRestLiveActivity: vi.fn(),
+  startSessionLiveActivity: vi.fn(),
+  updateSessionLiveActivity: vi.fn(),
+  endSessionLiveActivity: vi.fn(),
+  buildSessionLivePayload: vi.fn(() => ({
+    phase: 'seance',
+    sessionName: 'Séance',
+    sessionStartDate: Date.now(),
+    exerciseName: 'Exercice',
+    setIndex: 1,
+    setCount: 1,
+    weightKg: 0,
+    reps: 0,
+    nextLabel: '',
+    exoIndex: 1,
+    exoCount: 1,
+    totalKg: 0,
+  })),
+  buildNextRestLabel: vi.fn(() => ''),
+  sessionStartDateFromDraft: vi.fn(() => Date.now()),
+  liftedKgFromExercises: vi.fn(() => 0),
 }))
 
 vi.mock('../../utils/restTimerSound', () => ({

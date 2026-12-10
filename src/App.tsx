@@ -23,6 +23,7 @@ import { hasCompletedNutritionOnboarding } from './services/nutritionStorage'
 import type { TabId } from './types'
 import { safeWarn } from './utils/safeLog'
 import { getTrainingState } from './services/trainingStorage'
+import { endSessionLiveActivity } from './services/restTimerLiveActivity'
 import { isSportsOnboardingEnabled } from './backend/trainingFeatureFlags'
 import { OPEN_BETA_FEEDBACK_EVENT } from './services/betaFeedbackNav'
 import { canOpenBetaFeedback } from './services/betaFeedbackAccess'
@@ -208,7 +209,13 @@ export function AppShell() {
   }, [isAuthenticated, openAuth])
 
   useEffect(() => {
-    const syncActiveWorkout = () => setHasActiveWorkout(Boolean(getTrainingState().activeWorkoutDraft))
+    const syncActiveWorkout = () => {
+      const hasDraft = Boolean(getTrainingState().activeWorkoutDraft)
+      setHasActiveWorkout(hasDraft)
+      if (!hasDraft) {
+        void endSessionLiveActivity(true)
+      }
+    }
     window.addEventListener('ranked-gym:training-changed', syncActiveWorkout)
     window.addEventListener('focus', syncActiveWorkout)
     return () => {

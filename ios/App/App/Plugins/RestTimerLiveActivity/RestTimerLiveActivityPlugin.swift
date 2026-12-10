@@ -31,19 +31,16 @@ public class RestTimerLiveActivityPlugin: CAPPlugin, CAPBridgedPlugin {
             return
         }
 
-        let remaining = max(0, call.getInt("remainingSec") ?? 0)
-        let total = max(1, call.getInt("totalSec") ?? remaining)
-        let subtitle = call.getString("subtitle") ?? "Repos en cours"
+        guard let state = Self.contentState(from: call) else {
+            call.reject("Invalid Live Activity payload")
+            return
+        }
+        let sessionName = state.sessionName
 
         Task {
             await self.endCurrentActivity(dismissalPolicy: .immediate)
 
-            let attributes = RestTimerAttributes(title: "Temps de repos")
-            let state = RestTimerAttributes.ContentState(
-                remainingSec: remaining,
-                totalSec: total,
-                subtitle: subtitle
-            )
+            let attributes = RestTimerAttributes(title: sessionName.isEmpty ? "Ranked Gym" : sessionName)
 
             do {
                 let activity = try Activity.request(
@@ -65,23 +62,40 @@ public class RestTimerLiveActivityPlugin: CAPPlugin, CAPBridgedPlugin {
             return
         }
 
-        let remaining = max(0, call.getInt("remainingSec") ?? 0)
-        let subtitle = call.getString("subtitle")
+        guard let state = Self.contentState(from: call) else {
+            call.resolve()
+            return
+        }
 
         Task {
-            guard let activity = self.currentActivityBox as? Activity<RestTimerAttributes> else {
+            if let activity = self.currentActivityBox as? Activity<RestTimerAttributes> {
+                await activity.update(.init(state: state, staleDate: nil))
                 call.resolve()
                 return
             }
 
-            let nextState = RestTimerAttributes.ContentState(
-                remainingSec: remaining,
-                totalSec: activity.content.state.totalSec,
-                subtitle: subtitle ?? activity.content.state.subtitle
-            )
+            // Resume after process death: attach to an existing activity or create one.
+            if let existing = Activity<RestTimerAttributes>.activities.first {
+                self.currentActivityBox = existing
+                await existing.update(.init(state: state, staleDate: nil))
+                call.resolve()
+                return
+            }
 
-            await activity.update(.init(state: nextState, staleDate: nil))
-            call.resolve()
+            let attributes = RestTimerAttributes(
+                title: state.sessionName.isEmpty ? "Ranked Gym" : state.sessionName
+            )
+            do {
+                let activity = try Activity.request(
+                    attributes: attributes,
+                    content: .init(state: state, staleDate: nil),
+                    pushType: nil
+                )
+                self.currentActivityBox = activity
+                call.resolve(["activityId": activity.id])
+            } catch {
+                call.resolve()
+            }
         }
     }
 
@@ -113,5 +127,34 @@ public class RestTimerLiveActivityPlugin: CAPPlugin, CAPBridgedPlugin {
         for activity in Activity<RestTimerAttributes>.activities {
             await activity.end(nil, dismissalPolicy: dismissalPolicy)
         }
+        currentActivityBox = nil
+    }
+
+    @available(iOS 16.2, *)
+    private static func contentState(from call: CAPPluginCall) -> RestTimerAttributes.ContentState? {
+        let phase = call.getString("phase") ?? "seance"
+        let sessionName = call.getString("sessionName") ?? "Séance"
+        guard let sessionStartMs = call.getDouble("sessionStartDate") else { return nil }
+
+        let restStartMs = call.getDouble("restStartDate")
+        let restEndMs = call.getDouble("restEndDate")
+
+        return RestTimerAttributes.ContentState(
+            phase: phase,
+            sessionName: sessionName,
+            sessionStartDate: Date(timeIntervalSince1970: sessionStartMs / 1000.0),
+            restStartDate: restStartMs.map { Date(timeIntervalSince1970: $0 / 1000.0) },
+            restEndDate: restEndMs.map { Date(timeIntervalSince1970: $0 / 1000.0) },
+            exerciseName: call.getString("exerciseName") ?? "",
+            exerciseImageKey: call.getString("exerciseImageKey"),
+            setIndex: max(1, call.getInt("setIndex") ?? 1),
+            setCount: max(1, call.getInt("setCount") ?? 1),
+            weightKg: call.getDouble("weightKg") ?? Double(call.getInt("weightKg") ?? 0),
+            reps: max(0, call.getInt("reps") ?? 0),
+            nextLabel: call.getString("nextLabel") ?? "",
+            exoIndex: max(1, call.getInt("exoIndex") ?? 1),
+            exoCount: max(1, call.getInt("exoCount") ?? 1),
+            totalKg: max(0, call.getInt("totalKg") ?? 0)
+        )
     }
 }
