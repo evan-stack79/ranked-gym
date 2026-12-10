@@ -362,9 +362,14 @@ export function InscriptionFlow({ initial, onComplete }: InscriptionFlowProps) {
             Personne d&apos;autre ne le voit.
           </p>
 
-          <div className="rg-poids-screen__value" data-testid="inscription-weight-value">
+          <div
+            className={`rg-poids-screen__value${display == null ? ' is-empty' : ''}`}
+            data-testid="inscription-weight-value"
+          >
             <span className="rg-poids-screen__value-num">
-              {display == null ? '—' : formatArcWeight(display, weightUnit)}
+              {display == null
+                ? formatArcWeight((WEIGHT_KG_MIN + WEIGHT_KG_MAX) / 2, weightUnit)
+                : formatArcWeight(display, weightUnit)}
             </span>
             <span className="rg-poids-screen__value-unit">
               {weightUnit === 'kg' ? 'KG' : 'LB'}

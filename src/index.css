@@ -5358,6 +5358,10 @@ select,
   color: rgba(255, 255, 255, 0.55);
 }
 
+.rg-poids-screen__value.is-empty {
+  opacity: 0.28;
+}
+
 .rg-poids-screen__ruler {
   position: absolute;
   top: 400px;
