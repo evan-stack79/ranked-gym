@@ -1529,6 +1529,7 @@ export const processPasswordResetOutboxEmail = internalAction({
     const delivery = await sendPasswordResetEmail({
       toEmail: begin.email,
       resetLink: begin.resetLink,
+      idempotencyKey: `password-reset:${args.outboxId}`,
     })
     if (delivery.ok) {
       await ctx.runMutation(markPasswordResetOutboxSentRef, {
@@ -1628,6 +1629,7 @@ export const generateAdminPasswordResetLink = internalAction({
     const delivery = await sendPasswordResetEmail({
       toEmail: created.email,
       resetLink: created.resetLink,
+      idempotencyKey: `password-reset:${created.resetLink}`,
     })
     if (delivery.ok) {
       return {
