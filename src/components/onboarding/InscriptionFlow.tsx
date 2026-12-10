@@ -2,6 +2,11 @@ import { useEffect, useMemo, useState } from 'react'
 import { ChevronLeft } from 'lucide-react'
 import type { CalorieProfile, HealthAnswerStatus, Sex } from '../../types/nutrition'
 import { NumberWheel } from '../common/NumberWheel'
+import {
+  ArcWeightRuler,
+  formatArcWeight,
+  type ArcWeightUnit,
+} from '../common/ArcWeightRuler'
 import { normalizeCalorieProfile } from '../../services/nutritionStorage'
 import {
   HEIGHT_CM_MAX,
@@ -12,6 +17,7 @@ import {
   WEIGHT_KG_MIN,
   clampHeightCm,
   clampWeightKg,
+  kgToLbDisplay,
   sanitizeAge,
   sanitizeHeightCm,
   sanitizeWeightKg,
@@ -109,6 +115,7 @@ export function InscriptionFlow({ initial, onComplete }: InscriptionFlowProps) {
     heightCm: sanitizeHeightCm(initial.heightCm),
     weightKg: sanitizeWeightKg(initial.weightKg),
   }))
+  const [weightUnit, setWeightUnit] = useState<ArcWeightUnit>('kg')
 
   /**
    * B15 — flags déjà true sur le serveur (compte lié / profil syncé).
@@ -313,6 +320,116 @@ export function InscriptionFlow({ initial, onComplete }: InscriptionFlowProps) {
     }
   }
 
+  if (activeStep === 'weight') {
+    const display =
+      draft.weightKg == null
+        ? null
+        : weightUnit === 'kg'
+          ? Math.round(draft.weightKg * 10) / 10
+          : kgToLbDisplay(draft.weightKg)
+    return (
+      <div
+        className="rg-poids-screen"
+        data-testid="inscription-flow"
+        data-inscription-step="weight"
+      >
+        <div className="rg-poids-screen__pad">
+          <button
+            type="button"
+            className="rg-poids-screen__back ios-press"
+            onClick={goBack}
+            aria-label="Retour"
+            data-testid="inscription-back"
+          >
+            <ChevronLeft className="h-6 w-6" />
+          </button>
+          <div
+            className="rg-poids-screen__progress"
+            data-testid="inscription-progress"
+          >
+            <div
+              className="rg-poids-screen__progress-fill"
+              style={{ width: `${Math.round(progress * 100)}%` }}
+              data-progress={String(progress)}
+              data-steps={String(steps.length)}
+            />
+          </div>
+
+          <h2 className="rg-poids-screen__title">Quel est ton poids actuel ?</h2>
+          <p className="rg-poids-screen__subtitle">
+            On s&apos;en sert pour estimer tes repères.
+            <br />
+            Personne d&apos;autre ne le voit.
+          </p>
+
+          <div className="rg-poids-screen__value" data-testid="inscription-weight-value">
+            <span className="rg-poids-screen__value-num">
+              {display == null ? '—' : formatArcWeight(display, weightUnit)}
+            </span>
+            <span className="rg-poids-screen__value-unit">
+              {weightUnit === 'kg' ? 'KG' : 'LB'}
+            </span>
+          </div>
+
+          <div className="rg-poids-screen__ruler" data-testid="inscription-weight">
+            <ArcWeightRuler
+              valueKg={draft.weightKg}
+              unit={weightUnit}
+              minKg={WEIGHT_KG_MIN}
+              maxKg={WEIGHT_KG_MAX}
+              aria-label="Poids en kg"
+              onChange={(v) =>
+                setDraft((d) => ({
+                  ...d,
+                  weightKg: clampWeightKg(v),
+                }))
+              }
+            />
+          </div>
+
+          <div className="rg-poids-screen__unit-toggle" role="group" aria-label="Unité">
+            <button
+              type="button"
+              className={`rg-poids-screen__unit-btn${weightUnit === 'lb' ? ' is-active' : ''}`}
+              onClick={() => setWeightUnit('lb')}
+              data-testid="inscription-weight-lb"
+            >
+              LB
+            </button>
+            <button
+              type="button"
+              className={`rg-poids-screen__unit-btn${weightUnit === 'kg' ? ' is-active' : ''}`}
+              onClick={() => setWeightUnit('kg')}
+              data-testid="inscription-weight-kg"
+            >
+              KG
+            </button>
+          </div>
+
+          <button
+            type="button"
+            className="rg-poids-screen__cta ios-press"
+            onClick={onContinuer}
+            disabled={!canContinue}
+            data-testid="inscription-continue"
+          >
+            Continuer
+          </button>
+          {/* Plus tard : handler conservé, hors maquette */}
+          <button
+            type="button"
+            onClick={onPlusTard}
+            className="sr-only"
+            data-testid="inscription-later"
+            tabIndex={-1}
+          >
+            Plus tard
+          </button>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div
       className="flex min-h-0 flex-1 flex-col"
@@ -496,29 +613,6 @@ export function InscriptionFlow({ initial, onComplete }: InscriptionFlowProps) {
               {draft.heightCm == null
                 ? 'Fais glisser ou tape pour choisir'
                 : `${Math.round(draft.heightCm)} cm`}
-            </p>
-          </div>
-        ) : null}
-
-        {activeStep === 'weight' ? (
-          <div className="space-y-3" data-testid="inscription-weight">
-            <NumberWheel
-              min={WEIGHT_KG_MIN}
-              max={WEIGHT_KG_MAX}
-              step={1}
-              value={draft.weightKg == null ? null : Math.round(draft.weightKg * 10) / 10}
-              onChange={(v) =>
-                setDraft((d) => ({
-                  ...d,
-                  weightKg: v == null ? null : clampWeightKg(v),
-                }))
-              }
-              unit="kg"
-              aria-label="Poids en kg"
-              validateParsed={(kg) => sanitizeWeightKg(kg) != null}
-            />
-            <p className="text-center text-[12px] text-[#717C83]">
-              {draft.weightKg == null ? 'Fais glisser ou tape pour choisir' : `${draft.weightKg} kg`}
             </p>
           </div>
         ) : null}
