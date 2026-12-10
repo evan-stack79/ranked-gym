@@ -5249,3 +5249,370 @@ select,
   font-size: 15px;
   font-weight: 600;
 }
+
+/* ─── Poids actuel (inscription) + poids objectif (nutrition) v1 ─── */
+
+.rg-poids-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: #1d1f20;
+  color: #fff;
+  font-family: system-ui, sans-serif;
+  overflow: hidden;
+}
+
+.rg-poids-screen__pad {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-width: 430px;
+  margin: 0 auto;
+  padding: 0 24px;
+  box-sizing: border-box;
+}
+
+.rg-poids-screen__back {
+  position: absolute;
+  top: 54px;
+  left: 24px;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #2a2c2e;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.rg-poids-screen__progress {
+  position: absolute;
+  top: 71px;
+  left: 84px;
+  right: 24px;
+  height: 6px;
+  border-radius: 999px;
+  background: #2a2c2e;
+  overflow: hidden;
+}
+
+.rg-poids-screen__progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #ff0702;
+}
+
+.rg-poids-screen__title {
+  position: absolute;
+  top: 122px;
+  left: 24px;
+  right: 24px;
+  margin: 0;
+  font-family: 'Barlow Condensed', BarlowCondensed, 'Arial Narrow', sans-serif;
+  font-weight: 900;
+  font-size: 44px;
+  line-height: 0.95;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #fff;
+  text-align: left;
+}
+
+.rg-poids-screen__subtitle {
+  position: absolute;
+  top: 220px;
+  left: 24px;
+  right: 24px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.rg-poids-screen__value {
+  position: absolute;
+  top: 290px;
+  left: 24px;
+  right: 24px;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10px;
+  font-family: 'Barlow Condensed', BarlowCondensed, 'Arial Narrow', sans-serif;
+  font-weight: 900;
+}
+
+.rg-poids-screen__value-num {
+  font-size: 112px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.rg-poids-screen__value-unit {
+  font-size: 28px;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.rg-poids-screen__value.is-empty {
+  opacity: 0.28;
+}
+
+.rg-poids-screen__ruler {
+  position: absolute;
+  top: 400px;
+  left: 0;
+  right: 0;
+}
+
+.rg-poids-screen__unit-toggle {
+  position: absolute;
+  top: 580px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 184px;
+  height: 48px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #2a2c2e;
+  display: flex;
+  box-sizing: border-box;
+}
+
+.rg-poids-screen__unit-btn {
+  flex: 1;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.55);
+  font-family: 'Barlow Condensed', BarlowCondensed, 'Arial Narrow', sans-serif;
+  font-weight: 900;
+  font-size: 16px;
+  letter-spacing: 0.08em;
+}
+
+.rg-poids-screen__unit-btn.is-active {
+  background: #ff0702;
+  color: #fff;
+}
+
+.rg-poids-screen__cta {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 44px;
+  height: 56px;
+  border: 0;
+  border-radius: 999px;
+  background: #ff0702;
+  color: #fff;
+  font-family: 'Barlow Condensed', BarlowCondensed, 'Arial Narrow', sans-serif;
+  font-weight: 900;
+  font-size: 21px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  box-shadow: 0 8px 24px rgba(255, 7, 2, 0.35);
+}
+
+.rg-poids-screen__cta:disabled {
+  opacity: 0.4;
+}
+
+.rg-poids-screen__wheel {
+  position: absolute;
+  top: 220px;
+  left: 0;
+  right: 0;
+  height: 340px;
+}
+
+.rg-poids-screen__card {
+  position: absolute;
+  top: 588px;
+  left: 24px;
+  right: 24px;
+  background: #2a2c2e;
+  border-radius: 20px;
+  padding: 18px 20px;
+  box-sizing: border-box;
+}
+
+.rg-poids-screen__card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.rg-poids-screen__card-title {
+  margin: 0;
+  font-family: 'Barlow Condensed', BarlowCondensed, 'Arial Narrow', sans-serif;
+  font-weight: 900;
+  font-size: 26px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.rg-poids-screen__card-tag {
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 7, 2, 0.45);
+  background: rgba(255, 7, 2, 0.12);
+  color: #ff0702;
+  font-family: 'Barlow Condensed', BarlowCondensed, 'Arial Narrow', sans-serif;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  display: inline-flex;
+  align-items: center;
+  text-transform: uppercase;
+}
+
+.rg-poids-screen__card-body {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.rg-poids-screen__link {
+  position: absolute;
+  top: 700px;
+  left: 24px;
+  right: 24px;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 15px;
+  text-decoration: underline;
+  text-align: center;
+  padding: 8px;
+}
+
+.rg-poids-screen__origine {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: 730px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.55);
+  text-align: center;
+}
+
+.rg-arc-ruler {
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  width: 100%;
+}
+
+.rg-arc-ruler:active {
+  cursor: grabbing;
+}
+
+.rg-arc-ruler__svg {
+  display: block;
+  overflow: visible;
+}
+
+.rg-weight-wheel {
+  position: relative;
+  height: 340px;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.rg-weight-wheel:active {
+  cursor: grabbing;
+}
+
+.rg-weight-wheel__band {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: 50%;
+  height: 96px;
+  margin-top: -48px;
+  border-radius: 24px;
+  background: #2a2c2e;
+  pointer-events: none;
+}
+
+.rg-weight-wheel__stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 18%,
+    #000 82%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 18%,
+    #000 82%,
+    transparent 100%
+  );
+}
+
+.rg-weight-wheel__row {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  align-items: baseline;
+  font-family: 'Barlow Condensed', BarlowCondensed, 'Arial Narrow', sans-serif;
+  font-weight: 900;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.rg-weight-wheel__row--center {
+  font-size: 96px;
+  color: #fff;
+  z-index: 2;
+}
+
+.rg-weight-wheel__row--near {
+  font-size: 60px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.rg-weight-wheel__row--far {
+  font-size: 44px;
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.rg-weight-wheel__comma {
+  margin: 0 2px;
+}
+
+.rg-weight-wheel__unit {
+  margin-left: 12px;
+  font-size: 28px;
+  color: rgba(255, 255, 255, 0.55);
+  font-weight: 900;
+}
+
+/* Comma column roughly under x≈195 on 390-wide mock — keep gap tight */
+.rg-weight-wheel__whole {
+  min-width: 1.2em;
+  text-align: right;
+}
+
+.rg-weight-wheel__dec {
+  min-width: 0.6em;
+  text-align: left;
+}

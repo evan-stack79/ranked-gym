@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ChevronRight, Sparkles, Target, UserRound } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Sparkles, Target, UserRound } from 'lucide-react'
 import type { ActivityLevel, BodyMorphology, CalorieProfile, NutritionGoal, Sex } from '../../types/nutrition'
 import { GOAL_LABELS } from '../../utils/calories'
 import { getNutritionTarget } from '../../services/nutritionActivity'
@@ -8,6 +8,7 @@ import { normalizeCalorieProfile } from '../../services/nutritionStorage'
 import { IconBadge } from '../ui/IconBadge'
 import { ClearableNumberInput } from './ClearableNumberInput'
 import { HeightWeightPicker } from '../common/HeightWeightPicker'
+import { WeightWheelPicker } from '../common/WeightWheelPicker'
 import { ActivityLevelPicker } from './ActivityLevelPicker'
 import { MorphologyPicker } from './MorphologyPicker'
 import { GoalPicker, WeeklyPacePicker } from './GoalPacePickers'
@@ -17,6 +18,7 @@ import {
   defaultWeeklyPaceKg,
   estimationDisclaimerForAge,
   isMinorAge,
+  maxWeeklyPaceKgWithDeficit,
   messageForLossRefusal,
   PLAUSIBLE_AGE_MAX,
   PLAUSIBLE_AGE_MIN,
@@ -37,6 +39,7 @@ import {
   Q6A_MINEURS,
   Q6B_GROSSESSE_ALLAITEMENT,
   Q8_SCREEN_TITLE,
+  SEC_NUT_05_ORIGINE,
 } from '../../content/safetyCopy'
 
 interface NutritionOnboardingProps {
@@ -111,6 +114,7 @@ export function NutritionOnboarding({ initial, onComplete }: NutritionOnboarding
     initial.morphology || 'mesomorph',
   )
   const [health, setHealth] = useState(() => healthSituationsFromProfile(initial))
+  const [showOrigine, setShowOrigine] = useState(false)
 
   const declarations = useMemo(() => readHealthDeclarations({ ...health }), [health])
   const isMinor = age != null && isMinorAge(age)
@@ -498,6 +502,105 @@ export function NutritionOnboarding({ initial, onComplete }: NutritionOnboarding
   }
 
   const progressSteps = steps.filter((s) => s !== 'exit' || step === 'exit')
+  const goalProgress =
+    progressSteps.filter((s) => s !== 'exit').length <= 1
+      ? 1
+      : stepIndex / Math.max(1, progressSteps.filter((s) => s !== 'exit').length - 1)
+
+  if (step === 'goalWeight') {
+    const current = weightKg ?? 70
+    const pace =
+      weeklyPaceKg > 0 ? weeklyPaceKg : defaultWeeklyPaceKg(current)
+    const delta =
+      goalWeightKg != null ? Math.round((goalWeightKg - current) * 10) / 10 : 0
+    const absDelta = Math.abs(delta)
+    const showCard = absDelta >= 0.05
+    const weeks =
+      pace > 0 ? Math.max(1, Math.ceil(absDelta / pace)) : null
+    const showRealisteTag =
+      showCard &&
+      pace <= maxWeeklyPaceKgWithDeficit(current) &&
+      lossGate.eligible
+    const cardVerb = delta < 0 ? 'Perdre' : 'Prendre'
+    const paceLabel = pace.toFixed(2).replace('.', ',')
+    const deltaLabel = absDelta.toFixed(1).replace('.', ',')
+
+    return (
+      <div className="rg-poids-screen" data-testid="nutrition-onboarding" data-step="goalWeight">
+        <div className="rg-poids-screen__pad">
+          <button
+            type="button"
+            className="rg-poids-screen__back ios-press"
+            onClick={goBack}
+            aria-label="Retour"
+            data-testid="nutrition-goal-weight-back"
+          >
+            <ChevronLeft className="h-6 w-6" />
+          </button>
+          <div className="rg-poids-screen__progress">
+            <div
+              className="rg-poids-screen__progress-fill"
+              style={{ width: `${Math.round(goalProgress * 100)}%` }}
+            />
+          </div>
+
+          <h2 className="rg-poids-screen__title">Ton poids objectif ?</h2>
+
+          <div className="rg-poids-screen__wheel">
+            <WeightWheelPicker
+              valueKg={goalWeightKg}
+              onChange={setGoalWeightKg}
+              minKg={35}
+              maxKg={250}
+              aria-label="Poids objectif"
+            />
+          </div>
+
+          {showCard ? (
+            <div className="rg-poids-screen__card" data-testid="nutrition-goal-weight-card">
+              <div className="rg-poids-screen__card-head">
+                <p className="rg-poids-screen__card-title">
+                  {cardVerb} {deltaLabel} kg
+                </p>
+                {showRealisteTag ? (
+                  <span className="rg-poids-screen__card-tag">Réaliste</span>
+                ) : null}
+              </div>
+              <p className="rg-poids-screen__card-body">
+                {paceLabel} kg par semaine
+                {weeks != null ? `, soit ~${weeks} semaines.` : '.'}
+                <br />
+                {delta < 0
+                  ? 'Une perte lente est plus facile à tenir.'
+                  : 'Une prise progressive est plus facile à tenir.'}
+              </p>
+            </div>
+          ) : null}
+
+          <button
+            type="button"
+            className="rg-poids-screen__link"
+            onClick={() => setShowOrigine((v) => !v)}
+            data-testid="nutrition-goal-weight-origine"
+          >
+            D&apos;où viennent ces repères ?
+          </button>
+          {showOrigine ? (
+            <p className="rg-poids-screen__origine">{SEC_NUT_05_ORIGINE}</p>
+          ) : null}
+
+          <button
+            type="button"
+            className="rg-poids-screen__cta ios-press"
+            onClick={goAfterGoalWeight}
+            data-testid="nutrition-goal-weight-continue"
+          >
+            Continuer
+          </button>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <section className="ios-fade-up space-y-5" data-testid="nutrition-onboarding">
@@ -615,57 +718,6 @@ export function NutritionOnboarding({ initial, onComplete }: NutritionOnboarding
               Continuer
               <ChevronRight className="h-5 w-5" />
             </button>
-          </div>
-        )}
-
-        {step === 'goalWeight' && (
-          <div className="space-y-4">
-            <p className="text-[15px] text-[#ACB4BA]">
-              Quel poids vises-tu avec ton objectif{' '}
-              <span className="font-semibold text-white">
-                {goal ? GOAL_LABELS[goal].toLowerCase() : ''}
-              </span>{' '}
-              ?
-            </p>
-
-            <label className="glass-card block rounded-2xl p-4">
-              <span className="mb-2 flex items-center gap-2 text-[12px] font-semibold text-[#ACB4BA]">
-                <Target className="h-3.5 w-3.5 text-[#30D158]" />
-                Poids objectif
-              </span>
-              <div className="flex items-end gap-2">
-                <ClearableNumberInput
-                  value={goalWeightKg}
-                  onChange={setGoalWeightKg}
-                  min={35}
-                  max={250}
-                  step={0.1}
-                  required={false}
-                  placeholder="61.7"
-                  aria-label="Poids objectif"
-                  className="w-full bg-transparent text-[40px] font-black tracking-tight text-white outline-none"
-                />
-                <span className="pb-2 text-[15px] font-medium text-[#ACB4BA]">kg</span>
-              </div>
-            </label>
-
-            <div className="flex gap-2 pt-1">
-              <button
-                type="button"
-                onClick={goBack}
-                className="ios-press flex-1 rounded-2xl border border-white/10 bg-ios-inset py-3.5 text-[15px] font-medium text-[#ACB4BA]"
-              >
-                Retour
-              </button>
-              <button
-                type="button"
-                onClick={goAfterGoalWeight}
-                className="btn-brand ios-press flex flex-[1.4] items-center justify-center gap-1 rounded-2xl py-3.5 text-[15px] font-semibold text-white"
-              >
-                Continuer
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
           </div>
         )}
 
