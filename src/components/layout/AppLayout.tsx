@@ -3,6 +3,7 @@ import { isAccueilGalleryEnabled } from '../../backend/accueilGalleryFeatureFlag
 import { useAuth } from '../../context/AuthContext'
 import { BrandMark } from '../brand/BrandMark'
 import { BottomNav } from './BottomNav'
+import { NavDebugBadge } from './NavDebugBadge'
 import { PlayMenu } from './PlayMenu'
 import { StreakCelebrationHost } from '../streak/StreakCelebrationHost'
 import { RankUpCelebrationHost } from '../ranked/RankUpCelebrationHost'
@@ -272,6 +273,16 @@ export function AppLayout({
           ) : null}
         </>
       ) : null}
+      <NavDebugBadge
+        activeTab={activeTab}
+        showBottomNav={showBottomNav}
+        chromeHidden={chromeHidden}
+        hideBottomNav={hideBottomNav}
+        keyboardOpen={keyboardOpen}
+        streakCelebrationActive={streakCelebrationActive}
+        bottomNavObscured={bottomNavObscured}
+        edgeToEdge={edgeToEdge}
+      />
       <StreakCelebrationHost shellRef={shellRef} />
       <RankUpCelebrationHost />
       <SleepMorningHost />
