@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type TouchEvent } from 'react'
-import { Ellipsis, Flame, Pencil, RotateCcw, ScanBarcode, Search, Sparkles, Trash2, X } from 'lucide-react'
+import { Ellipsis, Flame, Pencil, RotateCcw, ScanBarcode, Search, Trash2, X } from 'lucide-react'
 import type { BodyMorphology, CalorieProfile, MealEntry, MealType } from '../../types/nutrition'
 import { MEAL_TYPE_LABELS } from '../../utils/calories'
 import {
@@ -978,27 +978,17 @@ export function NutritionDashboard({
               <Search className="nutrition-v4-dock__search-icon" strokeWidth={1.85} aria-hidden />
               <span className="nutrition-v4-dock__search-label">Rechercher un aliment</span>
             </button>
-            {!foodAddV3 ? (
-              <button
-                type="button"
-                className="ios-press nutrition-v4-dock__barcode"
-                aria-label="Scanner un code-barres"
-                onClick={() => handleQuickAction('scanner')}
-              >
-                <ScanBarcode strokeWidth={1.85} aria-hidden />
-              </button>
-            ) : null}
-          </div>
           {!foodAddV3 ? (
             <button
               type="button"
-              className="ios-press nutrition-v4-dock__ai"
-              onClick={() => handleQuickAction('scan-ia')}
-              aria-label="Scan IA"
+              className="ios-press nutrition-v4-dock__barcode"
+              aria-label="Scanner un code-barres"
+              onClick={() => handleQuickAction('scanner')}
             >
-              <Sparkles strokeWidth={2} aria-hidden />
+              <ScanBarcode strokeWidth={1.85} aria-hidden />
             </button>
           ) : null}
+          </div>
         </div>
       ) : null}
 

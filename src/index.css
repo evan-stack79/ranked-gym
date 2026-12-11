@@ -5260,16 +5260,35 @@ select,
   --nutrition-grey: #3b3d40;
   --nutrition-lipids: #8a8d90;
   --nutrition-bc: 'Barlow Condensed', BarlowCondensed, 'Arial Narrow', sans-serif;
+  /* pb-2 NutritionView + py-8 conteneur + nav + safe-area + main pad. */
+  --nutrition-bottom-clearance: calc(
+    0.5rem + 2rem + var(--app-bottom-nav, 80px) +
+      var(--app-safe-area-bottom, env(safe-area-inset-bottom, 0px)) + 1.75rem
+  );
+  position: relative;
   margin-left: -1.25rem;
   margin-right: -1.25rem;
   margin-top: calc(-1 * max(0.5rem, env(safe-area-inset-top, 0px) * 0));
+  margin-bottom: calc(-1 * var(--nutrition-bottom-clearance));
   background: var(--nutrition-bg);
   color: #fff;
-  min-height: 100%;
-  /* Recherche 52 + bottom nav + safe-area + 24px — tout le contenu scrollable. */
+  min-height: calc(100% + var(--nutrition-bottom-clearance));
+  /* 156px garde le contenu au-dessus de la recherche ; clearance étend le fond. */
   padding-bottom: calc(
-    52px + var(--app-bottom-nav, 80px) + env(safe-area-inset-bottom, 0px) + 24px
+    156px + var(--nutrition-bottom-clearance) + var(--rest-content-clearance, 0px)
   );
+}
+
+/* Peint le fond sous la boîte (zone de la marge négative / coquille #000). */
+.nutrition-v4::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: var(--nutrition-bottom-clearance);
+  pointer-events: none;
+  background: var(--nutrition-bg);
 }
 
 .nutrition-v4__inner {
@@ -5974,24 +5993,6 @@ select,
   border: 0;
   background: transparent;
   color: #fff;
-}
-
-.nutrition-v4-dock__ai {
-  display: inline-flex;
-  height: 52px;
-  width: 52px;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  border: 0;
-  background: var(--nutrition-red);
-  color: #fff;
-}
-
-.nutrition-v4-dock__ai svg {
-  width: 22px;
-  height: 22px;
 }
 
 @media (prefers-reduced-motion: reduce) {
