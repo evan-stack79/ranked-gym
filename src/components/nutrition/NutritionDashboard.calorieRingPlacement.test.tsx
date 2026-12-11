@@ -46,6 +46,7 @@ vi.mock('../../services/hydration/hydrationService', () => ({
     dayKey: '2026-11-10',
     drunkMl: 900,
     goalMl: 2800,
+    remainingMl: 1900,
     entries: [],
     effectiveVisualMode: 'catalog',
     myBottleHasShape: false,
@@ -59,6 +60,7 @@ vi.mock('../../services/hydration/hydrationService', () => ({
     dayKey: '2026-11-10',
     drunkMl: 900,
     goalMl: 2800,
+    remainingMl: 1900,
     entries: [],
     effectiveVisualMode: 'catalog',
     myBottleHasShape: false,
@@ -67,6 +69,7 @@ vi.mock('../../services/hydration/hydrationService', () => ({
     dayKey: '2026-11-10',
     drunkMl: 900,
     goalMl: 2800,
+    remainingMl: 1900,
     entries: [],
     effectiveVisualMode: 'catalog',
     myBottleHasShape: false,
@@ -139,7 +142,7 @@ describe('NutritionDashboard — anneau kcal / Eau / TCA', () => {
     host.remove()
   })
 
-  it('non-TCA sans objectif (profil incomplet) → bouton Fixer un objectif', async () => {
+  it('non-TCA sans objectif (profil incomplet) → jauge + lien Définir mon objectif', async () => {
     vi.stubEnv('VITE_ENABLE_CALORIE_GOAL', 'true')
     const { host, root } = await renderDashboard({
       ...eligibleProfile,
@@ -148,16 +151,16 @@ describe('NutritionDashboard — anneau kcal / Eau / TCA', () => {
       heightCm: 0,
     })
     const ring = host.querySelector('[data-testid="nutrition-calorie-ring"]') as HTMLElement
-    expect(ring.getAttribute('data-calorie-ring-mode')).toBe('empty')
+    expect(ring.getAttribute('data-calorie-ring-mode')).toBe('ring')
     expect(host.querySelector('[data-testid="define-calorie-goal"]')?.textContent).toMatch(
-      /Fixer un objectif/,
+      /Définir mon objectif/,
     )
-    expect(ring.textContent).not.toMatch(/kcal restantes/)
+    expect(ring.textContent).not.toContain('Sans objectif')
     root.unmount()
     host.remove()
   })
 
-  it('TCA → jamais d’anneau kcal restantes', async () => {
+  it('TCA → jauge visible, pas de lien objectif ni « kcal restantes »', async () => {
     vi.stubEnv('VITE_ENABLE_CALORIE_GOAL', 'true')
     const { host, root } = await renderDashboard({
       ...eligibleProfile,
@@ -165,12 +168,12 @@ describe('NutritionDashboard — anneau kcal / Eau / TCA', () => {
       declaredEatingDisorder: true,
     })
     const ring = host.querySelector('[data-testid="nutrition-calorie-ring"]') as HTMLElement
-    expect(ring.getAttribute('data-calorie-ring-mode')).toBe('empty')
+    expect(ring.getAttribute('data-calorie-ring-mode')).toBe('ring')
     expect(ring.getAttribute('data-calorie-lock')).toBe('tca')
     expect(ring.textContent).not.toMatch(/kcal restantes/)
     expect(host.querySelector('[data-testid="define-calorie-goal"]')).toBeNull()
-    expect(host.querySelector('[aria-label="Calories du jour"]')).toBeNull()
-    expect(ring.textContent).toMatch(/Calories cachées pour toi/)
+    expect(host.querySelector('[aria-label="Calories du jour"]')).toBeTruthy()
+    expect(ring.textContent).not.toContain('Sans objectif')
     root.unmount()
     host.remove()
   })

@@ -66,8 +66,8 @@ function renderLayout(activeTab: TabId): { root: Root; host: HTMLDivElement } {
 }
 
 describe('shouldShowBrandHeader', () => {
-  it('affiche Nutrition, masque Train / Accueil / Profil', () => {
-    expect(shouldShowBrandHeader('nutrition')).toBe(true)
+  it('masque Nutrition / Train / Accueil / Profil (plus de bannière)', () => {
+    expect(shouldShowBrandHeader('nutrition')).toBe(false)
     expect(shouldShowBrandHeader('training')).toBe(false)
     expect(shouldShowBrandHeader('home')).toBe(false)
     expect(shouldShowBrandHeader('sleep')).toBe(false)
@@ -83,7 +83,7 @@ describe('shouldShowBrandHeader', () => {
     expect(shouldShowBrandHeader('training', false, true)).toBe(false)
     expect(shouldShowBrandHeader('nutrition', false, true)).toBe(false)
     expect(shouldShowBrandHeader('training', false, false)).toBe(false)
-    expect(shouldShowBrandHeader('nutrition', false, false)).toBe(true)
+    expect(shouldShowBrandHeader('nutrition', false, false)).toBe(false)
   })
 })
 
@@ -102,58 +102,10 @@ describe('AppLayout — barre marque sticky Nutrition', () => {
     host.remove()
   })
 
-  function assertPinnedBrandHeader(tab: TabId) {
-    ;({ root, host } = renderLayout(tab))
-    const header = host.querySelector('[data-app-brand-header="1"]') as HTMLElement | null
-    const main = host.querySelector('[data-app-scroll-main="1"]') as HTMLElement | null
-    expect(header).not.toBeNull()
-    expect(main).not.toBeNull()
-    const topPin = host.querySelector('[data-app-top-pin-host="1"]') as HTMLElement | null
-    expect(topPin).not.toBeNull()
-    // Pin réel : hors du conteneur de scroll (pas un sticky fragile dans main).
-    expect(main?.contains(header)).toBe(false)
-    expect(header?.previousElementSibling).toBeNull()
-    // Accueil edit chrome host sits between brand header and scroll main.
-    expect(header?.nextElementSibling).toBe(topPin)
-    expect(topPin?.nextElementSibling).toBe(main)
-    expect(main?.contains(topPin)).toBe(false)
-    expect(header?.className).toContain('sticky')
-    expect(header?.className).toContain('top-0')
-    expect(header?.className).toContain('shrink-0')
-    expect(main?.className).toMatch(/overflow-y-auto/)
-    expect(main?.className).toMatch(/overscroll-y-none/)
+  it('n’affiche pas la barre sur Nutrition (maquette v4, date + titre)', () => {
+    ;({ root, host } = renderLayout('nutrition'))
+    expect(host.querySelector('[data-app-brand-header]')).toBeNull()
     expect(host.querySelector('nav[aria-label="Navigation principale"]')).not.toBeNull()
-    // Safe-area seule sur le header — pas de max(fixe, safe-area) empilé sur l’inner.
-    expect(header?.style.paddingTop).toContain('safe-area-inset-top')
-    expect(header?.style.paddingTop).not.toContain('0.75rem')
-    // Fond vraiment transparent (pas de bloc noir / dégradé, pas backdrop-filter).
-    expect(header?.className).not.toMatch(/backdrop-blur|glass-bar/)
-    const bg = header?.querySelector('[data-brand-header-bg="1"]') as HTMLElement | null
-    expect(bg).not.toBeNull()
-    expect(bg?.getAttribute('data-brand-header-bg-mode')).toBe('transparent')
-    expect(bg?.className).not.toMatch(/bg-\[#000000\]/)
-    expect(bg?.className).toMatch(/bg-transparent/)
-    expect(bg?.style.background || '').toBe('')
-    expect(header?.querySelector('[data-brand-mark-svg="compact"]')).toBeNull()
-    const mark = header?.querySelector(
-      '[data-brand-mark-image="compact"]',
-    ) as HTMLImageElement | null
-    expect(mark).not.toBeNull()
-    expect(mark?.getAttribute('src')).toContain('brand-header-mark')
-    expect(mark?.style.opacity).toBe('')
-    expect(header?.querySelector('[data-brand-wordmark="compact"]')?.textContent).toMatch(
-      /Ranked\s*Gym/,
-    )
-    const inner = header?.querySelector('.mx-auto.flex') as HTMLElement | null
-    expect(inner).not.toBeNull()
-    expect(inner?.style.paddingTop).toBe('')
-    expect(inner?.className).toMatch(/\bpt-0\b/)
-    expect(inner?.className).toMatch(/\bpb-2\b/)
-    expect(inner?.className).not.toMatch(/\bpy-3\b/)
-  }
-
-  it('monte une barre pinée (hors scroll) sur Nutrition', () => {
-    assertPinnedBrandHeader('nutrition')
   })
 
   it('n’affiche pas la barre sur Train (TrainScreenUI full-bleed)', () => {

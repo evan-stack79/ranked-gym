@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type TouchEvent } from 'react'
-import { ChevronLeft, ChevronRight, Ellipsis, Pencil, RotateCcw, Trash2, X } from 'lucide-react'
+import { Ellipsis, Flame, Pencil, RotateCcw, ScanBarcode, Search, Sparkles, Trash2, X } from 'lucide-react'
 import type { BodyMorphology, CalorieProfile, MealEntry, MealType } from '../../types/nutrition'
 import { MEAL_TYPE_LABELS } from '../../utils/calories'
 import {
@@ -54,10 +54,7 @@ import { NutritionCalendarSheet } from './NutritionCalendarSheet'
 import { NutritionMacrosRow } from './NutritionMacrosRow'
 import { HydrationPanel } from '../hydration/HydrationPanel'
 import { WaterSettingsSheet } from '../hydration/WaterSettingsSheet'
-import {
-  NutritionQuickActions,
-  type NutritionQuickActionId,
-} from './NutritionQuickActions'
+import type { NutritionQuickActionId } from './NutritionQuickActions'
 import { formatMealPortionLabel, NutritionDayMealsCard } from './NutritionDayMealsCard'
 import { NutritionPlanCard } from './NutritionPlanCard'
 import { WeightPaceCard } from './WeightPaceCard'
@@ -75,8 +72,8 @@ import { IosSheet } from '../ui/IosSheet'
 import { SectionSkeleton } from '../ui/AppBootScreen'
 import { BlurInText, Reveal } from '../motion'
 import {
+  dateFromKey,
   formatNutritionDate,
-  nutritionDateLabel,
   shiftDateKey,
 } from '../../utils/nutritionDate'
 import { todayKey } from '../../utils/calories'
@@ -97,6 +94,16 @@ type DashboardToast = {
   onAction?: () => void
 }
 
+
+function nutritionHeaderDate(dateKey: string): string {
+  const raw = new Intl.DateTimeFormat('fr-FR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  }).format(dateFromKey(dateKey))
+  return raw.toLocaleUpperCase('fr-FR')
+}
+
 function shortAddDateLabel(dateKey: string): string {
   const today = todayKey()
   if (dateKey === today) return 'Aujourd’hui'
@@ -115,7 +122,7 @@ export function NutritionDashboard({
   onChangeProfile,
   onOpenSetup,
 }: NutritionDashboardProps) {
-  const { user, requireAuth } = useAuth()
+  const { user, requireAuth, profile: authProfile } = useAuth()
   const [tick, setTick] = useState(0)
   const [meals, setMeals] = useState<MealEntry[]>([])
   const [hydrated, setHydrated] = useState(false)
@@ -723,21 +730,39 @@ export function NutritionDashboard({
     return <NeedToTalkScreen onBack={() => setShowNeedToTalk(false)} />
   }
 
+  const streakDays = authProfile?.current_streak ?? 0
+
   return (
-    <div className="-mx-5 min-h-[70vh] overflow-x-hidden bg-[#000000] pb-2">
-      <div className="flex flex-col gap-4 px-5 pt-1">
-        <header className="flex items-center justify-between gap-3">
-          <h1 className="text-[32px] font-bold tracking-tight text-white">
-            <BlurInText as="span">Repas</BlurInText>
-          </h1>
-          <button
-            type="button"
-            onClick={() => setMenuOpen(true)}
-            className="ios-press flex h-10 w-10 items-center justify-center rounded-full border border-white/12 bg-white/[0.06] text-white"
-            aria-label="Menu repas"
-          >
-            <Ellipsis className="h-5 w-5" strokeWidth={2.25} />
-          </button>
+    <div className="nutrition-v4">
+      <div className="nutrition-v4__inner">
+        <header className="nutrition-v4__header">
+          <div className="nutrition-v4__header-text">
+            <button
+              type="button"
+              className="nutrition-v4__date"
+              onClick={() => setCalendarOpen(true)}
+              aria-label="Choisir une date"
+            >
+              {nutritionHeaderDate(selectedDateKey)}
+            </button>
+            <div className="nutrition-v4__title-row">
+              <h1 className="nutrition-v4__title">
+                <BlurInText as="span">NUTRITION</BlurInText>
+              </h1>
+              <button
+                type="button"
+                onClick={() => setMenuOpen(true)}
+                className="ios-press nutrition-v4__menu"
+                aria-label="Menu repas"
+              >
+                <Ellipsis className="h-4 w-4" strokeWidth={2.25} />
+              </button>
+            </div>
+          </div>
+          <div className="nutrition-v4__streak" aria-label={`Série ${streakDays} jours`}>
+            <Flame className="nutrition-v4__streak-icon" strokeWidth={2.25} aria-hidden />
+            <span className="nutrition-v4__streak-value tabular-nums">{streakDays} J</span>
+          </div>
         </header>
 
         <div
@@ -745,34 +770,8 @@ export function NutritionDashboard({
           onTouchEnd={handleDaySwipeEnd}
           className="touch-pan-y"
         >
-          <div className="mb-1 flex items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={() => selectDate(shiftDateKey(selectedDateKey, -1))}
-              className="ios-press flex h-10 w-10 items-center justify-center rounded-full text-[#ACB4BA]"
-              aria-label="Jour précédent"
-            >
-              <ChevronLeft className="h-5 w-5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setCalendarOpen(true)}
-              className="ios-press min-h-10 flex-1 text-center text-[14px] font-semibold text-white"
-              aria-label="Choisir une date"
-            >
-              {nutritionDateLabel(selectedDateKey)} <span className="text-[#ACB4BA]">⌄</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => selectDate(shiftDateKey(selectedDateKey, 1))}
-              className="ios-press flex h-10 w-10 items-center justify-center rounded-full text-[#ACB4BA]"
-              aria-label="Jour suivant"
-            >
-              <ChevronRight className="h-5 w-5" />
-            </button>
-          </div>
           {/* Compteur kcal + macros, puis carte Eau avec vrai espacement. */}
-          <div data-nutrition-calorie-block="1" className="flex flex-col gap-4">
+          <div data-nutrition-calorie-block="1" className="nutrition-v4-summary">
             <Reveal>
               <NutritionCalorieRing
                 remainingCalories={remainingCalories}
@@ -782,72 +781,102 @@ export function NutritionDashboard({
                 onOpenSetup={onOpenSetup}
                 allowGoalSetup={allowGoalSetup}
                 lockReason={calorieLockReason}
-              />
+              >
+                <NutritionMacrosRow
+                  protein={{
+                    label: 'Protéines',
+                    consumedG: totals.protein,
+                    targetG: nutrition.proteinG,
+                    barColor: '#ff0702',
+                  }}
+                  carbs={{
+                    label: 'Glucides',
+                    consumedG: totals.carbs,
+                    targetG: nutrition.carbsG,
+                    barColor: '#ffffff',
+                  }}
+                  fat={{
+                    label: 'Lipides',
+                    consumedG: totals.fat,
+                    targetG: nutrition.fatG,
+                    barColor: '#8a8d90',
+                  }}
+                />
+              </NutritionCalorieRing>
             </Reveal>
-            <NutritionMacrosRow
-              protein={{
-                label: 'Protéines',
-                consumedG: totals.protein,
-                targetG: nutrition.proteinG,
-              }}
-              carbs={{
-                label: 'Glucides',
-                consumedG: totals.carbs,
-                targetG: nutrition.carbsG,
-              }}
-              fat={{
-                label: 'Lipides',
-                consumedG: totals.fat,
-                targetG: nutrition.fatG,
-              }}
-            />
           </div>
-          <div className="mt-6" data-nutrition-eau-spacer="1">
+          <div className="nutrition-v4-eau-wrap" data-nutrition-eau-spacer="1">
             <Reveal delayMs={60}>
               <HydrationPanel onOpenSettings={() => setWaterSettingsOpen(true)} />
             </Reveal>
           </div>
           {nutrition.showCalorieGoal ? (
-            <div className="mt-1 space-y-2 px-1" data-testid="dashboard-estimation-notices">
-              <p className="text-[12px] leading-relaxed text-[#ACB4BA]">{M_CAL_2}</p>
+            <div className="nutrition-v4-notices" data-testid="dashboard-estimation-notices">
+              <p>{M_CAL_2}</p>
               {otherSafetyNotices.map((notice) => (
-                <p key={notice} className="text-[12px] leading-relaxed text-[#ACB4BA]">
-                  {notice}
-                </p>
+                <p key={notice}>{notice}</p>
               ))}
             </div>
           ) : otherSafetyNotices.length > 0 ? (
-            <div className="mt-1 space-y-2 px-1" data-testid="dashboard-safety-notices">
+            <div className="nutrition-v4-notices" data-testid="dashboard-safety-notices">
               {otherSafetyNotices.map((notice) => (
-                <p key={notice} className="text-[12px] leading-relaxed text-[#ACB4BA]">
-                  {notice}
-                </p>
+                <p key={notice}>{notice}</p>
               ))}
             </div>
           ) : null}
-          <SafetyNote onNeedToTalk={() => setShowNeedToTalk(true)} />
         </div>
         <WaterSettingsSheet
           open={waterSettingsOpen}
           onClose={() => setWaterSettingsOpen(false)}
         />
 
-        {foodAddAllowed ? (
-          <NutritionQuickActions
-            onAction={handleQuickAction}
-            hideScannerAndPhoto={foodAddV3}
-          />
+        {showMealJournal ? (
+          <>
+            <div className="nutrition-v4-section-head">
+              <h2 className="nutrition-v4-section-head__title">REPAS</h2>
+              <button
+                type="button"
+                className="nutrition-v4-section-head__link"
+                onClick={() => setCalendarOpen(true)}
+              >
+                Historique
+              </button>
+            </div>
+            <NutritionDayMealsCard
+              meals={meals}
+              onAddMeal={foodAddAllowed ? openAddFood : () => undefined}
+              onEditMeal={foodAddAllowed ? setEditingMeal : () => undefined}
+              hideAdd={!foodAddAllowed}
+              hideNutritionNumbers={foodAddV3}
+              hasMealTargets={mealTargetsActive}
+              targetCalories={targetCalories}
+              morphology={profile.morphology}
+            />
+          </>
         ) : null}
 
-        {showMealJournal ? (
-        <NutritionDayMealsCard
-          meals={meals}
-          onAddMeal={foodAddAllowed ? openAddFood : () => undefined}
-          onEditMeal={foodAddAllowed ? setEditingMeal : () => undefined}
-          hideAdd={!foodAddAllowed}
-          hideNutritionNumbers={foodAddV3}
-        />
-        ) : null}
+        <div className="nutrition-v4-section-head">
+          <h2 className="nutrition-v4-section-head__title">ANALYSES</h2>
+          <button
+            type="button"
+            className="nutrition-v4-section-head__link"
+            onClick={() => setMenuOpen(true)}
+          >
+            Tout voir
+          </button>
+        </div>
+        <div className="nutrition-v4-analyses">
+          <div className="nutrition-v4-analyses__card">
+            <p className="nutrition-v4-analyses__label">Dépense 7 jours</p>
+            <p className="nutrition-v4-analyses__empty">Pas encore de données</p>
+          </div>
+          <div className="nutrition-v4-analyses__card">
+            <p className="nutrition-v4-analyses__label">Poids 7 jours</p>
+            <p className="nutrition-v4-analyses__empty">Pas encore de données</p>
+          </div>
+        </div>
+
+        <SafetyNote onNeedToTalk={() => setShowNeedToTalk(true)} />
 
         <div ref={journalRef} className="scroll-mt-4">
           {showMealJournal && journalDetailOpen ? (
@@ -937,6 +966,41 @@ export function NutritionDashboard({
           </div>
         ) : null}
       </div>
+
+      {foodAddAllowed ? (
+        <div className="nutrition-v4-dock" role="group" aria-label="Raccourcis nutrition">
+          <div className="nutrition-v4-dock__search">
+            <button
+              type="button"
+              className="ios-press nutrition-v4-dock__search-main"
+              onClick={() => handleQuickAction('search')}
+            >
+              <Search className="nutrition-v4-dock__search-icon" strokeWidth={1.85} aria-hidden />
+              <span className="nutrition-v4-dock__search-label">Rechercher un aliment</span>
+            </button>
+            {!foodAddV3 ? (
+              <button
+                type="button"
+                className="ios-press nutrition-v4-dock__barcode"
+                aria-label="Scanner un code-barres"
+                onClick={() => handleQuickAction('scanner')}
+              >
+                <ScanBarcode strokeWidth={1.85} aria-hidden />
+              </button>
+            ) : null}
+          </div>
+          {!foodAddV3 ? (
+            <button
+              type="button"
+              className="ios-press nutrition-v4-dock__ai"
+              onClick={() => handleQuickAction('scan-ia')}
+              aria-label="Scan IA"
+            >
+              <Sparkles strokeWidth={2} aria-hidden />
+            </button>
+          ) : null}
+        </div>
+      ) : null}
 
       {!foodAddV3 ? (
         <MealPhotoAnalyzer

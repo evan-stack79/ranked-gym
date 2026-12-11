@@ -31,45 +31,51 @@ describe('QA BUG-07 — TCA : pas de CTA objectif calorique', () => {
     expect(host.querySelector('[data-testid="define-calorie-goal"]')).toBeNull()
     expect(host.textContent).not.toContain('Définir mon objectif')
     expect(host.textContent).not.toContain('Fixer un objectif')
-    expect(host.textContent).toContain('Sans objectif')
+    expect(host.textContent).not.toContain('Sans objectif')
+    expect(host.querySelector('[data-testid="nutrition-calorie-ring"]')?.getAttribute('data-calorie-ring-mode')).toBe(
+      'ring',
+    )
     expect(host.textContent).not.toContain(M_INFO_1)
     root.unmount()
     host.remove()
   })
 
-  it('drapeau éteint (flag_off) → pas de bouton Fixer un objectif', async () => {
+  it('drapeau éteint (flag_off) → jauge sans lien objectif', async () => {
     const { host, root } = await renderRing({
       allowGoalSetup: false,
       lockReason: 'flag_off',
     })
     const ring = host.querySelector('[data-testid="nutrition-calorie-ring"]')
     expect(ring?.getAttribute('data-calorie-lock')).toBe('flag_off')
+    expect(ring?.getAttribute('data-calorie-ring-mode')).toBe('ring')
     expect(host.querySelector('[data-testid="define-calorie-goal"]')).toBeNull()
     expect(host.textContent).not.toContain('Fixer un objectif')
-    expect(host.textContent).toContain('Sans objectif')
+    expect(host.textContent).not.toContain('Sans objectif')
     root.unmount()
     host.remove()
   })
 
-  it('TCA (lockReason=tca) → pas de bouton Fixer un objectif', async () => {
+  it('TCA (lockReason=tca) → pas de lien, jauge toujours visible', async () => {
     const { host, root } = await renderRing({
       allowGoalSetup: false,
       lockReason: 'tca',
     })
     const ring = host.querySelector('[data-testid="nutrition-calorie-ring"]')
     expect(ring?.getAttribute('data-calorie-lock')).toBe('tca')
+    expect(ring?.getAttribute('data-calorie-ring-mode')).toBe('ring')
     expect(host.querySelector('[data-testid="define-calorie-goal"]')).toBeNull()
     expect(host.textContent).not.toContain('Fixer un objectif')
-    expect(host.textContent).toMatch(/Calories cachées pour toi/)
+    expect(host.textContent).not.toContain('Sans objectif')
+    expect(host.querySelector('[aria-label="Calories du jour"]')).toBeTruthy()
     root.unmount()
     host.remove()
   })
 
-  it('allowGoalSetup=true propose le CTA Fixer un objectif (adulte éligible, drapeau ON)', async () => {
+  it('allowGoalSetup=true propose le lien Définir mon objectif', async () => {
     const { host, root } = await renderRing({ allowGoalSetup: true, lockReason: 'none' })
     const btn = host.querySelector('[data-testid="define-calorie-goal"]')
     expect(btn).toBeTruthy()
-    expect(btn?.textContent).toMatch(/Fixer un objectif/)
+    expect(btn?.textContent).toMatch(/Définir mon objectif/)
     root.unmount()
     host.remove()
   })

@@ -16,13 +16,13 @@ export function SafetyNote({
   talkTestId = 'dashboard-need-to-talk',
 }: SafetyNoteProps) {
   return (
-    <div className="mt-2 space-y-1.5 px-1" data-testid="safety-note">
-      <p className="text-[11px] leading-relaxed text-[#717C83]">{M_INFO_1}</p>
+    <div className="nutrition-v4-safety" data-testid="safety-note">
+      <p className="nutrition-v4-safety__text">{M_INFO_1}</p>
       {onNeedToTalk ? (
         <button
           type="button"
           onClick={onNeedToTalk}
-          className="ios-press text-[12px] font-medium text-[#64D2FF] underline"
+          className="ios-press nutrition-v4-safety__talk"
           data-testid={talkTestId}
         >
           {Q8_SCREEN_TITLE}
