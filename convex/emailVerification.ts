@@ -17,9 +17,9 @@ import type { Id } from './_generated/dataModel'
 import { requireSessionUser } from './lib/auth'
 import { hashToken } from './lib/authCrypto'
 import {
-  isTransactionalEmailConfigured,
-  sendTransactionalEmail,
-} from './lib/transactionalMailer'
+  isPasswordResetEmailConfigured,
+  sendEmailConfirmationCode,
+} from './lib/passwordResetMailer'
 
 export const EMAIL_CODE_TTL_MS = 10 * 60 * 1000
 /** @deprecated alias — 5 tentatives totales / heure (B10-02). */
@@ -85,7 +85,7 @@ export const getEmailConfirmationState = query({
     return {
       email: user.email,
       emailConfirmed: user.emailConfirmed,
-      mailerConfigured: isTransactionalEmailConfigured(),
+      mailerConfigured: isPasswordResetEmailConfigured(),
     }
   },
 })
@@ -349,7 +349,7 @@ export const requestEmailVerificationCode = action({
     expiresAt: v.number(),
   }),
   handler: async (ctx, args): Promise<{ ok: true; expiresAt: number }> => {
-    if (!isTransactionalEmailConfigured()) {
+    if (!isPasswordResetEmailConfigured()) {
       throw new Error('EMAIL_PROVIDER_NOT_CONFIGURED')
     }
     const session: { userId: string; email: string } | null = await ctx.runQuery(
@@ -381,11 +381,10 @@ export const requestEmailVerificationCode = action({
       throw error
     }
 
-    const sent = await sendTransactionalEmail({
+    const sent = await sendEmailConfirmationCode({
       toEmail: session.email,
-      subject: 'Ranked Gym — Code de confirmation',
-      text: `Ton code Ranked Gym : ${code}\nValable 10 minutes.`,
-      html: `<p>Ton code Ranked Gym : <strong>${code}</strong></p><p>Valable 10 minutes.</p>`,
+      code,
+      idempotencyKey: `email-code:${codeHash}`,
     })
     if (!sent.ok) {
       if (sent.code === 'EMAIL_PROVIDER_NOT_CONFIGURED') {
