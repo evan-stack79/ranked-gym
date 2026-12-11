@@ -78,6 +78,10 @@ import {
   liveElapsedMs,
   resolvedDurationMin,
 } from '../../utils/sessionClock'
+import {
+  sessionStartDateFromDraft,
+  updateSessionLiveActivity,
+} from '../../services/restTimerLiveActivity'
 import { nowInParis } from '../../utils/parisTime'
 import { todayKey } from '../../utils/calories'
 import {
@@ -833,13 +837,30 @@ export function TrainingView({
               const next = setActiveWorkoutPaused(!(state.activeWorkoutDraft?.paused === true))
               setState(next)
               setClockTick(Date.now())
+              const draft = next.activeWorkoutDraft
+              if (draft) {
+                void updateSessionLiveActivity({
+                  phase: draft.paused ? 'pause' : 'seance',
+                  sessionStartDate: sessionStartDateFromDraft(draft),
+                })
+              }
             }}
             onBack={softLeaveToHub}
             onRegisterDraftFlush={(flush) => {
               draftFlushRef.current = flush
             }}
             onRestStart={(info) => {
-              startRestTimer(info.restSec ?? 90, info)
+              startRestTimer(info.restSec ?? 90, {
+                exerciseId: info.exerciseId,
+                setIndex: info.setIndex,
+                exerciseName: info.exerciseName,
+                setLabel: info.setLabel,
+                setCount: info.setCount,
+                nextLabel: info.nextLabel,
+                weightKg: info.weightKg,
+                reps: info.reps,
+                exerciseImageKey: info.exerciseImageKey,
+              })
             }}
             onRestDismiss={() => dismissRestTimer()}
             onDraftSave={persistDraft}

@@ -16,6 +16,21 @@ vi.mock('@capacitor/core', () => ({
   registerPlugin: () => ({ start, update, end, isAvailable }),
 }))
 
+const basePayload = {
+  phase: 'seance' as const,
+  sessionName: 'Séance Push',
+  sessionStartDate: 1_700_000_000_000,
+  exerciseName: 'Développé couché',
+  setIndex: 3,
+  setCount: 4,
+  weightKg: 80,
+  reps: 8,
+  nextLabel: '',
+  exoIndex: 1,
+  exoCount: 6,
+  totalKg: 6240,
+}
+
 describe('restTimerLiveActivity bridge', () => {
   beforeEach(() => {
     vi.resetModules()
@@ -30,23 +45,37 @@ describe('restTimerLiveActivity bridge', () => {
     getPlatform.mockReturnValue('ios')
   })
 
-  it('forwards start/update/end to the native plugin on iOS', async () => {
+  it('forwards start/update/end session payload to the native plugin on iOS', async () => {
     const mod = await import('./restTimerLiveActivity')
-    await mod.startRestLiveActivity({
-      remainingSec: 90.4,
-      totalSec: 90,
-      subtitle: 'Squat · Série 2',
-    })
-    expect(start).toHaveBeenCalledWith({
-      remainingSec: 90,
-      totalSec: 90,
-      subtitle: 'Squat · Série 2',
-    })
+    await mod.startSessionLiveActivity(basePayload)
+    expect(start).toHaveBeenCalledWith(
+      expect.objectContaining({
+        phase: 'seance',
+        sessionName: 'Séance Push',
+        setIndex: 3,
+        setCount: 4,
+        weightKg: 80,
+        reps: 8,
+        totalKg: 6240,
+      }),
+    )
 
-    await mod.updateRestLiveActivity({ remainingSec: 44.2 })
-    expect(update).toHaveBeenCalledWith({ remainingSec: 44, subtitle: undefined })
+    await mod.updateSessionLiveActivity({
+      phase: 'repos',
+      restStartDate: 1_700_000_010_000,
+      restEndDate: 1_700_000_100_000,
+      nextLabel: 'Ensuite : série 4 sur 4 • 80 kg × 8',
+    })
+    expect(update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        phase: 'repos',
+        restStartDate: 1_700_000_010_000,
+        restEndDate: 1_700_000_100_000,
+        sessionName: 'Séance Push',
+      }),
+    )
 
-    await mod.endRestLiveActivity(true)
+    await mod.endSessionLiveActivity(true)
     expect(end).toHaveBeenCalledWith({ immediate: true })
   })
 
@@ -54,7 +83,29 @@ describe('restTimerLiveActivity bridge', () => {
     isNativePlatform.mockReturnValue(false)
     getPlatform.mockReturnValue('web')
     const mod = await import('./restTimerLiveActivity')
-    await mod.startRestLiveActivity({ remainingSec: 30, totalSec: 30 })
+    await mod.startSessionLiveActivity(basePayload)
     expect(start).not.toHaveBeenCalled()
+  })
+
+  it('builds next rest label and session start from draft elapsed', async () => {
+    const mod = await import('./restTimerLiveActivity')
+    expect(
+      mod.buildNextRestLabel({ setIndex0: 2, setCount: 4, weightKg: 80, reps: 8 }),
+    ).toBe('Ensuite : série 4 sur 4 • 80 kg × 8')
+
+    const startMs = mod.sessionStartDateFromDraft(
+      {
+        routineId: 'r1',
+        sportId: 'musculation',
+        startedAt: 1_000_000,
+        updatedAt: 1_000_000,
+        elapsedActiveMs: 30_000,
+        runningSince: 1_060_000,
+        paused: false,
+      },
+      1_090_000,
+    )
+    // liveElapsed = 30_000 + (1_090_000 - 1_060_000) = 60_000 → start = now - 60_000
+    expect(startMs).toBe(1_030_000)
   })
 })

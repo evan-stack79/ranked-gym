@@ -12,9 +12,7 @@ import { playRestCompleteChime } from '../utils/restTimerSound'
 import { vibrate } from '../utils/haptics'
 import { CANONICAL_REST_SEC, clampRestSec } from '../utils/restDuration'
 import {
-  endRestLiveActivity,
-  startRestLiveActivity,
-  updateRestLiveActivity,
+  updateSessionLiveActivity,
 } from '../services/restTimerLiveActivity'
 import {
   getTrainingState,
@@ -34,6 +32,12 @@ export type RestTimerTarget = {
   setIndex: number
   exerciseName: string
   setLabel: string
+  /** Champs Live Activity (optionnels). */
+  setCount?: number
+  nextLabel?: string
+  weightKg?: number
+  reps?: number
+  exerciseImageKey?: string
 }
 
 export type RestTimerState = {
@@ -209,7 +213,7 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
     remainingRef.current = 0
     persistSnap(null)
     logRest(false)
-    void endRestLiveActivity(true)
+    void updateSessionLiveActivity({ phase: 'seance' })
     vibrate([40, 60, 40, 60, 80])
     playRestCompleteChime()
     // Auto-fermeture : pas d’état « finished » bloquant ni second log via skip.
@@ -224,7 +228,6 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
       complete()
       return
     }
-    const target = targetRef.current
     setState((s) => ({
       ...s,
       remainingSec: next,
@@ -232,13 +235,8 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
       finished: false,
       paused: false,
     }))
-    if (target) {
-      void updateRestLiveActivity({
-        remainingSec: next,
-        subtitle: `${target.exerciseName} · ${target.setLabel}`,
-      })
-      if (next === 10 || next === 5 || next === 3 || next === 1) vibrate(10)
-    }
+    // Live Activity : timers natifs — pas de tick JS vers le pont.
+    if (next === 10 || next === 5 || next === 3 || next === 1) vibrate(10)
   }, [complete])
 
   const armTick = useCallback(() => {
@@ -275,10 +273,19 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
         paused: false,
         target,
       })
-      void startRestLiveActivity({
-        remainingSec: total,
-        totalSec: total,
-        subtitle: `${target.exerciseName} · ${target.setLabel}`,
+      const restStartDate = Date.now()
+      const restEndDate = endsAt
+      void updateSessionLiveActivity({
+        phase: 'repos',
+        restStartDate,
+        restEndDate,
+        exerciseName: target.exerciseName,
+        setIndex: target.setIndex + 1,
+        setCount: target.setCount ?? Math.max(1, target.setIndex + 1),
+        nextLabel: target.nextLabel ?? '',
+        weightKg: target.weightKg ?? 0,
+        reps: target.reps ?? 0,
+        ...(target.exerciseImageKey ? { exerciseImageKey: target.exerciseImageKey } : {}),
       })
       vibrate(10)
       armTick()
@@ -299,10 +306,6 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
       endsAt: endsAtRef.current,
       paused: true,
       target: targetRef.current,
-    })
-    void updateRestLiveActivity({
-      remainingSec: remaining,
-      subtitle: `${targetRef.current.exerciseName} · ${targetRef.current.setLabel}`,
     })
   }, [clearTick, persistSnap])
 
@@ -329,30 +332,35 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
       paused: false,
       target: targetRef.current,
     })
+    void updateSessionLiveActivity({
+      phase: 'repos',
+      restStartDate: endsAtRef.current - totalRef.current * 1000,
+      restEndDate: endsAtRef.current,
+    })
     armTick()
   }, [armTick, complete, persistSnap])
 
   const skip = useCallback(() => {
     // Déjà terminé (course avec auto-fermeture) : fermer sans 2ᵉ rest-logged / append.
     if (finishedRef.current) {
-      void endRestLiveActivity(true)
+      void updateSessionLiveActivity({ phase: 'seance' })
       goIdle()
       return
     }
     if (!targetRef.current) {
-      void endRestLiveActivity(true)
+      void updateSessionLiveActivity({ phase: 'seance' })
       goIdle()
       return
     }
     clearTick()
     logRest(true)
-    void endRestLiveActivity(true)
+    void updateSessionLiveActivity({ phase: 'seance' })
     vibrate(16)
     goIdle()
   }, [clearTick, goIdle, logRest])
 
   const dismiss = useCallback(() => {
-    void endRestLiveActivity(true)
+    void updateSessionLiveActivity({ phase: 'seance' })
     goIdle()
   }, [goIdle])
 
@@ -377,12 +385,18 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
         paused: pausedRef.current,
         finished: false,
       }))
+      const endsAt = pausedRef.current ? Date.now() + nextRemaining * 1000 : endsAtRef.current
       persistSnap({
         totalSec: totalRef.current,
         remainingSec: nextRemaining,
-        endsAt: pausedRef.current ? Date.now() + nextRemaining * 1000 : endsAtRef.current,
+        endsAt,
         paused: pausedRef.current,
         target: targetRef.current,
+      })
+      void updateSessionLiveActivity({
+        phase: 'repos',
+        restStartDate: endsAt - totalRef.current * 1000,
+        restEndDate: endsAt,
       })
     },
     [armTick, persistSnap],
@@ -464,7 +478,7 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
           restSec: Math.max(1, Math.round(snap.totalSec)),
           skipped: false,
         })
-        void endRestLiveActivity(true)
+        void updateSessionLiveActivity({ phase: 'seance' })
         targetRef.current = null
         setState(IDLE)
       }
@@ -489,10 +503,13 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
       finished: false,
       paused: snap.paused,
     })
-    void startRestLiveActivity({
-      remainingSec: remaining,
-      totalSec: snap.totalSec,
-      subtitle: `${snap.target.exerciseName} · ${snap.target.setLabel}`,
+    const restStartDate = snap.endsAt - snap.totalSec * 1000
+    void updateSessionLiveActivity({
+      phase: 'repos',
+      restStartDate,
+      restEndDate: snap.endsAt,
+      exerciseName: snap.target.exerciseName,
+      setIndex: snap.target.setIndex + 1,
     })
     if (!snap.paused) armTickRef.current()
 
@@ -505,7 +522,7 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     return () => {
       clearTick()
-      void endRestLiveActivity(true)
+      // Ne pas terminer la Live Activity de séance ici — App.tsx gère la fin.
     }
   }, [clearTick])
 
