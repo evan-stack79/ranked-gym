@@ -57,6 +57,7 @@ export type HomeScreenUIProps = {
   onAddWater?: () => void
   onOpenSleep?: () => void
   onOpenWeight?: () => void
+  onOpenProfile?: () => void
   onOpenSessions?: () => void
   onOpenProgram?: () => void
   onEditShortcuts?: () => void
@@ -588,6 +589,7 @@ export function HomeScreenUI({
   onOpenWater,
   onOpenSleep,
   onOpenWeight,
+  onOpenProfile,
   onOpenSessions,
   onOpenProgram,
   onEditShortcuts,
@@ -650,18 +652,38 @@ export function HomeScreenUI({
           ) : null}
         </div>
       ) : null}
-      <div className="flex size-9 items-center justify-center overflow-hidden rounded-full bg-rg-card">
-        {avatarSrc ? (
-          <img src={avatarSrc} alt="" className="h-full w-full object-cover" />
-        ) : (
-          <span
-            className={`${condensed} text-[12px] font-extrabold uppercase tracking-[0.06em] text-rg-white`}
-            aria-hidden="true"
-          >
-            {initials}
-          </span>
-        )}
-      </div>
+      {onOpenProfile ? (
+        <button
+          type="button"
+          onClick={onOpenProfile}
+          aria-label="Profil"
+          className="flex size-9 items-center justify-center overflow-hidden rounded-full bg-rg-card"
+        >
+          {avatarSrc ? (
+            <img src={avatarSrc} alt="" className="h-full w-full object-cover" />
+          ) : (
+            <span
+              className={`${condensed} text-[12px] font-extrabold uppercase tracking-[0.06em] text-rg-white`}
+              aria-hidden="true"
+            >
+              {initials}
+            </span>
+          )}
+        </button>
+      ) : (
+        <div className="flex size-9 items-center justify-center overflow-hidden rounded-full bg-rg-card">
+          {avatarSrc ? (
+            <img src={avatarSrc} alt="" className="h-full w-full object-cover" />
+          ) : (
+            <span
+              className={`${condensed} text-[12px] font-extrabold uppercase tracking-[0.06em] text-rg-white`}
+              aria-hidden="true"
+            >
+              {initials}
+            </span>
+          )}
+        </div>
+      )}
     </div>
   )
 

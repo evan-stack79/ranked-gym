@@ -105,12 +105,16 @@ export function HomeScreenContainer({
   onOpenTraining,
   onOpenHistory,
   onEdit,
+  onOpenProfile,
+  onOpenSleepTab,
   sleepCard,
 }: {
   onStartTraining: (routineId: string) => void
   onOpenTraining: () => void
   onOpenHistory: () => void
   onEdit?: () => void
+  onOpenProfile?: () => void
+  onOpenSleepTab?: () => void
   sleepCard?: ReactNode
 }) {
   const { user, profile } = useAuth()
@@ -345,7 +349,9 @@ export function HomeScreenContainer({
         onOpenProgram={onOpenTraining}
         onOpenRecent={onOpenHistory}
         onOpenWater={() => setWaterGoalOpen(true)}
-        onOpenSleep={onOpenTraining}
+        onOpenProfile={onOpenProfile}
+        onOpenSleep={onOpenSleepTab ?? onOpenTraining}
+        onOpenWeight={onOpenProfile}
         onEditShortcuts={onEdit}
         onAddShortcut={onEdit}
       />
