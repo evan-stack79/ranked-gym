@@ -5265,17 +5265,30 @@ select,
     0.5rem + 2rem + var(--app-bottom-nav, 80px) +
       var(--app-safe-area-bottom, env(safe-area-inset-bottom, 0px)) + 1.75rem
   );
+  position: relative;
   margin-left: -1.25rem;
   margin-right: -1.25rem;
   margin-top: calc(-1 * max(0.5rem, env(safe-area-inset-top, 0px) * 0));
   margin-bottom: calc(-1 * var(--nutrition-bottom-clearance));
   background: var(--nutrition-bg);
   color: #fff;
-  min-height: 100%;
+  min-height: calc(100% + var(--nutrition-bottom-clearance));
   /* 156px garde le contenu au-dessus de la recherche ; clearance étend le fond. */
   padding-bottom: calc(
     156px + var(--nutrition-bottom-clearance) + var(--rest-content-clearance, 0px)
   );
+}
+
+/* Peint le fond sous la boîte (zone de la marge négative / coquille #000). */
+.nutrition-v4::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: var(--nutrition-bottom-clearance);
+  pointer-events: none;
+  background: var(--nutrition-bg);
 }
 
 .nutrition-v4__inner {
